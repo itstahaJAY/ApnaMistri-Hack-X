@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles, fonts, radii, scale, spacing } from '../theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -25,14 +26,15 @@ export function LocationPicker({ location, onClose, onConfirm }: Props) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [pin, setPin] = useState<{ x: number; y: number } | null>(null);
-  const selected = query.trim() || (pin ? `Pinned place near ${location}` : location);
+  const selected =
+    query.trim() || (pin ? t('Pinned place near {location}', { location }) : location);
 
   return (
     <Modal visible animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
         <FlowHeader
-          title="Choose location"
-          subtitle="Type the address or tap the map"
+          title={t('Choose location')}
+          subtitle={t('Type the address or tap the map')}
           onBack={onClose}
         />
         <View style={styles.search}>
@@ -40,9 +42,9 @@ export function LocationPicker({ location, onClose, onConfirm }: Props) {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Street, area or place"
+            placeholder={t('Street, area or place')}
             placeholderTextColor={colors.iconGrey}
-            accessibilityLabel="Address of the job"
+            accessibilityLabel={t('Address of the job')}
             maxLength={120}
             maxFontSizeMultiplier={1.3}
             style={styles.input}
@@ -52,7 +54,7 @@ export function LocationPicker({ location, onClose, onConfirm }: Props) {
               onPress={() => setQuery('')}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Clear the address"
+              accessibilityLabel={t('Clear the address')}
             >
               <MdIcon name="close-circle" size={17} color={colors.iconGrey} />
             </Pressable>
@@ -65,7 +67,7 @@ export function LocationPicker({ location, onClose, onConfirm }: Props) {
             setQuery('');
           }}
           accessibilityRole="button"
-          accessibilityLabel="Map. Tap to move the pin"
+          accessibilityLabel={t('Map. Tap to move the pin')}
           style={styles.map}
         >
           <MapArtwork />
@@ -82,7 +84,7 @@ export function LocationPicker({ location, onClose, onConfirm }: Props) {
           <View style={styles.hint}>
             <MdIcon name="gesture-tap" size={13} color={colors.green} />
             <AppText weight="medium" style={styles.hintText}>
-              {pin ? 'Tap again to move the pin' : 'Tap the map to place the pin'}
+              {pin ? t('Tap again to move the pin') : t('Tap the map to place the pin')}
             </AppText>
           </View>
         </Pressable>
@@ -91,14 +93,14 @@ export function LocationPicker({ location, onClose, onConfirm }: Props) {
           <View style={styles.selected}>
             <MdIcon name="map-marker-check" size={20} color={colors.green} />
             <View style={styles.selectedTexts}>
-              <AppText style={styles.selectedLabel}>Selected location</AppText>
+              <AppText style={styles.selectedLabel}>{t('Selected location')}</AppText>
               <AppText weight="semibold" numberOfLines={2} style={styles.selectedValue}>
                 {selected}
               </AppText>
             </View>
           </View>
           <Button
-            label="Use this location"
+            label={t('Use this location')}
             onPress={() => onConfirm(selected)}
             style={styles.button}
           />

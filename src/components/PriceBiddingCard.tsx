@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { t } from '../i18n';
 import { colors, createStyles, fonts, radii } from '../theme';
 import { formatPkr } from '../utils/format';
 import { AppText } from './AppText';
@@ -45,15 +46,17 @@ export function PriceBiddingCard({
         <CoinsIcon size={24} />
         <View style={styles.headerText}>
           <AppText weight="semibold" accessibilityRole="header" style={styles.title}>
-            Price Bidding
+            {t('Price Bidding')}
           </AppText>
-          <AppText style={styles.subtitle}>Worker’s offer: {formatPkr(workerOfferPkr)}</AppText>
+          <AppText style={styles.subtitle}>
+            {t('Worker’s offer: {price}', { price: formatPkr(workerOfferPkr) })}
+          </AppText>
         </View>
       </View>
 
       <View style={styles.body}>
         <AppText weight="medium" style={styles.label}>
-          Your counteroffer (PKR)
+          {t('Your counteroffer (PKR)')}
         </AppText>
         <View style={styles.amountBox}>
           <View style={styles.amountRow}>
@@ -62,7 +65,7 @@ export function PriceBiddingCard({
               disabled={amount <= MIN_PKR}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`Lower by ${STEP}`}
+              accessibilityLabel={t('Lower by {step}', { step: STEP })}
               style={({ pressed }) => [
                 styles.round,
                 styles.minus,
@@ -77,7 +80,7 @@ export function PriceBiddingCard({
                 setAmount(Number(text.replace(/\D/g, '').slice(0, MAX_DIGITS)))
               }
               keyboardType="number-pad"
-              accessibilityLabel="Offer in rupees"
+              accessibilityLabel={t('Offer in rupees')}
               selectTextOnFocus
               maxFontSizeMultiplier={1.2}
               style={styles.amount}
@@ -86,7 +89,7 @@ export function PriceBiddingCard({
               onPress={() => step(STEP)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`Raise by ${STEP}`}
+              accessibilityLabel={t('Raise by {step}', { step: STEP })}
               style={({ pressed }) => [styles.round, pressed && styles.pressed]}
             >
               <PlusIcon size={11} color={colors.creamText} />
@@ -94,20 +97,20 @@ export function PriceBiddingCard({
           </View>
           <AppText style={styles.hint}>
             {amount < MIN_PKR
-              ? `The lowest offer is ${formatPkr(MIN_PKR)}`
-              : withDots(`${formatPkr(amount)} ▪ You can adjust the amount`)}
+              ? t('The lowest offer is {price}', { price: formatPkr(MIN_PKR) })
+              : withDots(t('{price} ▪ You can adjust the amount', { price: formatPkr(amount) }))}
           </AppText>
         </View>
 
         <Button
-          label={`Accept ${formatPkr(workerOfferPkr)}`}
+          label={t('Accept {price}', { price: formatPkr(workerOfferPkr) })}
           fontSize={11.6}
           leading={<TickIcon size={12} color={colors.creamText} />}
           onPress={onAccept}
           style={styles.button}
         />
         <Button
-          label="Send counteroffer"
+          label={t('Send counteroffer')}
           variant="mint"
           fontSize={11.6}
           leading={<NavigateIcon size={12} color={colors.textGreen} />}
@@ -116,7 +119,7 @@ export function PriceBiddingCard({
           style={styles.button}
         />
         <Button
-          label="Can’t agree, find another worker"
+          label={t('Can’t agree, find another worker')}
           variant="sand"
           fontSize={11.6}
           leading={<BlockIcon size={12.6} />}

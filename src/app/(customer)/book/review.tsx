@@ -1,11 +1,13 @@
 import { Redirect, router } from 'expo-router';
 
+import { useLanguage } from '../../../i18n';
 import { ReviewRequestScreen } from '../../../screens/ReviewRequestScreen';
 import { useCustomer } from '../../../state/CustomerProvider';
 import { useSearch } from '../../../state/SearchProvider';
 import { goBack } from '../../../utils/navigation';
 
 export default function ReviewRequestRoute() {
+  useLanguage();
   const { search, update } = useSearch();
   const { addBooking } = useCustomer();
   const { worker, category, location, slot, description } = search;

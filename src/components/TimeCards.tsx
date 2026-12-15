@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { t } from '../i18n';
 import { MAX_MISSED_REPLIES, NEW_TIME_LIMIT_MS } from '../data/bookings';
 import { useNow } from '../state/hooks';
 import { colors, createStyles, radii } from '../theme';
@@ -27,18 +28,21 @@ export function TimeProposalCard({
 }: TimeProposalProps) {
   const sameTime = formatSlot(proposal) === formatSlot(requested);
   return (
-    <ChatCard icon="calendar-clock" title="Time to approve">
+    <ChatCard icon="calendar-clock" title={t('Time to approve')}>
       <AppText weight="bold" style={chatCardText.strong}>
         {formatSlot(proposal)}
       </AppText>
       <AppText style={chatCardText.text}>
         {sameTime
-          ? 'The time you asked for. Accept it to confirm the booking.'
-          : `${workerName} proposed another time. You asked for ${formatSlot(requested)}.`}
+          ? t('The time you asked for. Accept it to confirm the booking.')
+          : t('{workerName} proposed another time. You asked for {slot}.', {
+              workerName,
+              slot: formatSlot(requested),
+            })}
       </AppText>
       <View style={styles.row}>
-        <Button label="Accept this time" onPress={onAccept} style={styles.wide} />
-        <Button label="Not yet" variant="outline" onPress={onNotYet} style={styles.button} />
+        <Button label={t('Accept this time')} onPress={onAccept} style={styles.wide} />
+        <Button label={t('Not yet')} variant="outline" onPress={onNotYet} style={styles.button} />
       </View>
     </ChatCard>
   );
@@ -66,21 +70,23 @@ export function NewTimeCard({
   return (
     <ChatCard
       icon="calendar-clock"
-      title={again ? 'Propose another time' : 'Propose a new time'}
+      title={again ? t('Propose another time') : t('Propose a new time')}
       right={<Countdown deadline={deadline} />}
     >
       <AppText style={chatCardText.text}>
         {again
-          ? `${workerName} isn’t free then. Choose another time before the countdown ends.`
-          : 'Choose a time that works for you before the countdown ends.'}
+          ? t('{workerName} isn’t free then. Choose another time before the countdown ends.', {
+              workerName,
+            })
+          : t('Choose a time that works for you before the countdown ends.')}
       </AppText>
       {onLastChance(missedReplies) ? (
         <AppText weight="medium" style={chatCardText.warning}>
-          This is the last chance. The request ends if the time runs out.
+          {t('This is the last chance. The request ends if the time runs out.')}
         </AppText>
       ) : null}
       <View style={styles.row}>
-        <Button label="Choose a time" onPress={onChoose} style={styles.wide} />
+        <Button label={t('Choose a time')} onPress={onChoose} style={styles.wide} />
       </View>
     </ChatCard>
   );
@@ -95,13 +101,16 @@ export function MissedTimeCard({
   missedReplies: number;
 }) {
   return (
-    <ChatCard icon="clock-outline" iconColor={colors.brown} title="No new time was proposed">
+    <ChatCard icon="clock-outline" iconColor={colors.brown} title={t('No new time was proposed')}>
       <AppText style={chatCardText.text}>
-        The {NEW_TIME_LIMIT_MS / 60000} minutes ran out. {workerName} can ask you again.
+        {t('The {value} minutes ran out. {workerName} can ask you again.', {
+          value: NEW_TIME_LIMIT_MS / 60000,
+          workerName,
+        })}
       </AppText>
       {onLastChance(missedReplies) ? (
         <AppText weight="medium" style={chatCardText.warning}>
-          One more missed countdown ends this request.
+          {t('One more missed countdown ends this request.')}
         </AppText>
       ) : null}
     </ChatCard>
@@ -117,7 +126,7 @@ function Countdown({ deadline }: { deadline: number }) {
       weight="bold"
       maxFontSizeMultiplier={1.1}
       accessibilityRole="timer"
-      accessibilityLabel={`${seconds} seconds left`}
+      accessibilityLabel={t('{seconds} seconds left', { seconds })}
       style={styles.countdown}
     >
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}

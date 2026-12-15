@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -36,11 +37,11 @@ function QueryCard({ query, onOpenChat }: CardProps) {
     <Card style={styles.card}>
       <View style={styles.row}>
         <AppText weight="semibold" style={styles.category}>
-          {category}
+          {t(category)}
         </AppText>
         <View style={[styles.status, accepted && styles.statusAccepted]}>
           <AppText weight="medium" numberOfLines={1} style={styles.statusText}>
-            {STATUS[status]}
+            {t(STATUS[status])}
           </AppText>
         </View>
       </View>
@@ -51,14 +52,15 @@ function QueryCard({ query, onOpenChat }: CardProps) {
       ) : null}
       <View style={[styles.row, styles.footer]}>
         <AppText style={styles.meta}>
-          {referenceId ? `${referenceId} · ` : ''}Submitted at {formatClock(submittedAt)}
+          {referenceId ? `${referenceId} · ` : ''}
+          {t('Submitted at {time}', { time: formatClock(submittedAt) })}
         </AppText>
         {accepted ? (
           <Button
-            label="Open chat"
+            label={t('Open chat')}
             size="small"
             leading={<MessageIcon size={9.6} color={colors.creamText} />}
-            accessibilityLabel={`Open chat: ${category}`}
+            accessibilityLabel={t('Open chat: {category}', { category: t(category) })}
             onPress={() => onOpenChat(id)}
           />
         ) : null}
@@ -73,7 +75,7 @@ export function SupportQueriesScreen({ queries, onBack, onOpenChat, onRaiseAnoth
   const waiting = queries.some(({ status }) => status !== 'accepted');
   return (
     <View style={styles.screen}>
-      <TitleHeader title="24/7 Support" onBack={onBack} />
+      <TitleHeader title={t('24/7 Support')} onBack={onBack} />
       <View style={styles.body}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content}>
@@ -81,17 +83,19 @@ export function SupportQueriesScreen({ queries, onBack, onOpenChat, onRaiseAnoth
             <SealCheckIcon size={36} />
             <AppText weight="bold" accessibilityRole="header" style={styles.title}>
               {queries.length === 1
-                ? 'You have already submitted a query'
-                : `You have submitted ${queries.length} queries`}
+                ? t('You have already submitted a query')
+                : t('You have submitted {count} queries', { count: queries.length })}
             </AppText>
             <AppText style={styles.text}>
               {waiting
-                ? 'The Apna Mistri admin team will review your request and contact you.'
-                : 'The Apna Mistri admin team has accepted your request. Open the chat to continue.'}
+                ? t('The Apna Mistri admin team will review your request and contact you.')
+                : t(
+                    'The Apna Mistri admin team has accepted your request. Open the chat to continue.',
+                  )}
             </AppText>
           </View>
           <View>
-            <SectionHeader title={queries.length === 1 ? 'Your query' : 'Your queries'} />
+            <SectionHeader title={queries.length === 1 ? t('Your query') : t('Your queries')} />
             <View style={styles.list}>
               {queries.map((query) => (
                 <QueryCard key={query.id} query={query} onOpenChat={onOpenChat} />
@@ -100,7 +104,7 @@ export function SupportQueriesScreen({ queries, onBack, onOpenChat, onRaiseAnoth
           </View>
         </ScrollView>
         <View style={[styles.raiseBar, { paddingBottom: Math.max(insets.bottom, scale(8.4)) }]}>
-          <Button label="Raise Another Query" onPress={onRaiseAnother} style={styles.button} />
+          <Button label={t('Raise Another Query')} onPress={onRaiseAnother} style={styles.button} />
         </View>
       </View>
     </View>

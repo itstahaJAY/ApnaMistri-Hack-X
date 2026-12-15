@@ -11,6 +11,7 @@ const PORT = 8091;
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8'],
+  '/language.js': ['language.js', 'text/javascript; charset=utf-8'],
   '/script.js': ['script.js', 'text/javascript; charset=utf-8'],
   '/assets/header-texture.jpg': ['assets/header-texture.jpg', 'image/jpeg'],
   '/assets/parchment-bg.jpg': ['assets/parchment-bg.jpg', 'image/jpeg'],

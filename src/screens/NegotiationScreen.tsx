@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { Button } from '../components/Button';
 import { ChatCard } from '../components/ChatCard';
 import { ChatLayout } from '../components/ChatLayout';
@@ -48,7 +49,7 @@ export function NegotiationScreen({
       note={
         <SystemPill
           icon={<MdIcon name="lock-outline" size={12} color={colors.green} />}
-          text={`Other offers are paused while you talk to ${name}`}
+          text={t('Other offers are paused while you talk to {name}', { name })}
         />
       }
     >
@@ -64,15 +65,15 @@ export function NegotiationScreen({
         <ChatCard
           icon="check-decagram"
           iconColor={colors.confirmedIcon}
-          title={`${name} accepted ${formatPkr(counterPkr)}`}
+          title={t('{name} accepted {price}', { name, price: formatPkr(counterPkr) })}
         >
           <Button
-            label="Confirm booking"
+            label={t('Confirm booking')}
             onPress={() => onConfirm(counterPkr)}
             style={styles.button}
           />
           <Button
-            label="Can’t agree, find another worker"
+            label={t('Can’t agree, find another worker')}
             variant="sand"
             onPress={onCannotAgree}
             style={styles.button}
@@ -81,7 +82,7 @@ export function NegotiationScreen({
       ) : (
         <SystemPill
           icon={<MdIcon name="clock-outline" size={12} color={colors.green} />}
-          text={`${formatPkr(counterPkr)} sent. Waiting for ${name}…`}
+          text={t('{price} sent. Waiting for {name}…', { price: formatPkr(counterPkr), name })}
         />
       )}
     </ChatLayout>

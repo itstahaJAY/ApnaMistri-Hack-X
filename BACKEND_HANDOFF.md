@@ -115,6 +115,15 @@ details and raises a query. Each category can be used once. There is no chat unt
 query, and every accepted query gets its own chat, apart from the chats with workers. The app has no
 "resolved" step, so a used category stays blocked until the backend adds one.
 
+## Language
+
+The app is in English and Roman Urdu (`src/i18n/`). The choice is saved on the phone only.
+
+- **Server values stay English:** categories, trades, statuses and support topics are sent and stored with their English names; the app translates them when it shows them.
+- **Notifications and system messages:** now the app writes them itself, in the chosen language. The server should store the language of each account, so that push notifications arrive in it.
+- **What people type** (messages, job descriptions, names, addresses, the admin's reason) is never translated. Only the sample texts have a translation.
+- **Registration page:** the app opens it with `?lang=en` or `?lang=ur`. Keep that parameter on the official website.
+
 ## Open points
 
 - Whether Admin can block a customer. The Worker app has account statuses, this app has none.

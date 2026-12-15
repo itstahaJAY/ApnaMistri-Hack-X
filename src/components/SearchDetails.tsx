@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { t } from '../i18n';
 import { searchWindow, type Search } from '../data/search';
 import { colors, createStyles } from '../theme';
 import { formatSlot } from '../utils/bookingTimes';
@@ -13,7 +14,7 @@ export function SearchDetails({ search, onEdit }: { search: Search; onEdit: () =
     <View style={styles.card}>
       <View style={styles.head}>
         <AppText weight="semibold" accessibilityRole="header" style={styles.title}>
-          Booking details
+          {t('Booking details')}
         </AppText>
         <Pressable
           onPress={onEdit}
@@ -23,19 +24,19 @@ export function SearchDetails({ search, onEdit }: { search: Search; onEdit: () =
         >
           <MdIcon name="pencil-outline" size={13} color={colors.creamText} />
           <AppText weight="semibold" style={styles.editText}>
-            Edit
+            {t('Edit')}
           </AppText>
         </Pressable>
       </View>
-      <DetailLine light icon="tools" label="Category" text={search.category ?? ''} />
-      <DetailLine light icon="map-marker-outline" label="Location" text={search.location} />
+      <DetailLine light icon="tools" label={t('Category')} text={t(search.category ?? '')} />
+      <DetailLine light icon="map-marker-outline" label={t('Location')} text={search.location} />
       <DetailLine
         light
         icon="calendar-clock"
-        label="Time"
+        label={t('Time')}
         text={formatSlot(searchWindow(search))}
       />
-      <DetailLine light icon="text-box-outline" label="Work" text={search.description} />
+      <DetailLine light icon="text-box-outline" label={t('Work')} text={search.description} />
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 import { View } from 'react-native';
 
+import { t } from '../i18n';
 import { BOOKING_TYPES, type BookingType } from '../data/bookingType';
 import { colors, createStyles, radii } from '../theme';
 import { AppText } from './AppText';
@@ -15,7 +16,7 @@ export function BookingTypeTag({ type, style }: Props) {
   return (
     <View
       accessible
-      accessibilityLabel={name}
+      accessibilityLabel={t(name)}
       style={[styles.tag, urgent ? styles.urgent : styles.scheduled, style]}
     >
       {urgent ? (
@@ -29,7 +30,7 @@ export function BookingTypeTag({ type, style }: Props) {
         maxFontSizeMultiplier={1.1}
         style={[styles.label, urgent && styles.labelUrgent]}
       >
-        {label}
+        {t(label)}
       </AppText>
     </View>
   );

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { ChoiceRow } from '../components/ChoiceRow';
@@ -79,7 +80,7 @@ export function FindWorkersScreen({
             onPress={onBack}
             hitSlop={14}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('Go back')}
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}
           >
             <MdIcon name="chevron-left" size={28} color={colors.green} />
@@ -92,9 +93,9 @@ export function FindWorkersScreen({
               value={query}
               onChangeText={onChangeQuery}
               onSubmitEditing={() => suggestions[0] && select(suggestions[0].name)}
-              placeholder="Search a service, e.g. plumber"
+              placeholder={t('Search a service, e.g. plumber')}
               placeholderTextColor={colors.iconGrey}
-              accessibilityLabel="Search a service"
+              accessibilityLabel={t('Search a service')}
               autoCorrect={false}
               maxLength={40}
               returnKeyType="search"
@@ -106,7 +107,7 @@ export function FindWorkersScreen({
                 onPress={clear}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel="Clear search"
+                accessibilityLabel={t('Clear search')}
                 style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
               >
                 <MdIcon name="close" size={13} color={colors.white} />
@@ -130,8 +131,11 @@ export function FindWorkersScreen({
             <ChoiceRow
               key={name}
               icon={icon}
-              title={name}
-              subtitle={jobs.slice(0, 3).join(', ')}
+              title={t(name)}
+              subtitle={jobs
+                .slice(0, 3)
+                .map((job) => t(job))
+                .join(', ')}
               onPress={() => select(name)}
             />
           ))}
@@ -139,9 +143,9 @@ export function FindWorkersScreen({
       ) : result.status === 'loading' ? (
         <ActivityIndicator size="large" color={colors.green} style={styles.loading} />
       ) : result.status === 'failed' ? (
-        <Button label="Try again" onPress={onRetry} style={styles.action} />
+        <Button label={t('Try again')} onPress={onRetry} style={styles.action} />
       ) : result.workers.length === 0 ? (
-        <Button label="Choose another service" onPress={clear} style={styles.action} />
+        <Button label={t('Choose another service')} onPress={clear} style={styles.action} />
       ) : (
         <FlatList
           data={result.workers}
@@ -168,21 +172,24 @@ function heading(
   location: string,
 ): { title: string; text?: string } {
   if (!result) {
-    if (!query.trim()) return { title: 'Choose a service' };
-    if (suggestionCount > 0) return { title: 'Suggestions' };
-    return { title: 'No matching service', text: 'Choose one of these services instead.' };
+    if (!query.trim()) return { title: t('Choose a service') };
+    if (suggestionCount > 0) return { title: t('Suggestions') };
+    return { title: t('No matching service'), text: t('Choose one of these services instead.') };
   }
-  if (result.status === 'loading') return { title: 'Finding workers near you…' };
+  if (result.status === 'loading') return { title: t('Finding workers near you…') };
   if (result.status === 'failed') {
-    return { title: 'Could not connect', text: 'Check your internet and try again.' };
+    return { title: t('Could not connect'), text: t('Check your internet and try again.') };
   }
   const count = result.workers.length;
   if (count === 0) {
-    return { title: 'No workers found', text: 'Nobody near you offers this service right now.' };
+    return {
+      title: t('No workers found'),
+      text: t('Nobody near you offers this service right now.'),
+    };
   }
   return {
-    title: `${count} ${count === 1 ? 'Result' : 'Results'} Found`,
-    text: `Nearest to ${location} first`,
+    title: t(count === 1 ? '1 Result Found' : '{count} Results Found', { count }),
+    text: t('Nearest to {location} first', { location }),
   };
 }
 

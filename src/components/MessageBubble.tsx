@@ -1,5 +1,6 @@
 import { Image, Text, View, type ImageSourcePropType } from 'react-native';
 
+import { t } from '../i18n';
 import type { ChatImage, ChatMessage } from '../data/job';
 import { colors, createStyles, scale } from '../theme';
 import { AppText } from './AppText';
@@ -41,7 +42,7 @@ export function MessageBubble({ message, senderName, avatar }: Props) {
       )}
       <View
         accessible
-        accessibilityLabel={`${mine ? 'You' : senderName}, ${message.time}: ${image ? 'Photo' : message.text}${message.note ? ` ${message.note}` : ''}`}
+        accessibilityLabel={`${mine ? t('You') : senderName}, ${message.time}: ${image ? t('Photo') : message.text}${message.note ? ` ${message.note}` : ''}`}
         style={[styles.bubble, mine ? styles.mine : styles.theirs, image && styles.photoBubble]}
       >
         {image ? (

@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t, tDay } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -40,8 +41,8 @@ export function WorkerProfileScreen({
     <View style={styles.screen}>
       <ScreenBackground />
       <FlowHeader
-        title="Worker profile"
-        subtitle={`${category} · Verified professional`}
+        title={t('Worker profile')}
+        subtitle={t('{category} · Verified professional', { category: t(category) })}
         onBack={onBack}
       />
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -50,10 +51,14 @@ export function WorkerProfileScreen({
         </Card>
         <Card style={styles.card}>
           <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-            Choose a free time
+            {t('Choose a free time')}
           </AppText>
           <AppText style={styles.text}>
-            {searchWindow.day}, between {searchWindow.from} and {searchWindow.to}
+            {t('{day}, between {from} and {to}', {
+              day: tDay(searchWindow.day),
+              from: searchWindow.from,
+              to: searchWindow.to,
+            })}
           </AppText>
           <View style={styles.slots}>
             {hourSlots(searchWindow).map((slot) => {
@@ -85,17 +90,25 @@ export function WorkerProfileScreen({
         </Card>
         <Card style={styles.card}>
           <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-            About {name}
+            {t('About {name}', { name })}
           </AppText>
           <AppText style={styles.text}>
-            A verified {category} with {worker.jobs} completed jobs and {worker.yearsExperience}+
-            years of experience. Customers rate {name} {worker.rating.toFixed(1)} out of 5.
+            {t(
+              'A verified {category} with {jobs} completed jobs and {yearsExperience}+ years of experience. Customers rate {name} {rating} out of 5.',
+              {
+                category: t(category),
+                jobs: worker.jobs,
+                yearsExperience: worker.yearsExperience,
+                name,
+                rating: worker.rating.toFixed(1),
+              },
+            )}
           </AppText>
         </Card>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, scale(12)) }]}>
         <Button
-          label={selected ? 'Request booking' : 'Choose a free time first'}
+          label={selected ? t('Request booking') : t('Choose a free time first')}
           fontSize={13.4}
           disabled={!selected}
           onPress={onRequest}

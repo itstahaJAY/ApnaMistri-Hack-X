@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { BookingCard } from '../components/BookingCard';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
 import { EmptyState } from '../components/EmptyState';
@@ -69,14 +70,14 @@ export function BookingsScreen({
   const visible = of(tab);
   const tabs = TABS.map(({ key, label }) => {
     const count = of(key).length;
-    return { key, label: count > 0 ? `${label} (${count})` : label };
+    return { key, label: count > 0 ? `${t(label)} (${count})` : t(label) };
   });
 
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title="Bookings"
-        subtitle="Your requests and confirmed jobs"
+        title={t('Bookings')}
+        subtitle={t('Your requests and confirmed jobs')}
         notificationCount={notificationCount}
         onNotificationsPress={onNotificationsPress}
       />
@@ -96,7 +97,12 @@ export function BookingsScreen({
             />
           ))}
           {visible.length === 0 ? (
-            <EmptyState icon="calendar-month-outline" {...EMPTY[tab]} onBook={onBook} />
+            <EmptyState
+              icon="calendar-month-outline"
+              title={t(EMPTY[tab].title)}
+              text={t(EMPTY[tab].text)}
+              onBook={onBook}
+            />
           ) : null}
         </ScrollView>
       </View>

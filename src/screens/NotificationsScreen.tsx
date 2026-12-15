@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
 import { EmptyState } from '../components/EmptyState';
 import { NotificationSection } from '../components/NotificationSection';
@@ -41,29 +42,33 @@ export function NotificationsScreen({
   return (
     <View style={styles.screen}>
       <TitleHeader
-        title="Notifications"
+        title={t('Notifications')}
         onBack={onBack}
-        right={unread > 0 ? <HeaderLink label="Mark all as read" onPress={onMarkAllRead} /> : null}
+        right={
+          unread > 0 ? <HeaderLink label={t('Mark all as read')} onPress={onMarkAllRead} /> : null
+        }
       />
       <View style={styles.screen}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content}>
           <NotificationSection
-            title="Today"
-            note={unread > 0 ? `${unread} unread` : undefined}
+            title={t('Today')}
+            note={unread > 0 ? t('{unread} unread', { unread }) : undefined}
             items={notifications.filter(({ sentAt }) => isToday(sentAt, now))}
             {...list}
           />
           <NotificationSection
-            title="Earlier"
+            title={t('Earlier')}
             items={notifications.filter(({ sentAt }) => !isToday(sentAt, now))}
             {...list}
           />
           {notifications.length === 0 ? (
             <EmptyState
               icon="bell-outline"
-              title="No notifications yet"
-              text="You will see it here when a worker answers, is on the way or finishes your job."
+              title={t('No notifications yet')}
+              text={t(
+                'You will see it here when a worker answers, is on the way or finishes your job.',
+              )}
               onBook={onBook}
             />
           ) : null}

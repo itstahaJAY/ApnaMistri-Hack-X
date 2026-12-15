@@ -1,5 +1,6 @@
 import { Image, View } from 'react-native';
 
+import { t } from '../i18n';
 import type { Category } from '../data/categories';
 import type { NearbyWorker } from '../data/workers';
 import { colors, createStyles, radii } from '../theme';
@@ -25,7 +26,7 @@ export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
             </AppText>
             <MdIcon name="check-decagram" size={14} color={colors.confirmedIcon} />
             <AppText weight="medium" style={styles.verified}>
-              Verified
+              {t('Verified')}
             </AppText>
           </View>
           <View style={styles.line}>
@@ -34,13 +35,13 @@ export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
               <AppText weight="bold" style={styles.rating}>
                 {worker.rating.toFixed(1)}
               </AppText>{' '}
-              ({worker.jobs} jobs)
+              {t('({jobs} jobs)', { jobs: worker.jobs })}
             </AppText>
           </View>
           <View style={styles.line}>
             <MdIcon name="wrench" size={12} color={colors.confirmedIcon} />
             <AppText style={styles.text}>
-              {category}
+              {t(category)}
               {'  |  '}
               {area}
             </AppText>
@@ -49,7 +50,7 @@ export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
             <MdIcon name="clock-outline" size={13} color={colors.green} />
             <AppText style={styles.freeText}>
               <AppText weight="semibold" style={styles.freeText}>
-                Available:
+                {t('Available:')}
               </AppText>{' '}
               {formatFree(free)}
             </AppText>
@@ -58,14 +59,14 @@ export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
       </View>
       <View style={styles.foot}>
         <View style={styles.footTexts}>
-          <AppText style={styles.rate}>Rate: Standard schedule rates</AppText>
+          <AppText style={styles.rate}>{t('Rate: Standard schedule rates')}</AppText>
           <AppText weight="semibold" style={styles.distance}>
-            {distanceKm.toFixed(1)} km away
+            {t('{distance} km away', { distance: distanceKm.toFixed(1) })}
           </AppText>
         </View>
         <Button
-          label="View profile"
-          accessibilityLabel={`View the profile of ${worker.name}`}
+          label={t('View profile')}
+          accessibilityLabel={t('View the profile of {name}', { name: worker.name })}
           trailing={<MdIcon name="arrow-right" size={14} color={colors.creamText} />}
           onPress={onViewProfile}
           style={styles.button}

@@ -1,5 +1,6 @@
 import { Redirect, router } from 'expo-router';
 
+import { t, useLanguage } from '../../../i18n';
 import type { Category } from '../../../data/categories';
 import type { Worker } from '../../../data/workers';
 import { NegotiationScreen } from '../../../screens/NegotiationScreen';
@@ -11,6 +12,7 @@ import { formatPkr } from '../../../utils/format';
 import { goBack } from '../../../utils/navigation';
 
 export default function NegotiationRoute() {
+  useLanguage();
   const { worker, category } = useSearch().search;
   if (!worker || !category) return <Redirect href="/book" />;
   return <Negotiation worker={worker} category={category} />;
@@ -23,7 +25,7 @@ function Negotiation({ worker, category }: { worker: Worker; category: Category 
   const { location, urgentWindow: slot, description } = search;
 
   const confirm = (amountPkr: number) => {
-    const text = `Agreed. I confirm the booking at ${formatPkr(amountPkr)}.`;
+    const text = t('Agreed. I confirm the booking at {price}.', { price: formatPkr(amountPkr) });
     const id = addBooking({
       type: 'urgent',
       status: 'confirmed',

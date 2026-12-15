@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/Button';
@@ -47,9 +48,9 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
   };
 
   const submit = () => {
-    if (!search.category) return setError('Choose a worker category to continue.');
+    if (!search.category) return setError(t('Choose a worker category to continue.'));
     if (search.description.trim().length < MIN_DESCRIPTION) {
-      return setError('Add a short description so workers know what needs fixing.');
+      return setError(t('Add a short description so workers know what needs fixing.'));
     }
     onSearch();
   };
@@ -57,7 +58,7 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
   return (
     <View style={styles.screen}>
       <ScreenBackground />
-      <FlowHeader title={urgent ? 'Urgent Booking' : 'Schedule Booking'} onBack={onBack} />
+      <FlowHeader title={urgent ? t('Urgent Booking') : t('Schedule Booking')} onBack={onBack} />
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
         <ScrollView
           contentContainerStyle={[
@@ -77,9 +78,9 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
               color={colors.green}
             />
             <AppText style={styles.switchText}>
-              {urgent ? 'Prefer a later date? ' : 'Need help today? '}
+              {urgent ? t('Prefer a later date? ') : t('Need help today? ')}
               <AppText weight="bold" style={styles.switchText}>
-                {urgent ? 'Schedule Booking' : 'Urgent Booking'}
+                {urgent ? t('Schedule Booking') : t('Urgent Booking')}
               </AppText>
             </AppText>
             <MdIcon name="chevron-right" size={17} color={colors.green} />
@@ -87,20 +88,20 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
 
           <SetupOption
             icon={findCategory(search.category)?.icon ?? 'tools'}
-            label="Worker category"
-            value={search.category ?? 'Select category'}
+            label={t('Worker category')}
+            value={t(search.category ?? 'Select category')}
             onPress={() => setPicker('category')}
           />
           <SetupOption
             icon="map-marker"
-            label="Location"
+            label={t('Location')}
             value={search.location}
-            action="Change"
+            action={t('Change')}
             onPress={() => setPicker('location')}
           />
           <SetupOption
             icon="calendar-clock"
-            label={urgent ? 'Time window' : 'Date & time'}
+            label={urgent ? t('Time window') : t('Date & time')}
             value={formatSlot(searchWindow(search)).replace(' · ', '\n')}
             onPress={() => setPicker('time')}
           />
@@ -108,7 +109,7 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
           <View style={styles.describe}>
             <MdIcon name="text-box-outline" size={19} color={colors.green} />
             <AppText weight="bold" style={styles.describeText}>
-              Describe the work
+              {t('Describe the work')}
             </AppText>
           </View>
           <View style={styles.box}>
@@ -118,9 +119,9 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
                 onChange({ description });
                 setError(null);
               }}
-              placeholder="What needs fixing or installing?"
+              placeholder={t('What needs fixing or installing?')}
               placeholderTextColor={colors.iconGrey}
-              accessibilityLabel="Describe the work"
+              accessibilityLabel={t('Describe the work')}
               multiline
               maxLength={MAX_DESCRIPTION}
               maxFontSizeMultiplier={1.3}
@@ -137,43 +138,49 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
           ) : null}
 
           <Button
-            label={urgent ? 'Search workers now' : 'Search available workers'}
+            label={urgent ? t('Search workers now') : t('Search available workers')}
             fontSize={14}
             leading={<MdIcon name="magnify" size={20} color={colors.creamText} />}
             onPress={submit}
             style={styles.submit}
           />
           <AppText style={styles.note}>
-            Workers see your request, and an estimated price is prepared after matching.
+            {t('Workers see your request, and an estimated price is prepared after matching.')}
           </AppText>
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <BottomSheet visible={picker === 'category'} title="Choose a worker category" onClose={close}>
+      <BottomSheet
+        visible={picker === 'category'}
+        title={t('Choose a worker category')}
+        onClose={close}
+      >
         {CATEGORIES.map(({ name, icon }) => (
           <ChoiceRow
             key={name}
             icon={icon}
-            title={name}
+            title={t(name)}
             selected={name === search.category}
             onPress={() => choose({ category: name })}
           />
         ))}
       </BottomSheet>
 
-      <BottomSheet visible={picker === 'location'} title="Where is the job?" onClose={close}>
+      <BottomSheet visible={picker === 'location'} title={t('Where is the job?')} onClose={close}>
         <ChoiceRow
           icon="map-marker"
-          title="Use my saved location"
+          title={t('Use my saved location')}
           subtitle={savedAddress}
           selected={search.location === savedAddress}
           onPress={() => choose({ location: savedAddress })}
         />
         <ChoiceRow
           icon="map-marker-outline"
-          title="Choose a different location"
+          title={t('Choose a different location')}
           subtitle={
-            search.location === savedAddress ? 'Pick it on the map' : `Now: ${search.location}`
+            search.location === savedAddress
+              ? t('Pick it on the map')
+              : t('Now: {location}', { location: search.location })
           }
           selected={search.location !== savedAddress}
           onPress={() => setPicker('map')}
@@ -182,7 +189,7 @@ export function SetupScreen({ search, savedAddress, onChange, onBack, onSearch }
 
       <BottomSheet
         visible={picker === 'time'}
-        title={urgent ? 'Choose a time window' : 'Choose date & time'}
+        title={urgent ? t('Choose a time window') : t('Choose date & time')}
         onClose={close}
       >
         {urgent ? (

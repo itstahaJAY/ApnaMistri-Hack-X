@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/Button';
@@ -72,7 +73,7 @@ export function RequestChatScreen({
         onCannotAgree={onCannotAgree}
       />
     ) : (
-      waiting(`Waiting for ${name} to answer your price`)
+      waiting(t('Waiting for {name} to answer your price', { name }))
     );
 
   const time = () => {
@@ -99,11 +100,11 @@ export function RequestChatScreen({
           />
         );
       case 'proposed':
-        return waiting(`Waiting for ${name} to answer your new time`);
+        return waiting(t('Waiting for {name} to answer your new time', { name }));
       case 'expired':
         return <MissedTimeCard workerName={name} missedReplies={missedReplies} />;
       default:
-        return waiting(`Waiting for ${name} to send a time`);
+        return waiting(t('Waiting for {name} to send a time', { name }));
     }
   };
 
@@ -120,11 +121,11 @@ export function RequestChatScreen({
             <View style={styles.agreed}>
               <View style={styles.agreedPrice}>
                 <AppText weight="bold" style={styles.agreedText}>
-                  Price agreed: {formatPkr(agreedPricePkr)}
+                  {t('Price agreed: {price}', { price: formatPkr(agreedPricePkr) })}
                 </AppText>
                 <MdIcon name="check-decagram" size={16} color={colors.confirmedIcon} />
               </View>
-              <AppText style={styles.pending}>The time is still open</AppText>
+              <AppText style={styles.pending}>{t('The time is still open')}</AppText>
             </View>
           ) : null
         }
@@ -133,7 +134,7 @@ export function RequestChatScreen({
         {status === 'timePending' ? time() : null}
         {offerSupport ? (
           <Button
-            label="Trouble finding a time? Contact support"
+            label={t('Trouble finding a time? Contact support')}
             variant="sand"
             leading={<MdIcon name="headset" size={15} color={colors.textGreen} />}
             onPress={onContactSupport}
@@ -141,17 +142,25 @@ export function RequestChatScreen({
           />
         ) : null}
         {ended ? (
-          <ChatCard icon="close-circle" iconColor={colors.dangerText} title="This request ended">
+          <ChatCard
+            icon="close-circle"
+            iconColor={colors.dangerText}
+            title={t('This request ended')}
+          >
             <AppText style={chatCardText.text}>
               {agreedPricePkr === null
-                ? 'You and the worker didn’t agree on a price.'
-                : `No new time was proposed ${missedReplies} times.`}{' '}
-              Your search is saved, so you can choose another worker.
+                ? t('You and the worker didn’t agree on a price.')
+                : t('No new time was proposed {missedReplies} times.', { missedReplies })}{' '}
+              {t('Your search is saved, so you can choose another worker.')}
             </AppText>
-            <Button label="Choose another worker" onPress={onChooseAnother} style={styles.button} />
+            <Button
+              label={t('Choose another worker')}
+              onPress={onChooseAnother}
+              style={styles.button}
+            />
             {agreedPricePkr === null ? null : (
               <Button
-                label="Contact support"
+                label={t('Contact support')}
                 variant="outline"
                 onPress={onContactSupport}
                 style={styles.button}
@@ -163,14 +172,14 @@ export function RequestChatScreen({
 
       <BottomSheet
         visible={sheetOpen && canPropose}
-        title="Propose a new time"
+        title={t('Propose a new time')}
         onClose={() => setSheetOpen(false)}
       >
         <DateTimePicker
           date={dateOf(slot, new Date())}
           slot={slot}
           refused={hold ? [hold.refused, ...(hold.attempt > 1 ? [slot] : [])] : []}
-          action={`Send to ${name}`}
+          action={t('Send to {name}', { name })}
           onApply={(_, next) => {
             setSheetOpen(false);
             onProposeTime(next);

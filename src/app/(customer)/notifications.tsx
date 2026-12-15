@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { openLabel } from '../../data/bookingStatus';
 import { NotificationsScreen } from '../../screens/NotificationsScreen';
 import { useCustomer } from '../../state/CustomerProvider';
@@ -6,6 +7,7 @@ import { useOpenNotification } from '../../state/useOpenNotification';
 import { goBack, openTab } from '../../utils/navigation';
 
 export default function NotificationsRoute() {
+  useLanguage();
   const { bookings, notifications, markAllRead } = useCustomer();
   const openNotification = useOpenNotification();
 

@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { t, useLanguage } from '../../../i18n';
 import { suggestCategories, type Category } from '../../../data/categories';
 import { FindWorkersScreen } from '../../../screens/FindWorkersScreen';
 import { useSearch } from '../../../state/SearchProvider';
@@ -13,6 +14,7 @@ import { goBack } from '../../../utils/navigation';
  * the hours the worker is free. `?typing=1` opens the keyboard.
  */
 export default function FindWorkersRoute() {
+  useLanguage();
   const { typing } = useLocalSearchParams<{ typing?: string }>();
   const { search, update } = useSearch();
   const [query, setQuery] = useState('');
@@ -33,7 +35,7 @@ export default function FindWorkersRoute() {
         setCategory(null);
       }}
       onSelectCategory={(name) => {
-        setQuery(name);
+        setQuery(t(name));
         setCategory(name);
       }}
       onRetry={retry}

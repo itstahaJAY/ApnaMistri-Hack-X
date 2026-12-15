@@ -8,6 +8,7 @@ import {
   type ScrollViewInstance,
 } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
 import { BrandHeader } from '../components/BrandHeader';
@@ -86,12 +87,12 @@ export function HomeScreen({
           <Pressable
             onPress={() => onFindWorkers(true)}
             accessibilityRole="button"
-            accessibilityLabel="Search services"
+            accessibilityLabel={t('Search services')}
             style={({ pressed }) => [styles.search, pressed && styles.pressed]}
           >
             <MdIcon name="magnify" size={20} color={colors.iconGrey} />
             <AppText numberOfLines={1} style={styles.searchText}>
-              Search services (e.g. plumber, carpenter…)
+              {t('Search services (e.g. plumber, carpenter…)')}
             </AppText>
           </Pressable>
 
@@ -107,7 +108,7 @@ export function HomeScreen({
                     maxFontSizeMultiplier={1.1}
                     style={styles.quickText}
                   >
-                    {label}
+                    {t(label)}
                   </AppText>
                 </>
               );
@@ -131,19 +132,19 @@ export function HomeScreen({
           <View style={[styles.row, styles.bookRow]}>
             <BookButton
               icon="lightning-bolt"
-              title="Urgent Booking"
-              text="Get help right away"
+              title={t('Urgent Booking')}
+              text={t('Get help right away')}
               onPress={() => onBook('urgent')}
             />
             <BookButton
               icon="calendar-month"
-              title="Schedule Booking"
-              text="Choose date & time"
+              title={t('Schedule Booking')}
+              text={t('Choose date & time')}
               onPress={() => onBook('scheduled')}
             />
           </View>
 
-          <Heading title="Our Services" />
+          <Heading title={t('Our Services')} />
           <View style={styles.services}>
             {[...CATEGORIES, { name: 'More', icon: 'view-grid' } as const].map(({ name, icon }) => (
               <Pressable
@@ -159,19 +160,27 @@ export function HomeScreen({
                   maxFontSizeMultiplier={1.1}
                   style={styles.serviceText}
                 >
-                  {name}
+                  {t(name)}
                 </AppText>
               </Pressable>
             ))}
           </View>
 
           <View style={styles.trust}>
-            <TrustItem icon="shield-check" title="Safe & Secure" text="Your trust comes first" />
+            <TrustItem
+              icon="shield-check"
+              title={t('Safe & Secure')}
+              text={t('Your trust comes first')}
+            />
             <View style={styles.trustLine} />
-            <TrustItem icon="account-group" title="Verified Workers" text="Background checked" />
+            <TrustItem
+              icon="account-group"
+              title={t('Verified Workers')}
+              text={t('Background checked')}
+            />
           </View>
 
-          <Heading title="Nearby Workers" icon="map-marker" />
+          <Heading title={t('Nearby Workers')} icon="map-marker" />
           {workers.map((worker) => (
             <View key={worker.id} style={styles.worker}>
               <Image source={worker.avatar} style={styles.workerPhoto} accessible={false} />
@@ -188,18 +197,18 @@ export function HomeScreen({
               </View>
               <View style={styles.available}>
                 <AppText weight="medium" maxFontSizeMultiplier={1.1} style={styles.availableText}>
-                  Available
+                  {t('Available')}
                 </AppText>
               </View>
               <Pressable
                 onPress={() => onBook('urgent')}
                 hitSlop={8}
                 accessibilityRole="button"
-                accessibilityLabel={`Book ${worker.name}`}
+                accessibilityLabel={t('Book {name}', { name: worker.name })}
                 style={({ pressed }) => [styles.workerBook, pressed && styles.pressed]}
               >
                 <AppText weight="semibold" style={styles.workerBookText}>
-                  Book
+                  {t('Book')}
                 </AppText>
               </Pressable>
             </View>
@@ -241,12 +250,12 @@ function Hero() {
             />
             <View style={icon ? styles.shadeFlag : styles.shadePhoto} />
             <AppText weight="bold" style={styles.slideTitle}>
-              {lines[0]}
+              {t(lines[0])}
               {'\n'}
-              {lines[1]}
+              {t(lines[1])}
             </AppText>
             <AppText weight="medium" style={styles.slideText}>
-              {text}
+              {t(text)}
             </AppText>
             {icon ? (
               <View style={styles.slideIcon}>
@@ -263,7 +272,7 @@ function Hero() {
             onPress={() => scroll.current?.scrollTo({ x: dot * width, animated: true })}
             hitSlop={7}
             accessibilityRole="button"
-            accessibilityLabel={`Show banner ${dot + 1}`}
+            accessibilityLabel={t('Show banner {value}', { value: dot + 1 })}
             accessibilityState={{ selected: dot === index }}
             style={[styles.dot, dot === index && styles.dotActive]}
           />

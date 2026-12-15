@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles, spacing } from '../theme';
 import { AppText } from './AppText';
 import { FlagBackdrop } from './FlagBackdrop';
@@ -27,7 +28,7 @@ export function FlowHeader({ title, subtitle, onBack, closes = false }: Props) {
           onPress={onBack}
           hitSlop={14}
           accessibilityRole="button"
-          accessibilityLabel={closes ? 'Close' : 'Go back'}
+          accessibilityLabel={closes ? t('Close') : t('Go back')}
           style={({ pressed }) => [styles.back, pressed && styles.pressed]}
         >
           <MdIcon

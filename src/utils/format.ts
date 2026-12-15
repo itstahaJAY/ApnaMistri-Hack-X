@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** 2500 -> "2,500" */
@@ -24,10 +26,6 @@ export function formatClock(timestamp: number) {
   return `${hours % 12 || 12}:${pad(date.getMinutes())} ${hours < 12 ? 'AM' : 'PM'}`;
 }
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-export const formatWeekday = (timestamp: number) => WEEKDAYS[new Date(timestamp).getDay()];
-
 const MINUTE_MS = 60_000;
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
@@ -44,10 +42,12 @@ export function formatAgo(timestamp: number, now: number) {
   const days = daysBetween(timestamp, now);
   if (days <= 0) {
     const minutes = Math.floor((now - timestamp) / MINUTE_MS);
-    if (minutes < 1) return 'Just now';
-    return minutes < 60 ? `${minutes}m ago` : `${Math.floor(minutes / 60)}h ago`;
+    if (minutes < 1) return t('Just now');
+    return minutes < 60
+      ? t('{minutes}m ago', { minutes })
+      : t('{hours}h ago', { hours: Math.floor(minutes / 60) });
   }
   const date = new Date(timestamp);
-  const day = days === 1 ? 'Yesterday' : `${MONTHS[date.getMonth()]} ${date.getDate()}`;
+  const day = days === 1 ? t('Yesterday') : `${MONTHS[date.getMonth()]} ${date.getDate()}`;
   return `${day}, ${formatClock(timestamp)}`;
 }

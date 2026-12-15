@@ -3,6 +3,7 @@ import { Image, Modal, Pressable, View, type ImageSourcePropType } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
 
+import { t } from '../../i18n';
 import { DEMO_TRIP_MS, stageIndex, type Job } from '../../data/job';
 import { firstName, type Worker } from '../../data/workers';
 import { useNow } from '../../state/hooks';
@@ -203,7 +204,7 @@ function TripMap({ shape, progress, moving, workerAvatar, location }: TripMapPro
                   maxFontSizeMultiplier={1.1}
                   style={styles.placeName}
                 >
-                  You
+                  {t('You')}
                 </AppText>
                 <AppText numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.placeText}>
                   {location}
@@ -245,10 +246,10 @@ export function JobMapCard({ job, worker, location }: Props) {
   const moving = job.stage === 'departed';
   const started = stageIndex(job.stage) >= stageIndex('inProgress');
   const title = moving
-    ? `${name} is on the way`
+    ? t('{name} is on the way', { name })
     : started
-      ? `Job site · ${location}`
-      : `${name} has arrived`;
+      ? t('Job site · {location}', { location })
+      : t('{name} has arrived', { name });
   const icon = moving ? (
     <BusIcon size={14.4} />
   ) : (
@@ -261,7 +262,7 @@ export function JobMapCard({ job, worker, location }: Props) {
       <Pressable
         onPress={() => setExpanded(true)}
         accessibilityRole="button"
-        accessibilityLabel={`${title}. Open the map`}
+        accessibilityLabel={t('{title}. Open the map', { title })}
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       >
         <View style={styles.titleRow}>
@@ -270,7 +271,7 @@ export function JobMapCard({ job, worker, location }: Props) {
             {title}
           </AppText>
           <AppText numberOfLines={1} style={styles.expand}>
-            {started ? 'View map' : 'Tap to expand'}
+            {started ? t('View map') : t('Tap to expand')}
           </AppText>
           <ExpandIcon size={13.6} />
         </View>
@@ -301,15 +302,15 @@ export function JobMapCard({ job, worker, location }: Props) {
               </AppText>
               <AppText numberOfLines={1} style={styles.barNote}>
                 {moving
-                  ? 'You see the live location until they arrive'
-                  : 'Location sharing has ended'}
+                  ? t('You see the live location until they arrive')
+                  : t('Location sharing has ended')}
               </AppText>
             </View>
             <Pressable
               onPress={close}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Close the map"
+              accessibilityLabel={t('Close the map')}
               style={({ pressed }) => [styles.close, pressed && styles.pressed]}
             >
               <CloseIcon size={9.6} color={colors.textGreen} />

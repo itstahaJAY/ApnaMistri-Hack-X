@@ -1,5 +1,6 @@
 import { Image, View } from 'react-native';
 
+import { t } from '../i18n';
 import { findCategory, type Category } from '../data/categories';
 import { ratingText, type Worker } from '../data/workers';
 import { colors, createStyles, radii } from '../theme';
@@ -34,14 +35,17 @@ export function WorkerSummary({ worker, category, experience, tags, closed }: Pr
             <>
               <MdIcon name="check-decagram" size={12} color={colors.confirmedIcon} />
               <AppText weight="semibold" style={styles.verified}>
-                Verified
+                {t('Verified')}
               </AppText>
             </>
           )}
         </View>
         {experience ? (
           <AppText numberOfLines={1} style={styles.text}>
-            {category} · {worker.yearsExperience}+ years of experience
+            {t('{category} · {yearsExperience}+ years of experience', {
+              category: t(category),
+              yearsExperience: worker.yearsExperience,
+            })}
           </AppText>
         ) : null}
         <View style={styles.rating}>
@@ -50,8 +54,8 @@ export function WorkerSummary({ worker, category, experience, tags, closed }: Pr
         </View>
         {tags ? (
           <View style={styles.tags}>
-            <Tag label={worker.rating >= 4.8 ? 'Top Rated' : 'Trusted'} />
-            <Tag label={findCategory(category)?.specialty ?? category} />
+            <Tag label={worker.rating >= 4.8 ? t('Top Rated') : t('Trusted')} />
+            <Tag label={t(findCategory(category)?.specialty ?? category)} />
           </View>
         ) : null}
       </View>

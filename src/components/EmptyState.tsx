@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { t } from '../i18n';
 import { colors, createStyles, radii } from '../theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -18,7 +19,7 @@ export function EmptyState({ icon, title, text, onBook }: Props) {
         {title}
       </AppText>
       <AppText style={styles.text}>{text}</AppText>
-      <Button label="Book a worker" onPress={onBook} style={styles.button} />
+      <Button label={t('Book a worker')} onPress={onBook} style={styles.button} />
     </View>
   );
 }

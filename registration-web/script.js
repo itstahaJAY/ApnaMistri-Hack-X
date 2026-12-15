@@ -40,8 +40,8 @@ document.querySelector('[data-show]').addEventListener('click', ({ target }) => 
   const input = field('password');
   const show = input.type === 'password';
   input.type = show ? 'text' : 'password';
-  target.textContent = show ? 'Hide' : 'Show';
-  target.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  target.textContent = t(show ? 'Hide' : 'Show');
+  target.setAttribute('aria-label', t(show ? 'Hide password' : 'Show password'));
 });
 
 /* ---------- checks ---------- */
@@ -71,7 +71,7 @@ function check(input) {
     error.id = `${input.id}Error`;
     holder.append(error);
   }
-  error.textContent = problem;
+  error.textContent = t(problem);
   error.hidden = !problem;
 
   const described = [problem && error.id, holder.querySelector('.hint')?.id].filter(Boolean);
@@ -86,9 +86,13 @@ const isMarked = (input) => input.getAttribute('aria-invalid') === 'true';
 
 /** The line above the button, with how many fields are still wrong. */
 function showSummary(count) {
-  summary.textContent =
-    count === 0 ? '' : `Please check ${count} ${count === 1 ? 'field' : 'fields'} above.`;
+  if (count === 0) summary.textContent = '';
+  else if (count === 1) summary.textContent = t('Please check 1 field above.');
+  else summary.textContent = t('Please check {count} fields above.').replace('{count}', count);
 }
+document.addEventListener('languagechange', () => {
+  if (summary.textContent) showSummary(inputs.filter(isMarked).length);
+});
 
 inputs.forEach((input) => {
   // Complain only after the customer has left a filled field, and stop as soon as it is right.

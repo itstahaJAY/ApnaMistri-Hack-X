@@ -1,3 +1,5 @@
+import { t, tDay } from '../i18n';
+
 /** A day and time range, e.g. { day: 'Tuesday, Dec 16', from: '4:00 PM', to: '5:00 PM' }. */
 export type TimeSlot = { day: string; from: string; to: string };
 
@@ -9,22 +11,23 @@ const OPENS = 6 * 60;
 const CLOSES = 22 * 60;
 const HOUR = 60;
 
-/** "Tuesday, Dec 16" */
+/** "Tuesday, Dec 16". It identifies the day too, so it is always English; show it with `tDay`. */
 export const formatDay = (date: Date) =>
   `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}`;
 
 /** "Today" or "Tue", for the date picker. */
 export const shortDay = (date: Date, index: number) =>
-  index === 0 ? 'Today' : WEEKDAYS[date.getDay()].slice(0, 3);
+  t(index === 0 ? 'Today' : WEEKDAYS[date.getDay()].slice(0, 3));
 
 /** "Tuesday, Dec 16 · 4:00 PM–5:00 PM" */
-export const formatSlot = ({ day, from, to }: TimeSlot) => `${day} · ${from}–${to}`;
+export const formatSlot = ({ day, from, to }: TimeSlot) => `${tDay(day)} · ${from}–${to}`;
 
 /** "4:00 PM–6:00 PM today", or "… on Friday, Dec 18" for a day further away. */
 export function formatFree({ day, from, to }: TimeSlot) {
   const [today, tomorrow] = bookableDays(new Date()).map(formatDay);
-  const when = day === today ? 'today' : day === tomorrow ? 'tomorrow' : `on ${day}`;
-  return `${from}–${to} ${when}`;
+  if (day === today) return t('{from}–{to} today', { from, to });
+  if (day === tomorrow) return t('{from}–{to} tomorrow', { from, to });
+  return t('{from}–{to} on {day}', { from, to, day: tDay(day) });
 }
 
 /** "2:30 PM" -> 870 */

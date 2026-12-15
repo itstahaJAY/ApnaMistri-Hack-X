@@ -6,42 +6,49 @@ export const CATEGORIES = [
     icon: 'hammer',
     specialty: 'Carpentry Specialist',
     jobs: ['Furniture', 'Doors', 'Cabinets', 'Wood'],
+    urdu: ['tarkhan', 'lakri', 'darwaza', 'almari'],
   },
   {
     name: 'Plumber',
     icon: 'faucet',
     specialty: 'Plumbing Specialist',
     jobs: ['Leaks', 'Taps', 'Pipes', 'Drains', 'Toilet', 'Geyser', 'Water pump'],
+    urdu: ['nal', 'nalka', 'tooti', 'pani', 'motor', 'gutter'],
   },
   {
     name: 'Electrician',
     icon: 'lightning-bolt',
     specialty: 'Electrical Specialist',
     jobs: ['Wiring', 'Lights', 'Fans', 'Switches', 'Sockets', 'Power'],
+    urdu: ['bijli', 'pankha', 'batti', 'taar'],
   },
   {
     name: 'Painter',
     icon: 'format-paint',
     specialty: 'Painting Specialist',
     jobs: ['Walls', 'Ceilings', 'Polish', 'Colour'],
+    urdu: ['rang', 'deewar'],
   },
   {
     name: 'AC Technician',
     icon: 'air-conditioner',
     specialty: 'Air Conditioning Specialist',
     jobs: ['Cooling', 'Gas refill', 'AC service', 'Air conditioner'],
+    urdu: ['thanda', 'gas'],
   },
   {
     name: 'Mason',
     icon: 'wall',
     specialty: 'Masonry Specialist',
     jobs: ['Bricks', 'Plaster', 'Tiles', 'Cement'],
+    urdu: ['raj', 'eent', 'eint'],
   },
   {
     name: 'Repair & Maintenance',
     icon: 'tools',
     specialty: 'Home Repair Specialist',
     jobs: ['Small repairs', 'Fittings', 'Handyman', 'Drilling'],
+    urdu: ['marammat', 'maramat'],
   },
 ] as const satisfies readonly {
   name: string;
@@ -49,6 +56,8 @@ export const CATEGORIES = [
   specialty: string;
   /** What customers may type instead of the name. The first three are shown as examples. */
   jobs: readonly string[];
+  /** The same in Roman Urdu. These are found in both languages. */
+  urdu: readonly string[];
 }[];
 
 export type Category = (typeof CATEGORIES)[number]['name'];
@@ -75,7 +84,8 @@ export function suggestCategories(query: string) {
   const jobWords = typed.filter((part) => part.length > 2);
   const byName = CATEGORIES.filter(({ name }) => matches(name));
   const byJob = CATEGORIES.filter(
-    ({ name, jobs }) => !matches(name) && jobs.some((job) => matches(job, jobWords)),
+    ({ name, jobs, urdu }) =>
+      !matches(name) && [...jobs, ...urdu].some((job) => matches(job, jobWords)),
   );
   return [...byName, ...byJob];
 }

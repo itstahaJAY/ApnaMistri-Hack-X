@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 import { LocationPicker } from '../components/LocationPicker';
 import { MdIcon, type IconName } from '../components/MdIcon';
 import { ScreenBackground } from '../components/ScreenBackground';
@@ -97,8 +99,8 @@ export function ProfileScreen({
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title="Profile"
-        subtitle="Your details and saved address"
+        title={t('Profile')}
+        subtitle={t('Your details and saved address')}
         notificationCount={notificationCount}
         onNotificationsPress={onNotificationsPress}
       />
@@ -120,9 +122,9 @@ export function ProfileScreen({
                 <TextInput
                   value={name}
                   onChangeText={(text) => setDraft({ ...draft, name: text })}
-                  placeholder="Your name"
+                  placeholder={t('Your name')}
                   placeholderTextColor={colors.iconGrey}
-                  accessibilityLabel="Name"
+                  accessibilityLabel={t('Name')}
                   autoCapitalize="words"
                   maxLength={60}
                   maxFontSizeMultiplier={1.3}
@@ -139,7 +141,9 @@ export function ProfileScreen({
               {draft ? (
                 <View style={styles.locked}>
                   <LockIcon size={9.2} />
-                  <AppText style={styles.hint}>Contact support to change your number</AppText>
+                  <AppText style={styles.hint}>
+                    {t('Contact support to change your number')}
+                  </AppText>
                 </View>
               ) : null}
             </View>
@@ -147,37 +151,55 @@ export function ProfileScreen({
 
           <Section
             icon="map-marker-outline"
-            title="Saved address"
-            link={draft ? { label: 'Change', onPress: () => setChoosingAddress(true) } : undefined}
+            title={t('Saved address')}
+            link={
+              draft ? { label: t('Change'), onPress: () => setChoosingAddress(true) } : undefined
+            }
           >
             <AppText weight="medium" style={styles.text}>
               {address}
             </AppText>
             <AppText style={styles.hint}>
-              New bookings start with this address. You can pick another one for each booking.
+              {t(
+                'New bookings start with this address. You can pick another one for each booking.',
+              )}
             </AppText>
           </Section>
 
           <Section
             icon="calendar-month-outline"
-            title="My bookings"
-            link={{ label: 'View bookings', onPress: onOpenBookings }}
+            title={t('My bookings')}
+            link={{ label: t('View bookings'), onPress: onOpenBookings }}
           >
             <AppText style={styles.text}>
-              {activeBookings} active · {completedBookings} completed
+              {t('{activeBookings} active · {completedBookings} completed', {
+                activeBookings,
+                completedBookings,
+              })}
             </AppText>
           </Section>
 
           <Section
             icon="headset"
-            title="24/7 Support"
-            link={{ label: 'Get help', onPress: onOpenSupport }}
+            title={t('24/7 Support')}
+            link={{ label: t('Get help'), onPress: onOpenSupport }}
           >
             <AppText style={styles.text}>
               {supportQueries === 0
-                ? 'Ask the Apna Mistri team about a job, a price or your account.'
-                : `You have raised ${supportQueries} ${supportQueries === 1 ? 'query' : 'queries'}.`}
+                ? t('Ask the Apna Mistri team about a job, a price or your account.')
+                : t(
+                    supportQueries === 1
+                      ? 'You have raised 1 query.'
+                      : 'You have raised {supportQueries} queries.',
+                    { supportQueries },
+                  )}
             </AppText>
+          </Section>
+
+          <Section icon="translate" title={t('Language')}>
+            <View style={styles.language}>
+              <LanguageSwitch />
+            </View>
           </Section>
 
           {draft ? null : (
@@ -188,7 +210,7 @@ export function ProfileScreen({
               style={({ pressed }) => [styles.logout, pressed && styles.pressed]}
             >
               <AppText weight="semibold" style={styles.logoutText}>
-                Log out
+                {t('Log out')}
               </AppText>
             </Pressable>
           )}
@@ -198,13 +220,13 @@ export function ProfileScreen({
           {draft ? (
             <>
               <Button
-                label="Cancel"
+                label={t('Cancel')}
                 variant="outline"
                 onPress={() => setDraft(null)}
                 style={styles.action}
               />
               <Button
-                label="Save changes"
+                label={t('Save changes')}
                 disabled={nameMissing}
                 onPress={() => {
                   onSave({ ...draft, name: name.trim() });
@@ -215,7 +237,7 @@ export function ProfileScreen({
             </>
           ) : (
             <Button
-              label="Edit details"
+              label={t('Edit details')}
               leading={<PencilIcon size={11} color={colors.creamText} />}
               onPress={() => setDraft(profile)}
               style={styles.action}
@@ -227,9 +249,9 @@ export function ProfileScreen({
 
       <ConfirmDialog
         visible={askLogout}
-        title="Log out?"
-        message="You will need your password to log in again."
-        confirmLabel="Log out"
+        title={t('Log out?')}
+        message={t('You will need your password to log in again.')}
+        confirmLabel={t('Log out')}
         onConfirm={() => {
           setAskLogout(false);
           onLogout();
@@ -253,6 +275,7 @@ export function ProfileScreen({
 const styles = createStyles({
   screen: { flex: 1 },
   pressed: { opacity: 0.6 },
+  language: { marginTop: 7 },
   content: { paddingTop: 12, paddingHorizontal: spacing.gutter, paddingBottom: 14, gap: 9 },
 
   identity: {

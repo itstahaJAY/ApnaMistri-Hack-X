@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { ChatLayout } from '../components/ChatLayout';
 import {
@@ -58,7 +59,7 @@ export function BookingChatScreen({
         ) : (
           <SystemPill
             icon={<MdIcon name="clock-outline" size={12} color={colors.green} />}
-            text={`${name} will ask you to start the job`}
+            text={t('{name} will ask you to start the job', { name })}
           />
         );
       case 'inProgress':
@@ -85,7 +86,7 @@ export function BookingChatScreen({
             onPress={onCall}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel={`Call ${worker.name}`}
+            accessibilityLabel={t('Call {name}', { name: worker.name })}
             style={({ pressed }) => pressed && styles.pressed}
           >
             <PhoneIcon size={18.4} />
@@ -97,7 +98,8 @@ export function BookingChatScreen({
           {agreedPricePkr === null ? null : (
             <View style={styles.price}>
               <AppText weight="semibold" style={styles.priceText}>
-                Agreed price: {formatPkr(agreedPricePkr)} · {completed ? 'Completed' : 'Confirmed'}
+                {t('Agreed price: {price}', { price: formatPkr(agreedPricePkr) })} ·{' '}
+                {completed ? t('Completed') : t('Confirmed')}
               </AppText>
               <MdIcon name="check-decagram" size={17} color={colors.confirmedIcon} />
             </View>
@@ -122,7 +124,7 @@ export function BookingChatScreen({
       {completed ? (
         <SystemPill
           icon={<MdIcon name="lock-outline" size={12} color={colors.green} />}
-          text="This chat is closed because the job is completed."
+          text={t('This chat is closed because the job is completed.')}
         />
       ) : null}
     </ChatLayout>

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { useLanguage } from '../../i18n';
 import { sampleWorkers } from '../../data/workers';
 import { HomeScreen } from '../../screens/HomeScreen';
 import { useCustomer } from '../../state/CustomerProvider';
@@ -7,6 +8,7 @@ import { useUnreadChatCount } from '../../state/useChats';
 import { openNotifications, openSupport, openTab } from '../../utils/navigation';
 
 export default function HomeRoute() {
+  useLanguage();
   const { unreadCount } = useCustomer();
   return (
     <HomeScreen

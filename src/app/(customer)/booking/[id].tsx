@@ -1,5 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 
+import { useLanguage } from '../../../i18n';
 import { hasChat } from '../../../data/bookings';
 import { BookingChatScreen } from '../../../screens/BookingChatScreen';
 import { RequestChatScreen } from '../../../screens/RequestChatScreen';
@@ -8,6 +9,7 @@ import { chooseAnotherWorker, goBack, openSupport } from '../../../utils/navigat
 
 /** Chat of a request the worker is interested in, or of a confirmed booking. */
 export default function BookingChatRoute() {
+  useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
   const flow = useCustomer();
 

@@ -6,6 +6,7 @@ import {
 } from 'expo-image-picker';
 import { Alert, Linking } from 'react-native';
 
+import { t } from '../i18n';
 import type { ChatImage } from '../data/job';
 
 /** Photos only, one at a time, compressed for sending. */
@@ -16,9 +17,9 @@ async function pick(from: 'camera' | 'gallery', onChosen: (image: ChatImage) => 
     if (from === 'camera') {
       const { granted } = await requestCameraPermissionsAsync();
       if (!granted) {
-        Alert.alert('Camera is turned off', 'Allow the camera in Settings to take a photo.', [
-          { text: 'Not now', style: 'cancel' },
-          { text: 'Open Settings', onPress: () => Linking.openSettings() },
+        Alert.alert(t('Camera is turned off'), t('Allow the camera in Settings to take a photo.'), [
+          { text: t('Not now'), style: 'cancel' },
+          { text: t('Open Settings'), onPress: () => Linking.openSettings() },
         ]);
         return;
       }
@@ -29,19 +30,19 @@ async function pick(from: 'camera' | 'gallery', onChosen: (image: ChatImage) => 
     const { uri, width, height } = assets[0];
     onChosen({ uri, width, height });
   } catch {
-    Alert.alert('Photo not added', 'The photo could not be opened. Please try again.');
+    Alert.alert(t('Photo not added'), t('The photo could not be opened. Please try again.'));
   }
 }
 
 /** Asks where the photo comes from, then calls `onChosen` unless it is cancelled. */
 export function chooseImage(onChosen: (image: ChatImage) => void) {
   Alert.alert(
-    'Send a photo',
+    t('Send a photo'),
     undefined,
     [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Choose from gallery', onPress: () => pick('gallery', onChosen) },
-      { text: 'Take a photo', onPress: () => pick('camera', onChosen) },
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Choose from gallery'), onPress: () => pick('gallery', onChosen) },
+      { text: t('Take a photo'), onPress: () => pick('camera', onChosen) },
     ],
     { cancelable: true },
   );

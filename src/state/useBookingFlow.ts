@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { t } from '../i18n';
 import type { AppNotification } from '../data/notifications';
 import {
   demoReplies,
@@ -62,8 +63,8 @@ export function useBookingFlow(
         patch(id, { status: 'declined' });
         notify(booking, {
           icon: 'close-circle',
-          title: `${name} declined your request`,
-          text: 'Your search is saved. You can choose another worker.',
+          title: t('{name} declined your request', { name }),
+          text: t('Your search is saved. You can choose another worker.'),
         });
         return;
       }
@@ -74,13 +75,16 @@ export function useBookingFlow(
         offer: { from: 'worker', amountPkr: worker.offerPkr },
         messages: [
           createMessage('customer', description),
-          createMessage('worker', `Assalam o Alaikum! I can do the work. My offer is ${price}.`),
+          createMessage(
+            'worker',
+            t('Assalam o Alaikum! I can do the work. My offer is {price}.', { price }),
+          ),
         ],
       });
       notify(booking, {
         icon: 'message-text',
-        title: `${name} wants to do the job`,
-        text: `Their offer is ${price}. Agree on the price in the chat.`,
+        title: t('{name} wants to do the job', { name }),
+        text: t('Their offer is {price}. Agree on the price in the chat.', { price }),
       });
     };
 
@@ -89,7 +93,11 @@ export function useBookingFlow(
         status: 'timePending',
         agreedPricePkr: amountPkr,
         offer: null,
-        messages: say(id, from, `Agreed, ${formatPkr(amountPkr)} works for me.`),
+        messages: say(
+          id,
+          from,
+          t('Agreed, {price} works for me.', { price: formatPkr(amountPkr) }),
+        ),
       });
       later(() => {
         const booking = read(id);
@@ -117,16 +125,19 @@ export function useBookingFlow(
         });
         notify(booking, {
           icon: 'cash-multiple',
-          title: `${name} sent a new price`,
-          text: `${formatPkr(between)} (you offered ${formatPkr(offer.amountPkr)})`,
+          title: t('{name} sent a new price', { name }),
+          text: t('{price} (you offered {price2})', {
+            price: formatPkr(between),
+            price2: formatPkr(offer.amountPkr),
+          }),
         });
         return;
       }
       agree(id, offer.amountPkr, 'worker');
       notify(booking, {
         icon: 'check-circle-outline',
-        title: `Price agreed: ${formatPkr(offer.amountPkr)}`,
-        text: `${name} sends you a time to approve next.`,
+        title: t('Price agreed: {price}', { price: formatPkr(offer.amountPkr) }),
+        text: t('{name} sends you a time to approve next.', { name }),
       });
     };
 
@@ -138,12 +149,12 @@ export function useBookingFlow(
       patch(id, {
         proposal: slot,
         hold: null,
-        messages: say(id, 'worker', `Would ${formatSlot(slot)} work for you?`),
+        messages: say(id, 'worker', t('Would {slot} work for you?', { slot: formatSlot(slot) })),
       });
       notify(booking, {
         icon: 'calendar-clock',
-        title: `${firstName(booking.worker)} sent a time`,
-        text: `${formatSlot(slot)}. Accept it to confirm the booking.`,
+        title: t('{name} sent a time', { name: firstName(booking.worker) }),
+        text: t('{slot}. Accept it to confirm the booking.', { slot: formatSlot(slot) }),
       });
     };
 
@@ -167,19 +178,19 @@ export function useBookingFlow(
           patch(id, { status: 'ended', hold: null, missedReplies });
           notify(booking, {
             icon: 'close-circle',
-            title: 'Your request ended',
-            text: 'No new time was proposed. You can choose another worker.',
+            title: t('Your request ended'),
+            text: t('No new time was proposed. You can choose another worker.'),
           });
           return;
         }
         patch(id, { hold: { status: 'expired', refused, attempt }, missedReplies });
         notify(booking, {
           icon: 'clock-outline',
-          title: 'You didn’t propose a new time',
+          title: t('You didn’t propose a new time'),
           text:
             missedReplies === MAX_MISSED_REPLIES - 1
-              ? `${name} can ask once more. The next miss ends this request.`
-              : `${name} can ask you again.`,
+              ? t('{name} can ask once more. The next miss ends this request.', { name })
+              : t('{name} can ask you again.', { name }),
         });
         later(() => workerSendsTime(id, refused), DEMO_TIME_REPLY_MS);
       }, NEW_TIME_LIMIT_MS);
@@ -192,12 +203,12 @@ export function useBookingFlow(
 
       if (demoReplies[booking.worker.id]?.refusesFirstTime && hold.attempt === 1) {
         patch(id, {
-          messages: say(id, 'worker', 'I’m not free then. Please suggest another time.'),
+          messages: say(id, 'worker', t('I’m not free then. Please suggest another time.')),
         });
         notify(booking, {
           icon: 'calendar-clock',
-          title: `${name} isn’t free at that time`,
-          text: 'Propose another time before the countdown ends.',
+          title: t('{name} isn’t free at that time', { name }),
+          text: t('Propose another time before the countdown ends.'),
         });
         waitForNewTime(id, hold.refused, hold.attempt + 1);
         return;
@@ -206,9 +217,9 @@ export function useBookingFlow(
       patch(id, {
         status: 'confirmed',
         hold: null,
-        messages: say(id, 'worker', `${when} works for me. See you then.`),
+        messages: say(id, 'worker', t('{when} works for me. See you then.', { when })),
       });
-      notify(booking, { icon: 'check-decagram', title: 'Booking confirmed', text: when });
+      notify(booking, { icon: 'check-decagram', title: t('Booking confirmed'), text: when });
       onConfirmed(id);
     };
 
@@ -247,7 +258,11 @@ export function useBookingFlow(
         const offer = { from: 'customer', amountPkr } as const;
         patch(id, {
           offer,
-          messages: say(id, 'customer', `Would ${formatPkr(amountPkr)} work for you?`),
+          messages: say(
+            id,
+            'customer',
+            t('Would {price} work for you?', { price: formatPkr(amountPkr) }),
+          ),
         });
         later(() => workerAnswersOffer(id, offer), DEMO_PRICE_REPLY_MS);
       },
@@ -257,7 +272,7 @@ export function useBookingFlow(
         patch(id, {
           status: 'ended',
           offer: null,
-          messages: say(id, 'customer', 'Sorry, we can’t agree on a price.'),
+          messages: say(id, 'customer', t('Sorry, we can’t agree on a price.')),
         });
       },
       /** Accepts the worker's time, which confirms the booking. */
@@ -268,7 +283,7 @@ export function useBookingFlow(
           status: 'confirmed',
           slot: booking.proposal,
           proposal: null,
-          messages: say(id, 'customer', 'That works for me. See you then!'),
+          messages: say(id, 'customer', t('That works for me. See you then!')),
         });
         onConfirmed(id);
       },
@@ -279,7 +294,7 @@ export function useBookingFlow(
         patch(id, {
           proposal: null,
           notYetCount: booking.notYetCount + 1,
-          messages: say(id, 'customer', 'Not yet, that time doesn’t work for me.'),
+          messages: say(id, 'customer', t('Not yet, that time doesn’t work for me.')),
         });
         waitForNewTime(id, booking.proposal, 1);
       },
@@ -291,7 +306,11 @@ export function useBookingFlow(
         patch(id, {
           slot,
           hold,
-          messages: say(id, 'customer', `Could you do ${formatSlot(slot)} instead?`),
+          messages: say(
+            id,
+            'customer',
+            t('Could you do {slot} instead?', { slot: formatSlot(slot) }),
+          ),
         });
         later(() => workerAnswersTime(id, hold), DEMO_TIME_REPLY_MS);
       },
@@ -305,4 +324,5 @@ export function useBookingFlow(
   }, [add, later, notify, onConfirmed, patch, read, remove]);
 }
 
-const lowerOffer = (amountPkr: number) => `I can do it for ${formatPkr(amountPkr)}.`;
+const lowerOffer = (amountPkr: number) =>
+  t('I can do it for {price}.', { price: formatPkr(amountPkr) });

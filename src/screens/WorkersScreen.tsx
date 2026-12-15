@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t, tDay } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/Button';
@@ -51,8 +52,8 @@ export function WorkersScreen({
     <View style={styles.screen}>
       <ScreenBackground />
       <FlowHeader
-        title="Available workers"
-        subtitle={`${category} · Free during your selected time`}
+        title={t('Available workers')}
+        subtitle={t('{category} · Free during your selected time', { category: t(category) })}
         onBack={onBack}
       />
       <ScrollView
@@ -64,10 +65,17 @@ export function WorkersScreen({
         <SearchDetails search={search} onEdit={onEdit} />
         <AppText weight="semibold" style={styles.count}>
           {left === 0
-            ? 'No other worker is free then. Edit the search to try another time.'
-            : `${left} ${left === 1 ? 'worker' : 'workers'} ${
-                left < workers.length ? 'left' : 'available'
-              } for your schedule`}
+            ? t('No other worker is free then. Edit the search to try another time.')
+            : t(
+                left < workers.length
+                  ? left === 1
+                    ? '1 worker left for your schedule'
+                    : '{left} workers left for your schedule'
+                  : left === 1
+                    ? '1 worker available for your schedule'
+                    : '{left} workers available for your schedule',
+                { left },
+              )}
         </AppText>
         {workers.map((worker) => {
           const reason = closedReason(worker);
@@ -77,28 +85,32 @@ export function WorkersScreen({
                 tags
                 worker={worker}
                 category={category}
-                closed={reason && (reason === 'declined' ? 'Declined' : 'Request ended')}
+                closed={reason && (reason === 'declined' ? t('Declined') : t('Request ended'))}
               />
               {reason ? (
-                <AppText style={styles.closedText}>Not available for this request</AppText>
+                <AppText style={styles.closedText}>{t('Not available for this request')}</AppText>
               ) : (
                 <>
                   <View style={styles.slot}>
                     <DetailLine
                       icon="clock-outline"
-                      text={`First free time: ${firstSlot.day} · ${firstSlot.from}`}
+                      text={t('First free time: {day} · {from}', {
+                        day: tDay(firstSlot.day),
+                        from: firstSlot.from,
+                      })}
                     />
                   </View>
                   <View style={styles.foot}>
                     <AppText style={styles.price}>
-                      Estimated price{'\n'}
+                      {t('Estimated price')}
+                      {'\n'}
                       <AppText weight="bold" style={styles.amount}>
                         {formatPkr(worker.offerPkr)}
                       </AppText>
                     </AppText>
                     <Button
-                      label="View profile"
-                      accessibilityLabel={`View the profile of ${worker.name}`}
+                      label={t('View profile')}
+                      accessibilityLabel={t('View the profile of {name}', { name: worker.name })}
                       trailing={<MdIcon name="arrow-right" size={14} color={colors.creamText} />}
                       onPress={() => onViewProfile(worker)}
                       style={styles.button}
@@ -116,18 +128,20 @@ export function WorkersScreen({
           <MdIcon name="close-circle" size={25} color={colors.dangerText} />
         </View>
         <AppText weight="bold" accessibilityRole="header" style={styles.declinedTitle}>
-          Worker declined
+          {t('Worker declined')}
         </AppText>
         <AppText style={styles.declinedText}>
-          {declinedBy?.name} declined this request. Your search details are saved.
+          {t('{name} declined this request. Your search details are saved.', {
+            name: declinedBy?.name ?? '',
+          })}
         </AppText>
         <Button
-          label="Choose another worker"
+          label={t('Choose another worker')}
           onPress={onDismissDeclined}
           style={styles.declinedButton}
         />
         <Button
-          label="Edit search"
+          label={t('Edit search')}
           variant="outline"
           onPress={() => {
             onDismissDeclined();

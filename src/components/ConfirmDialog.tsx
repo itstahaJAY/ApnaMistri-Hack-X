@@ -1,5 +1,6 @@
 import { Modal, Pressable, View } from 'react-native';
 
+import { t } from '../i18n';
 import { colors, createStyles, radii } from '../theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -33,14 +34,19 @@ export function ConfirmDialog({
       onRequestClose={onCancel}
     >
       <View style={styles.root}>
-        <Pressable style={styles.scrim} onPress={onCancel} accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onCancel} accessibilityLabel={t('Close')} />
         <View style={styles.dialog}>
           <AppText weight="bold" accessibilityRole="header" style={styles.title}>
             {title}
           </AppText>
           <AppText style={styles.message}>{message}</AppText>
           <View style={styles.buttons}>
-            <Button label="Cancel" variant="outline" onPress={onCancel} style={styles.button} />
+            <Button
+              label={t('Cancel')}
+              variant="outline"
+              onPress={onCancel}
+              style={styles.button}
+            />
             <Button label={confirmLabel} onPress={onConfirm} style={styles.button} />
           </View>
         </View>

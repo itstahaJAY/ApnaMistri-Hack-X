@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/Button';
@@ -34,8 +35,8 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
     <View style={styles.screen}>
       <ScreenBackground />
       <FlowHeader
-        title="Searching for Mistri…"
-        subtitle={`Active search · ${search.category} near you`}
+        title={t('Searching for Mistri…')}
+        subtitle={t('Active search · {category} near you', { category: t(search.category ?? '') })}
         onBack={onBack}
       />
       <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, scale(14)) }}>
@@ -67,7 +68,7 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
                 </View>
                 <View style={styles.tag}>
                   <AppText numberOfLines={1} style={styles.tagText}>
-                    {search.category}
+                    {t(search.category ?? '')}
                   </AppText>
                 </View>
               </View>
@@ -77,19 +78,19 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
                 </AppText>
                 <View style={styles.actions}>
                   <Button
-                    label="Accept"
+                    label={t('Accept')}
                     size="small"
                     hitSlop={2}
-                    accessibilityLabel={`Accept the offer of ${worker.name}`}
+                    accessibilityLabel={t('Accept the offer of {name}', { name: worker.name })}
                     onPress={() => onAccept(worker)}
                     style={styles.action}
                   />
                   <Button
-                    label="Reject"
+                    label={t('Reject')}
                     size="small"
                     hitSlop={2}
                     variant="outline"
-                    accessibilityLabel={`Reject the offer of ${worker.name}`}
+                    accessibilityLabel={t('Reject the offer of {name}', { name: worker.name })}
                     onPress={() => setRejected(worker)}
                     style={styles.action}
                   />
@@ -106,13 +107,13 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
           <MdIcon name="pause" size={21} color={colors.brown} />
         </View>
         <AppText weight="bold" accessibilityRole="header" style={styles.pauseTitle}>
-          Offer rejected, search paused
+          {t('Offer rejected, search paused')}
         </AppText>
         <AppText style={styles.pauseText}>
-          New offers wait until you continue. The other offers stay open.
+          {t('New offers wait until you continue. The other offers stay open.')}
         </AppText>
         <Button
-          label="Continue searching"
+          label={t('Continue searching')}
           trailing={<MdIcon name="arrow-right" size={16} color={colors.creamText} />}
           onPress={() => {
             if (rejected) onReject(rejected);
@@ -121,7 +122,7 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
           style={styles.pauseButton}
         />
         <Button
-          label="Cancel request"
+          label={t('Cancel request')}
           variant="outline"
           onPress={() => {
             setRejected(null);

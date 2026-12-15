@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { t } from '../i18n';
 import type { AppNotification } from '../data/notifications';
 import { colors, createStyles } from '../theme';
 import { formatAgo } from '../utils/format';
@@ -32,7 +33,7 @@ function NotificationCard({ item, now, action, onOpen }: CardProps) {
         <View style={styles.titleRow}>
           <AppText
             weight="semibold"
-            accessibilityLabel={unread ? `Unread. ${title}` : title}
+            accessibilityLabel={unread ? t('Unread. {title}', { title }) : title}
             style={styles.title}
           >
             {title}

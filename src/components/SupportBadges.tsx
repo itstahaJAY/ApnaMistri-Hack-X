@@ -1,5 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { t } from '../i18n';
 import { colors, createStyles, radii, scale } from '../theme';
 import { AppText } from './AppText';
 import { LogoIcon } from './icons';
@@ -18,7 +19,11 @@ export function AdminAvatar({ size, style }: { size: number; style?: StyleProp<V
 /** Marks a chat or notification as official, where a job has its booking type. */
 export function AdminSupportTag({ style }: { style?: StyleProp<ViewStyle> }) {
   return (
-    <View accessible accessibilityLabel="Official Apna Mistri support" style={[styles.tag, style]}>
+    <View
+      accessible
+      accessibilityLabel={t('Official Apna Mistri support')}
+      style={[styles.tag, style]}
+    >
       <ShieldIcon size={7} color={colors.creamText} />
       <AppText
         weight="semibold"
@@ -26,7 +31,7 @@ export function AdminSupportTag({ style }: { style?: StyleProp<ViewStyle> }) {
         maxFontSizeMultiplier={1.1}
         style={styles.tagLabel}
       >
-        Official
+        {t('Official')}
       </AppText>
     </View>
   );

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { t, useLanguage } from '../i18n';
 import { LoginScreen } from '../screens/LoginScreen';
 import { useAuth } from '../state/AuthProvider';
 
@@ -10,6 +11,7 @@ const ERRORS = {
 };
 
 export default function LoginRoute() {
+  useLanguage();
   const { login, expired, clearExpired } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -22,7 +24,7 @@ export default function LoginRoute() {
     setError(null);
     const result = await login(identifier, password);
     setBusy(false);
-    if (result !== 'signedIn') setError(ERRORS[result]);
+    if (result !== 'signedIn') setError(t(ERRORS[result]));
   };
 
   return (
@@ -31,7 +33,7 @@ export default function LoginRoute() {
       password={password}
       onChangeIdentifier={setIdentifier}
       onChangePassword={setPassword}
-      notice={expired ? 'Your session has ended. Please log in again.' : null}
+      notice={expired ? t('Your session has ended. Please log in again.') : null}
       error={error}
       busy={busy}
       onSubmit={submit}

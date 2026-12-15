@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Animated, Image, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 import { InfoIcon, LogoIcon } from '../components/icons';
 import { colors, createStyles, radii, scale, spacing } from '../theme';
 
@@ -39,13 +41,16 @@ export function WelcomeScreen({
         contentContainerStyle={[styles.content, { paddingTop: insets.top }]}
         bounces={false}
       >
+        <View style={styles.language}>
+          <LanguageSwitch />
+        </View>
         <View style={styles.brand}>
           <LogoIcon size={92} />
           <AppText weight="bold" accessibilityRole="header" style={styles.name}>
-            Apna Mistri
+            {t('Apna Mistri')}
           </AppText>
           <AppText weight="medium" style={styles.tagline}>
-            Find skilled workers near you
+            {t('Find skilled workers near you')}
           </AppText>
         </View>
 
@@ -58,7 +63,12 @@ export function WelcomeScreen({
           />
         ) : (
           <View style={[styles.start, { paddingBottom: bottom }]}>
-            <Button label="Continue" variant="outline" onPress={onContinue} style={styles.button} />
+            <Button
+              label={t('Continue')}
+              variant="outline"
+              onPress={onContinue}
+              style={styles.button}
+            />
           </View>
         )}
       </ScrollView>
@@ -80,28 +90,30 @@ function Panel({ paddingBottom, backFromRegistration, onLogin, onRegister }: Pan
   return (
     <Animated.View style={[styles.panel, { paddingBottom, transform: [{ translateY: y }] }]}>
       <AppText weight="bold" style={styles.title}>
-        Welcome
+        {t('Welcome')}
       </AppText>
-      <AppText style={styles.text}>Log in to book a worker, or register to get started.</AppText>
+      <AppText style={styles.text}>
+        {t('Log in to book a worker, or register to get started.')}
+      </AppText>
       {backFromRegistration ? (
         <View style={styles.notice}>
           <InfoIcon size={13} />
           <AppText style={styles.noticeText}>
-            Finished registering? Log in with your email and password.
+            {t('Finished registering? Log in with your email and password.')}
           </AppText>
         </View>
       ) : null}
       <View style={styles.buttons}>
-        <Button label="Login" onPress={onLogin} style={styles.button} />
+        <Button label={t('Login')} onPress={onLogin} style={styles.button} />
         <Button
-          label="Register"
+          label={t('Register')}
           variant="outline"
-          accessibilityHint="Opens the registration website in your browser"
+          accessibilityHint={t('Opens the registration website in your browser')}
           onPress={onRegister}
           style={styles.button}
         />
       </View>
-      <AppText style={styles.hint}>Registration opens in your browser.</AppText>
+      <AppText style={styles.hint}>{t('Registration opens in your browser.')}</AppText>
     </Animated.View>
   );
 }
@@ -110,6 +122,13 @@ const styles = createStyles({
   screen: { flex: 1, backgroundColor: colors.green },
   texture: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.7 },
   content: { flexGrow: 1 },
+  language: {
+    width: 190,
+    marginTop: 14,
+    alignSelf: 'center',
+    borderRadius: radii.pill,
+    backgroundColor: colors.cream,
+  },
 
   brand: { flex: 1, minHeight: 230, alignItems: 'center', justifyContent: 'center' },
   name: { marginTop: 12, fontSize: 29, lineHeight: 37, color: colors.white },

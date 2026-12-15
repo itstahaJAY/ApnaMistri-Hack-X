@@ -1,10 +1,12 @@
 import { Redirect, router } from 'expo-router';
 
+import { useLanguage } from '../../../i18n';
 import { OffersScreen } from '../../../screens/OffersScreen';
 import { useSearch } from '../../../state/SearchProvider';
 import { goBack, openTab } from '../../../utils/navigation';
 
 export default function OffersRoute() {
+  useLanguage();
   const { search, update, removeOffer } = useSearch();
   if (!search.category) return <Redirect href="/book" />;
 

@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
 import { Button } from '../components/Button';
@@ -32,44 +33,55 @@ export function NoWorkersScreen({
   return (
     <View style={styles.screen}>
       <ScreenBackground />
-      <FlowHeader title="No offers left" onBack={onEdit} />
+      <FlowHeader title={t('No offers left')} onBack={onEdit} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.icon}>
           <MdIcon name="map-search-outline" size={30} color={colors.green} />
         </View>
         <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-          No workers available right now
+          {t('No workers available right now')}
         </AppText>
         <AppText style={styles.text}>
-          We couldn’t find another {search.category} near {search.location}. Most workers are on a
-          job or outside their working hours.
+          {t(
+            'We couldn’t find another {category} near {location}. Most workers are on a job or outside their working hours.',
+            { category: t(search.category ?? ''), location: search.location },
+          )}
         </AppText>
 
         <Card style={styles.details}>
           <AppText weight="semibold" style={styles.detailsTitle}>
-            Booking details
+            {t('Booking details')}
           </AppText>
-          <DetailLine icon="tools" label="Category" text={search.category ?? ''} />
-          <DetailLine icon="map-marker-outline" label="Location" text={search.location} />
-          <DetailLine icon="calendar-clock" label="Time" text={formatSlot(searchWindow(search))} />
+          <DetailLine icon="tools" label={t('Category')} text={t(search.category ?? '')} />
+          <DetailLine icon="map-marker-outline" label={t('Location')} text={search.location} />
+          <DetailLine
+            icon="calendar-clock"
+            label={t('Time')}
+            text={formatSlot(searchWindow(search))}
+          />
         </Card>
 
         <View style={styles.row}>
           <Button
-            label="Try again"
+            label={t('Try again')}
             leading={<MdIcon name="refresh" size={16} color={colors.creamText} />}
             onPress={onTryAgain}
             style={styles.button}
           />
           <Button
-            label="Edit search"
+            label={t('Edit search')}
             variant="outline"
             leading={<MdIcon name="pencil-outline" size={15} color={colors.textGreen} />}
             onPress={onEdit}
             style={styles.button}
           />
         </View>
-        <Button label="Cancel request" variant="sand" onPress={onCancel} style={styles.cancel} />
+        <Button
+          label={t('Cancel request')}
+          variant="sand"
+          onPress={onCancel}
+          style={styles.cancel}
+        />
       </ScrollView>
       <BottomTabBar active="home" unreadChats={unreadChats} onTabPress={onTabPress} />
     </View>

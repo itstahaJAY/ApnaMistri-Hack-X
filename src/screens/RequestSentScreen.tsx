@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BookingSummary } from '../components/BookingSummary';
 import { Button } from '../components/Button';
@@ -31,7 +32,7 @@ export function RequestSentScreen({ booking, onOpenResponse, onViewBookings, onH
   return (
     <View style={styles.screen}>
       <ScreenBackground />
-      <FlowHeader closes title="Booking Request" onBack={onHome} />
+      <FlowHeader closes title={t('Booking Request')} onBack={onHome} />
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -42,20 +43,20 @@ export function RequestSentScreen({ booking, onOpenResponse, onViewBookings, onH
           <MdIcon name="clock-outline" size={32} color={colors.avatarRing} />
         </View>
         <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-          Booking request sent
+          {t('Booking request sent')}
         </AppText>
         <StatusBadge booking={booking} style={styles.badge} />
         <AppText style={styles.text}>
           {responded
-            ? `${firstName(worker)} has responded.`
-            : `We’ll notify you when ${firstName(worker)} responds.`}
+            ? t('{name} has responded.', { name: firstName(worker) })
+            : t('We’ll notify you when {name} responds.', { name: firstName(worker) })}
         </AppText>
 
         <Card style={styles.worker}>
           <WorkerSummary experience tags worker={worker} category={category} />
         </Card>
         <AppText weight="semibold" accessibilityRole="header" style={styles.heading}>
-          Request summary
+          {t('Request summary')}
         </AppText>
         <BookingSummary
           category={category}
@@ -66,23 +67,23 @@ export function RequestSentScreen({ booking, onOpenResponse, onViewBookings, onH
 
         <View style={styles.note}>
           <AppText style={styles.noteText}>
-            You can follow this request in your Bookings tab.
+            {t('You can follow this request in your Bookings tab.')}
           </AppText>
         </View>
         {responded ? (
           <Button
-            label={status === 'declined' ? 'Choose another worker' : 'Open chat'}
+            label={status === 'declined' ? t('Choose another worker') : t('Open chat')}
             onPress={onOpenResponse}
             style={styles.button}
           />
         ) : null}
         <Button
-          label="View Bookings"
+          label={t('View Bookings')}
           variant={responded ? 'outline' : 'solid'}
           onPress={onViewBookings}
           style={styles.button}
         />
-        <Button label="Back to Home" variant="sand" onPress={onHome} style={styles.button} />
+        <Button label={t('Back to Home')} variant="sand" onPress={onHome} style={styles.button} />
       </ScrollView>
     </View>
   );

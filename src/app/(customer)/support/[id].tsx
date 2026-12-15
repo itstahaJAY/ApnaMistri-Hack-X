@@ -1,10 +1,12 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
+import { useLanguage } from '../../../i18n';
 import { SupportChatScreen } from '../../../screens/SupportChatScreen';
 import { useCustomer } from '../../../state/CustomerProvider';
 import { goBack } from '../../../utils/navigation';
 
 export default function SupportChatRoute() {
+  useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { supportQueries, sendSupportMessage } = useCustomer();
 

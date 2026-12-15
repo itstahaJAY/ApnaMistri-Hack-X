@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -18,7 +19,7 @@ export function SupportSentScreen({ query, onBack, onGoHome }: Props) {
   const { category, details, referenceId } = query;
   return (
     <View style={styles.screen}>
-      <TitleHeader title="24/7 Support" onBack={onBack} />
+      <TitleHeader title={t('24/7 Support')} onBack={onBack} />
       <View style={styles.body}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content}>
@@ -27,16 +28,16 @@ export function SupportSentScreen({ query, onBack, onGoHome }: Props) {
           </View>
           <View accessible accessibilityLiveRegion="polite">
             <AppText weight="bold" style={styles.title}>
-              Query submitted successfully
+              {t('Query submitted successfully')}
             </AppText>
             <AppText style={styles.text}>
-              The Apna Mistri admin team will review your request and contact you.
+              {t('The Apna Mistri admin team will review your request and contact you.')}
             </AppText>
           </View>
 
           {referenceId ? (
             <Card highlighted style={styles.reference}>
-              <AppText style={styles.factLabel}>Reference ID</AppText>
+              <AppText style={styles.factLabel}>{t('Reference ID')}</AppText>
               <AppText weight="bold" selectable style={styles.referenceId}>
                 {referenceId}
               </AppText>
@@ -44,20 +45,20 @@ export function SupportSentScreen({ query, onBack, onGoHome }: Props) {
           ) : null}
 
           <Card style={styles.summary}>
-            <AppText style={styles.factLabel}>Issue</AppText>
+            <AppText style={styles.factLabel}>{t('Issue')}</AppText>
             <AppText weight="semibold" style={styles.factValue}>
-              {category}
+              {t(category)}
             </AppText>
             {details ? (
               <>
-                <AppText style={[styles.factLabel, styles.nextFact]}>Details</AppText>
+                <AppText style={[styles.factLabel, styles.nextFact]}>{t('Details')}</AppText>
                 <AppText style={styles.factValue}>{details}</AppText>
               </>
             ) : null}
           </Card>
         </ScrollView>
         <View style={[styles.homeBar, { paddingBottom: Math.max(insets.bottom, scale(8.4)) }]}>
-          <Button label="Back to Home" onPress={onGoHome} style={styles.button} />
+          <Button label={t('Back to Home')} onPress={onGoHome} style={styles.button} />
         </View>
       </View>
     </View>

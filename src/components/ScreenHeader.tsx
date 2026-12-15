@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Image, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles, spacing } from '../theme';
 import { AppText } from './AppText';
 import { CountBadge } from './CountBadge';
@@ -35,7 +36,7 @@ export function ScreenHeader({ title, subtitle, notificationCount, onNotificatio
           onPress={onNotificationsPress}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel={`Notifications, ${notificationCount} unread`}
+          accessibilityLabel={t('Notifications, {notificationCount} unread', { notificationCount })}
           style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
         >
           <HeaderBellIcon size={19.6} />

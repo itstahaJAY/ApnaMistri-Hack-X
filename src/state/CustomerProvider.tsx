@@ -1,5 +1,6 @@
 import { createContext, use, useCallback, useState, type ReactNode } from 'react';
 
+import { t } from '../i18n';
 import type { Booking } from '../data/bookings';
 import type { AppNotification } from '../data/notifications';
 import { sampleProfile, type CustomerProfile } from '../data/profile';
@@ -52,7 +53,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   );
   const notify: Notify = useCallback(
     ({ id, type, worker, category }, item) =>
-      add({ ...item, targetId: id, bookingType: type, about: `${worker.name} · ${category}` }),
+      add({ ...item, targetId: id, bookingType: type, about: `${worker.name} · ${t(category)}` }),
     [add],
   );
   const notifySupport: NotifySupport = useCallback(

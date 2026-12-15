@@ -1,6 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Card } from '../components/Card';
 import { MdIcon, type IconName } from '../components/MdIcon';
@@ -46,7 +47,7 @@ export function HowItWorksScreen({ onBack }: { onBack: () => void }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
-      <TitleHeader title="How It Works" onBack={onBack} />
+      <TitleHeader title={t('How It Works')} onBack={onBack} />
       <View style={styles.screen}>
         <ScreenBackground />
         <ScrollView
@@ -56,13 +57,17 @@ export function HowItWorksScreen({ onBack }: { onBack: () => void }) {
           ]}
         >
           <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-            Book a worker in {STEPS.length} steps
+            {t('Book a worker in {count} steps', { count: STEPS.length })}
           </AppText>
           {STEPS.map(({ icon, title, text }, index) => (
             <View
               key={title}
               accessible
-              accessibilityLabel={`Step ${index + 1}. ${title}. ${text}`}
+              accessibilityLabel={t('Step {value}. {title}. {text}', {
+                value: index + 1,
+                title: t(title),
+                text: t(text),
+              })}
               style={styles.step}
             >
               <View style={styles.rail}>
@@ -77,9 +82,9 @@ export function HowItWorksScreen({ onBack }: { onBack: () => void }) {
                 <MdIcon name={icon} size={22} color={colors.green} />
                 <View style={styles.texts}>
                   <AppText weight="semibold" style={styles.stepTitle}>
-                    {title}
+                    {t(title)}
                   </AppText>
-                  <AppText style={styles.text}>{text}</AppText>
+                  <AppText style={styles.text}>{t(text)}</AppText>
                 </View>
               </Card>
             </View>

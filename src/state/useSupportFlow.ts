@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { t } from '../i18n';
 import type { ChatImage } from '../data/job';
 import type { SupportQuery, SupportQueryDraft } from '../data/support';
 import { useTimers, type Records } from './hooks';
@@ -27,12 +28,15 @@ export function useSupportFlow({ read, add, patch }: Records<SupportQuery>, noti
     const adminAccepts = (id: string) => {
       const query = read(id);
       if (query?.status !== 'submitted') return;
-      const greeting = `Hello, this is Apna Mistri Admin Support. We have accepted your query about “${query.category}”. Please share anything else we should know.`;
+      const greeting = t(
+        'Hello, this is Apna Mistri Admin Support. We have accepted your query about “{category}”. Please share anything else we should know.',
+        { category: t(query.category) },
+      );
       patch(id, { status: 'accepted', messages: [createMessage('admin', greeting)] });
       notify(query, {
         icon: 'headset',
-        title: 'Admin accepted your support query',
-        text: 'You can now chat with Apna Mistri Admin Support.',
+        title: t('Admin accepted your support query'),
+        text: t('You can now chat with Apna Mistri Admin Support.'),
       });
     };
 
@@ -41,12 +45,12 @@ export function useSupportFlow({ read, add, patch }: Records<SupportQuery>, noti
       if (!query) return;
       const reply = createMessage(
         'admin',
-        'Thank you. We have noted this and will update you in this chat.',
+        t('Thank you. We have noted this and will update you in this chat.'),
       );
       patch(id, { messages: [...query.messages, reply] });
       notify(query, {
         icon: 'headset',
-        title: 'New message from Admin Support',
+        title: t('New message from Admin Support'),
         text: reply.text,
       });
     };

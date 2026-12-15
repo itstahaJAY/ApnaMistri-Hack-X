@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n';
 import { isClosed } from '../../data/bookings';
 import { ProfileScreen } from '../../screens/ProfileScreen';
 import { useAuth } from '../../state/AuthProvider';
@@ -6,6 +7,7 @@ import { useUnreadChatCount } from '../../state/useChats';
 import { openNotifications, openSupport, openTab } from '../../utils/navigation';
 
 export default function ProfileRoute() {
+  useLanguage();
   const { profile, saveProfile, bookings, supportQueries, unreadCount } = useCustomer();
   const completed = bookings.filter(({ job }) => job.stage === 'completed').length;
   return (

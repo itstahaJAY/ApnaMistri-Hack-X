@@ -1,5 +1,6 @@
 import { Image, Pressable, ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BookingTypeTag } from '../components/BookingTypeTag';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
@@ -34,16 +35,16 @@ function ChatRow({ chat, onOpen }: { chat: Chat; onOpen: () => void }) {
   const name = support ? ADMIN_SUPPORT_NAME : chat.booking.worker.name;
   const subject = support
     ? describeQuery(chat.query)
-    : `${chat.booking.category} · ${chat.booking.description}`;
+    : `${t(chat.booking.category)} · ${chat.booking.description}`;
   const preview = last
-    ? `${last.from === 'customer' ? 'You: ' : ''}${last.image ? 'Photo' : last.text}`
-    : 'No messages yet';
+    ? `${last.from === 'customer' ? t('You: ') : ''}${last.image ? t('Photo') : last.text}`
+    : t('No messages yet');
   const spoken = [
-    ...(unread ? ['Unread'] : []),
-    `Chat with ${name}`,
+    ...(unread ? [t('Unread')] : []),
+    t('Chat with {name}', { name }),
     ...(support
       ? [subject]
-      : [BOOKING_TYPES[chat.booking.type].name, bookingState(chat.booking).text]),
+      : [t(BOOKING_TYPES[chat.booking.type].name), bookingState(chat.booking).text]),
     preview,
   ].join('. ');
 
@@ -106,16 +107,16 @@ export function MessagesScreen({
 }: Props) {
   const workerChats = chats.filter(({ kind }) => kind === 'worker');
   const sections = [
-    { title: 'Admin Support', items: chats.filter(({ kind }) => kind === 'support') },
-    { title: 'Active', items: workerChats.filter(({ closed }) => !closed) },
-    { title: 'Closed', items: workerChats.filter(({ closed }) => closed) },
+    { title: t('Admin Support'), items: chats.filter(({ kind }) => kind === 'support') },
+    { title: t('Active'), items: workerChats.filter(({ closed }) => !closed) },
+    { title: t('Closed'), items: workerChats.filter(({ closed }) => closed) },
   ].filter(({ items }) => items.length > 0);
 
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title="Messages"
-        subtitle="Your conversations with workers and support"
+        title={t('Messages')}
+        subtitle={t('Your conversations with workers and support')}
         notificationCount={notificationCount}
         onNotificationsPress={onNotificationsPress}
       />
@@ -135,8 +136,8 @@ export function MessagesScreen({
           {sections.length === 0 ? (
             <EmptyState
               icon="message-text-outline"
-              title="No messages yet"
-              text="A chat starts when a worker wants to do your job."
+              title={t('No messages yet')}
+              text={t('A chat starts when a worker wants to do your job.')}
               onBook={onBook}
             />
           ) : null}

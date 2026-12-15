@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { useLanguage } from '../../../i18n';
 import { sampleWorkers } from '../../../data/workers';
 import { SetupScreen } from '../../../screens/SetupScreen';
 import { useCustomer } from '../../../state/CustomerProvider';
@@ -7,6 +8,7 @@ import { useSearch } from '../../../state/SearchProvider';
 import { goBack } from '../../../utils/navigation';
 
 export default function SetupRoute() {
+  useLanguage();
   const { search, update } = useSearch();
   const { profile } = useCustomer();
 

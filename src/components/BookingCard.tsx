@@ -1,5 +1,6 @@
 import { Image, View } from 'react-native';
 
+import { t } from '../i18n';
 import { hasChat, isClosed, type Booking } from '../data/bookings';
 import { colors, createStyles, radii } from '../theme';
 import { formatSlot } from '../utils/bookingTimes';
@@ -36,7 +37,7 @@ export function BookingCard({ booking, onOpenChat, onChooseAnother, onRemove }: 
           </AppText>
           <View style={styles.rating}>
             <AppText numberOfLines={1} style={styles.category}>
-              {category} · {worker.rating.toFixed(1)}
+              {t(category)} · {worker.rating.toFixed(1)}
             </AppText>
             <MdIcon name="star" size={11} color={colors.gold} />
           </View>
@@ -49,11 +50,14 @@ export function BookingCard({ booking, onOpenChat, onChooseAnother, onRemove }: 
       <DetailLine icon="map-marker-outline" text={location} />
       <DetailLine icon="text-box-outline" text={description} />
       {agreedPricePkr === null ? null : (
-        <DetailLine icon="cash-multiple" text={`Agreed price: ${formatPkr(agreedPricePkr)}`} />
+        <DetailLine
+          icon="cash-multiple"
+          text={t('Agreed price: {price}', { price: formatPkr(agreedPricePkr) })}
+        />
       )}
 
       {job.rating === null ? null : (
-        <DetailLine icon="star" text={`You gave ${job.rating} of 5 stars`} />
+        <DetailLine icon="star" text={t('You gave {rating} of 5 stars', { rating: job.rating })} />
       )}
 
       <View style={styles.foot}>
@@ -62,18 +66,20 @@ export function BookingCard({ booking, onOpenChat, onChooseAnother, onRemove }: 
         </View>
         {isClosed(booking) ? (
           <Button
-            label="Remove"
+            label={t('Remove')}
             variant="outline"
-            accessibilityLabel={`Remove the request to ${worker.name}`}
+            accessibilityLabel={t('Remove the request to {name}', { name: worker.name })}
             onPress={onRemove}
             style={styles.button}
           />
         ) : hasChat(booking) ? (
           <Button
-            label={toRate ? 'Rate worker' : completed ? 'View job' : 'Open chat'}
+            label={toRate ? t('Rate worker') : completed ? t('View job') : t('Open chat')}
             variant={completed && !toRate ? 'outline' : 'solid'}
             accessibilityLabel={
-              toRate ? `Rate ${worker.name}` : `Open the chat with ${worker.name}`
+              toRate
+                ? t('Rate {name}', { name: worker.name })
+                : t('Open the chat with {name}', { name: worker.name })
             }
             leading={
               completed && !toRate ? null : (
@@ -90,7 +96,7 @@ export function BookingCard({ booking, onOpenChat, onChooseAnother, onRemove }: 
         ) : null}
       </View>
       {isClosed(booking) ? (
-        <Button label="Choose another worker" onPress={onChooseAnother} style={styles.wide} />
+        <Button label={t('Choose another worker')} onPress={onChooseAnother} style={styles.wide} />
       ) : null}
     </Card>
   );

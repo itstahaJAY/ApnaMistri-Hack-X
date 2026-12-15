@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles, fonts } from '../theme';
 import { HeaderArt } from './HeaderArt';
 import { AdminAvatar } from './SupportBadges';
@@ -42,7 +43,7 @@ export function ChatHeader({ avatar, onBack, large = false, right, children }: P
           onPress={onBack}
           hitSlop={16}
           accessibilityRole="button"
-          accessibilityLabel="Go back"
+          accessibilityLabel={t('Go back')}
           style={({ pressed }) => [
             large ? styles.backLarge : styles.back,
             pressed && styles.pressed,

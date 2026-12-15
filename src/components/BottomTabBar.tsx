@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles } from '../theme';
 import { AppText } from './AppText';
 import { CountBadge } from './CountBadge';
@@ -45,7 +46,9 @@ export function BottomTabBar({ active, unreadChats, onTabPress }: Props) {
             key={key}
             onPress={() => onTabPress(key)}
             accessibilityRole="tab"
-            accessibilityLabel={count > 0 ? `${label}, ${count} unread` : label}
+            accessibilityLabel={
+              count > 0 ? t('{label}, {count} unread', { label: t(label), count }) : t(label)
+            }
             accessibilityState={{ selected }}
             style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
           >
@@ -63,7 +66,7 @@ export function BottomTabBar({ active, unreadChats, onTabPress }: Props) {
               maxFontSizeMultiplier={1.1}
               style={[styles.label, selected && styles.labelActive]}
             >
-              {label}
+              {t(label)}
             </AppText>
             <View style={[styles.underline, selected && styles.underlineActive]} />
           </Pressable>

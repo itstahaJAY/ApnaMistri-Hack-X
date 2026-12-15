@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import type { NewBooking } from '../data/bookings';
 import type { ChatImage } from '../data/job';
 import { firstName, ratingText } from '../data/workers';
@@ -82,7 +83,7 @@ export function ChatLayout({
           {worker.name}
         </AppText>
         <AppText numberOfLines={1} style={chatHeaderText.detail}>
-          {category} · {ratingText(worker)}
+          {t(category)} · {ratingText(worker)}
         </AppText>
         <BookingTypeTag type={type} style={styles.typeTag} />
       </ChatHeader>
@@ -124,7 +125,10 @@ export function ChatLayout({
         {closed ? (
           <SafeAreaView edges={['bottom']} />
         ) : (
-          <ChatComposer placeholder={`Message ${firstName(worker)}…`} onSend={onSend} />
+          <ChatComposer
+            placeholder={t('Message {name}…', { name: firstName(worker) })}
+            onSend={onSend}
+          />
         )}
       </KeyboardAvoidingView>
     </View>

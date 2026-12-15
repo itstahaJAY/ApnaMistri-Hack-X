@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles, scale } from '../theme';
 import { AppText } from './AppText';
 
@@ -25,7 +26,7 @@ export function BottomSheet({ visible, title, onClose, children }: Props) {
       onRequestClose={onClose}
     >
       <View style={styles.root}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('Close')} />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, scale(14)) }]}>
           <View style={styles.handle} />
           {title ? (

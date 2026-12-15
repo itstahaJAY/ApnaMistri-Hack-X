@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { t } from '../i18n';
 import type { Booking } from '../data/bookings';
 import { DEMO_TRIP_MS, jobSeconds, type ChatMessage, type Job } from '../data/job';
 import { firstName } from '../data/workers';
@@ -42,12 +43,12 @@ export function useJobFlow({ read, patch }: Records<Booking>, notify: Notify) {
       update(
         id,
         { stage: 'departed', departedAt: timestamp() },
-        { ...createMessage('worker', 'On my way.'), note: 'Departed for your location.' },
+        { ...createMessage('worker', t('On my way.')), note: t('Departed for your location.') },
       );
       notify(booking, {
         icon: 'map-marker',
-        title: `${firstName(booking.worker)} is on the way`,
-        text: 'You can follow them on the map.',
+        title: t('{name} is on the way', { name: firstName(booking.worker) }),
+        text: t('You can follow them on the map.'),
       });
       later(() => workerArrives(id), DEMO_TRIP_MS);
     };
@@ -55,11 +56,11 @@ export function useJobFlow({ read, patch }: Records<Booking>, notify: Notify) {
     const workerArrives = (id: string) => {
       const booking = read(id);
       if (booking?.job.stage !== 'departed') return;
-      update(id, { stage: 'arrived' }, createMessage('worker', 'I’m here.'));
+      update(id, { stage: 'arrived' }, createMessage('worker', t('I’m here.')));
       notify(booking, {
         icon: 'map-marker-check',
-        title: `${firstName(booking.worker)} has arrived`,
-        text: 'They will ask you to start the job.',
+        title: t('{name} has arrived', { name: firstName(booking.worker) }),
+        text: t('They will ask you to start the job.'),
       });
       later(() => workerAsksToStart(id), DEMO_START_REQUEST_MS);
     };
@@ -70,8 +71,8 @@ export function useJobFlow({ read, patch }: Records<Booking>, notify: Notify) {
       update(id, { startRequested: true });
       notify(booking, {
         icon: 'tools',
-        title: `${firstName(booking.worker)} wants to start the job`,
-        text: 'Confirm the start when you are ready.',
+        title: t('{name} wants to start the job', { name: firstName(booking.worker) }),
+        text: t('Confirm the start when you are ready.'),
       });
     };
 
@@ -81,12 +82,12 @@ export function useJobFlow({ read, patch }: Records<Booking>, notify: Notify) {
       update(
         id,
         { stage: 'completionRequested', finishedAt: timestamp() },
-        createMessage('worker', 'The work is done. Please have a look.'),
+        createMessage('worker', t('The work is done. Please have a look.')),
       );
       notify(booking, {
         icon: 'check-circle-outline',
-        title: `${firstName(booking.worker)} marked the work done`,
-        text: 'Check the work and confirm that it is completed.',
+        title: t('{name} marked the work done', { name: firstName(booking.worker) }),
+        text: t('Check the work and confirm that it is completed.'),
       });
     };
 
@@ -100,7 +101,7 @@ export function useJobFlow({ read, patch }: Records<Booking>, notify: Notify) {
         update(
           id,
           { stage: 'inProgress', startRequested: false, startedAt: now },
-          createMessage('system', `Job started ▪ ${formatClock(now)}`),
+          createMessage('system', t('Job started ▪ {time}', { time: formatClock(now) })),
         );
         later(() => workerFinishes(id), DEMO_WORK_MS);
       },
@@ -110,7 +111,7 @@ export function useJobFlow({ read, patch }: Records<Booking>, notify: Notify) {
         update(
           id,
           { startRequested: false },
-          createMessage('customer', 'Not yet, please wait a little.'),
+          createMessage('customer', t('Not yet, please wait a little.')),
         );
         later(() => workerAsksToStart(id), DEMO_ASK_AGAIN_MS);
       },
@@ -121,7 +122,10 @@ export function useJobFlow({ read, patch }: Records<Booking>, notify: Notify) {
         update(
           id,
           { stage: 'completed' },
-          createMessage('system', `Job completed ▪ ${formatDuration(jobSeconds(booking.job))}`),
+          createMessage(
+            'system',
+            t('Job completed ▪ {duration}', { duration: formatDuration(jobSeconds(booking.job)) }),
+          ),
         );
       },
       /** BACKEND(ratings): save this and update the worker's rating. */

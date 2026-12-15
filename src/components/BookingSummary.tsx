@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Category } from '../data/categories';
 import { createStyles, radii } from '../theme';
 import { formatSlot, type TimeSlot } from '../utils/bookingTimes';
@@ -10,7 +11,7 @@ type Props = { category: Category; location: string; slot: TimeSlot; description
 export function BookingSummary({ category, location, slot, description }: Props) {
   return (
     <Card style={styles.card}>
-      <DetailLine strong icon="tools" text={category} />
+      <DetailLine strong icon="tools" text={t(category)} />
       <DetailLine icon="map-marker-outline" text={location} />
       <DetailLine icon="calendar-clock" text={formatSlot(slot)} />
       <DetailLine icon="text-box-outline" text={description} />

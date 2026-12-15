@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { t, tDay } from '../i18n';
 import { colors, createStyles, radii } from '../theme';
 import {
   bookableDays,
@@ -35,7 +36,7 @@ export function DateTimePicker({
   date: initialDate,
   slot,
   refused = [],
-  action = 'Apply date & time',
+  action = t('Apply date & time'),
   onApply,
 }: Props) {
   const [now] = useState(() => new Date());
@@ -64,7 +65,7 @@ export function DateTimePicker({
   return (
     <View>
       <AppText weight="semibold" style={styles.heading}>
-        Date
+        {t('Date')}
       </AppText>
       <View style={styles.days}>
         {bookableDays(now).map((day, index) => {
@@ -77,7 +78,7 @@ export function DateTimePicker({
                 setOpen(null);
               }}
               accessibilityRole="button"
-              accessibilityLabel={formatDay(day)}
+              accessibilityLabel={tDay(formatDay(day))}
               accessibilityState={{ selected }}
               style={({ pressed }) => [
                 styles.day,
@@ -106,7 +107,7 @@ export function DateTimePicker({
       </View>
 
       <AppText weight="semibold" style={styles.heading}>
-        Time
+        {t('Time')}
       </AppText>
       {chosen ? (
         <View style={styles.fields}>
@@ -119,7 +120,9 @@ export function DateTimePicker({
               style={[styles.field, open === field && styles.fieldOpen]}
             >
               <View style={styles.fieldTexts}>
-                <AppText style={styles.fieldLabel}>{field === 'from' ? 'Start' : 'End'}</AppText>
+                <AppText style={styles.fieldLabel}>
+                  {field === 'from' ? t('Start') : t('End')}
+                </AppText>
                 <AppText weight="semibold" style={styles.fieldValue}>
                   {chosen[field]}
                 </AppText>
@@ -129,7 +132,7 @@ export function DateTimePicker({
           ))}
         </View>
       ) : (
-        <AppText style={styles.none}>No times are left today. Choose another day.</AppText>
+        <AppText style={styles.none}>{t('No times are left today. Choose another day.')}</AppText>
       )}
       {chosen && open ? (
         <ScrollView style={styles.times} contentContainerStyle={styles.grid} nestedScrollEnabled>
@@ -166,7 +169,7 @@ export function DateTimePicker({
       ) : null}
       {isRefused ? (
         <AppText style={[styles.none, styles.refused]}>
-          This time was already turned down. Choose another one.
+          {t('This time was already turned down. Choose another one.')}
         </AppText>
       ) : null}
       <Button

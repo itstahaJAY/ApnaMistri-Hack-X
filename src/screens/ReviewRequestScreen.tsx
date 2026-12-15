@@ -1,6 +1,7 @@
 import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -44,8 +45,8 @@ export function ReviewRequestScreen({
     <View style={styles.screen}>
       <ScreenBackground />
       <FlowHeader
-        title="Review booking request"
-        subtitle="Check the details before sending"
+        title={t('Review booking request')}
+        subtitle={t('Check the details before sending')}
         onBack={onBack}
       />
       <KeyboardAvoidingView behavior="padding" style={styles.screen}>
@@ -61,19 +62,19 @@ export function ReviewRequestScreen({
           </Card>
           <Card style={styles.card}>
             <AppText weight="bold" style={styles.title}>
-              Time and place
+              {t('Time and place')}
             </AppText>
             <DetailLine strong icon="calendar-clock" text={formatSlot(slot)} />
             <DetailLine icon="map-marker-outline" text={location} />
           </Card>
           <Card style={styles.card}>
             <AppText weight="bold" style={styles.title}>
-              Job description
+              {t('Job description')}
             </AppText>
             <TextInput
               value={description}
               onChangeText={onChangeDescription}
-              accessibilityLabel="Job description"
+              accessibilityLabel={t('Job description')}
               multiline
               maxLength={300}
               maxFontSizeMultiplier={1.3}
@@ -81,21 +82,25 @@ export function ReviewRequestScreen({
             />
             {tooShort ? (
               <AppText accessibilityRole="alert" style={styles.error}>
-                Add a short description so {firstName(worker)} knows what needs fixing.
+                {t('Add a short description so {name} knows what needs fixing.', {
+                  name: firstName(worker),
+                })}
               </AppText>
             ) : null}
           </Card>
           <View style={styles.estimate}>
-            <AppText style={styles.estimateText}>Estimated price</AppText>
+            <AppText style={styles.estimateText}>{t('Estimated price')}</AppText>
             <AppText weight="bold" style={styles.amount}>
               {formatPkr(worker.offerPkr)}
             </AppText>
             <AppText style={styles.estimateText}>
-              You agree on the final price together after {firstName(worker)} responds.
+              {t('You agree on the final price together after {name} responds.', {
+                name: firstName(worker),
+              })}
             </AppText>
           </View>
           <Button
-            label="Send booking request"
+            label={t('Send booking request')}
             fontSize={13.6}
             disabled={tooShort}
             leading={<MdIcon name="send-check" size={18} color={colors.creamText} />}

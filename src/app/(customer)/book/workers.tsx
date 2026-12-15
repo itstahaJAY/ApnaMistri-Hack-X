@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { useLanguage } from '../../../i18n';
 import { sampleWorkers } from '../../../data/workers';
 import { WorkersScreen } from '../../../screens/WorkersScreen';
 import { useSearch } from '../../../state/SearchProvider';
@@ -8,6 +9,7 @@ import { goBack } from '../../../utils/navigation';
 
 /** Results of a scheduled search. `?declined=1` first tells that the last worker declined. */
 export default function WorkersRoute() {
+  useLanguage();
   const { declined } = useLocalSearchParams<{ declined?: string }>();
   const { search, update } = useSearch();
   const [showDeclined, setShowDeclined] = useState(declined === '1');

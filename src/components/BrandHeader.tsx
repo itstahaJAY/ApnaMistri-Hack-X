@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles } from '../theme';
 import { AppText } from './AppText';
 import { CountBadge } from './CountBadge';
@@ -21,14 +22,16 @@ export function BrandHeader({ notificationCount = 0, onNotificationsPress }: Pro
       <View style={styles.row}>
         <LogoIcon size={52} color={colors.green} />
         <AppText weight="bold" maxFontSizeMultiplier={1} style={styles.name}>
-          Apna{'\n'}Mistri
+          {t('Apna\nMistri')}
         </AppText>
         {onNotificationsPress ? (
           <Pressable
             onPress={onNotificationsPress}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel={`Notifications, ${notificationCount} unread`}
+            accessibilityLabel={t('Notifications, {notificationCount} unread', {
+              notificationCount,
+            })}
             style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
           >
             <MdIcon name="bell-outline" size={23} color={colors.creamText} />
@@ -37,7 +40,7 @@ export function BrandHeader({ notificationCount = 0, onNotificationsPress }: Pro
         ) : null}
       </View>
       <AppText weight="medium" style={styles.tagline}>
-        Find skilled workers near you
+        {t('Find skilled workers near you')}
       </AppText>
     </View>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { t } from '../../i18n';
 import { jobSeconds, type Job } from '../../data/job';
 import { useNow } from '../../state/hooks';
 import { colors, createStyles, radii } from '../../theme';
@@ -17,14 +18,16 @@ type StartProps = { workerName: string; onNotYet: () => void; onConfirm: () => v
 /** The worker is at the door and asks to start. The timer waits for the customer. */
 export function StartRequestCard({ workerName, onNotYet, onConfirm }: StartProps) {
   return (
-    <ChatCard icon="tools" iconColor={colors.gold} title="Start job request">
+    <ChatCard icon="tools" iconColor={colors.gold} title={t('Start job request')}>
       <AppText style={chatCardText.text}>
-        {workerName} wants to start the job. Confirm if they have arrived and you are ready. The
-        timer starts then.
+        {t(
+          '{workerName} wants to start the job. Confirm if they have arrived and you are ready. The timer starts then.',
+          { workerName },
+        )}
       </AppText>
       <View style={styles.row}>
-        <Button label="Not yet" variant="outline" onPress={onNotYet} style={styles.half} />
-        <Button label="Confirm start" onPress={onConfirm} style={styles.half} />
+        <Button label={t('Not yet')} variant="outline" onPress={onNotYet} style={styles.half} />
+        <Button label={t('Confirm start')} onPress={onConfirm} style={styles.half} />
       </View>
     </ChatCard>
   );
@@ -37,10 +40,12 @@ export function TimerCard({ job }: { job: Job }) {
       <TimerActiveIcon size={32} />
       <View style={styles.timerTexts}>
         <AppText weight="semibold" style={styles.timerTitle}>
-          Job in progress
+          {t('Job in progress')}
         </AppText>
         {job.startedAt === null ? null : (
-          <AppText style={styles.timerText}>Started at {formatClock(job.startedAt)}</AppText>
+          <AppText style={styles.timerText}>
+            {t('Started at {time}', { time: formatClock(job.startedAt) })}
+          </AppText>
         )}
       </View>
       <AppText
@@ -62,23 +67,27 @@ export function CompletionCard({ job, workerName, onConfirm }: CompletionProps) 
   return (
     <ChatCard
       icon={<StopwatchIcon size={17} color={colors.avatarRing} />}
-      title={`Recorded duration: ${formatTimer(jobSeconds(job))}`}
+      title={t('Recorded duration: {duration}', { duration: formatTimer(jobSeconds(job)) })}
     >
       <AppText weight="semibold" style={chatCardText.strong}>
-        {workerName} marked the work done.
+        {t('{workerName} marked the work done.', { workerName })}
       </AppText>
       <AppText style={chatCardText.text}>
         {withDots(
           job.finishedAt === null
-            ? 'Awaiting your confirmation'
-            : `Marked done at ${formatClock(job.finishedAt)} ▪ Awaiting your confirmation`,
+            ? t('Awaiting your confirmation')
+            : t('Marked done at {time} ▪ Awaiting your confirmation', {
+                time: formatClock(job.finishedAt),
+              }),
         )}
       </AppText>
       <AppText style={chatCardText.text}>
-        Check the work first. If something is missing, tell {workerName} in the chat.
+        {t('Check the work first. If something is missing, tell {workerName} in the chat.', {
+          workerName,
+        })}
       </AppText>
       <Button
-        label="Confirm completion"
+        label={t('Confirm completion')}
         leading={<MdIcon name="check-circle-outline" size={16} color={colors.creamText} />}
         onPress={onConfirm}
         style={styles.button}
@@ -102,15 +111,19 @@ export function RatingCard({ job, workerName, onRate }: RatingProps) {
     <ChatCard
       icon="star"
       iconColor={colors.gold}
-      title={sent ? `You rated ${workerName}` : `Rate ${workerName}`}
+      title={
+        sent ? t('You rated {workerName}', { workerName }) : t('Rate {workerName}', { workerName })
+      }
     >
       <AppText style={chatCardText.text}>
-        {sent ? 'Thank you.' : 'How was the service?'} Your rating helps other customers.
+        {sent
+          ? t('Thank you. Your rating helps other customers.')
+          : t('How was the service? Your rating helps other customers.')}
       </AppText>
       <View style={styles.duration}>
         <StopwatchIcon size={11} color={colors.brown} />
         <AppText weight="medium" style={styles.durationText}>
-          Job completed · {formatDuration(jobSeconds(job))}
+          {t('Job completed · {duration}', { duration: formatDuration(jobSeconds(job)) })}
         </AppText>
       </View>
       <View style={styles.stars}>
@@ -121,7 +134,7 @@ export function RatingCard({ job, workerName, onRate }: RatingProps) {
             onPress={() => setChoice(star)}
             hitSlop={4}
             accessibilityRole="radio"
-            accessibilityLabel={`${star} ${star === 1 ? 'star' : 'stars'}`}
+            accessibilityLabel={t(star === 1 ? '{star} star' : '{star} stars', { star })}
             accessibilityState={{ checked: stars === star, disabled: sent }}
             style={({ pressed }) => pressed && styles.pressed}
           >
@@ -133,10 +146,10 @@ export function RatingCard({ job, workerName, onRate }: RatingProps) {
           </Pressable>
         ))}
       </View>
-      <AppText style={styles.starText}>{STAR_TEXTS[stars]}</AppText>
+      <AppText style={styles.starText}>{t(STAR_TEXTS[stars])}</AppText>
       {sent ? null : (
         <Button
-          label="Submit rating"
+          label={t('Submit rating')}
           disabled={choice === 0}
           leading={<MdIcon name="star" size={15} color={colors.creamText} />}
           onPress={() => onRate(choice)}

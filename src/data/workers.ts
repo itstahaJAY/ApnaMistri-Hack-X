@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import { t } from '../i18n';
 import type { TimeSlot } from '../utils/bookingTimes';
 
 export type Worker = {
@@ -56,4 +57,5 @@ export const sampleWorkers: Worker[] = [
 
 export const firstName = (worker: Worker) => worker.name.split(' ')[0];
 
-export const ratingText = (worker: Worker) => `${worker.rating.toFixed(1)} (${worker.jobs} jobs)`;
+export const ratingText = (worker: Worker) =>
+  t('{rating} ({jobs} jobs)', { rating: worker.rating.toFixed(1), jobs: worker.jobs });
