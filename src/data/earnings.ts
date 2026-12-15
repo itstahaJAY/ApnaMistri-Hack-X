@@ -77,9 +77,7 @@ export function calculateEarnings(
   const monthPkr = sum(
     payments.filter(({ completedAt }) => {
       const date = new Date(completedAt);
-      return (
-        date.getMonth() === month.getMonth() && date.getFullYear() === month.getFullYear()
-      );
+      return date.getMonth() === month.getMonth() && date.getFullYear() === month.getFullYear();
     }),
   );
   return {

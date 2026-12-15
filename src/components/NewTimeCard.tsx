@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { t, tDay } from '../i18n';
 import {
   MAX_MISSED_REPLIES,
   NEW_TIME_LIMIT_MS,
@@ -28,8 +29,6 @@ type Props = {
   onContactSupport: () => void;
 };
 
-const LIMIT_TEXT = `${NEW_TIME_LIMIT_MS / 60000} minutes`;
-
 /** "1:05" left until `deadline`, updated while it runs. */
 function Countdown({ deadline }: { deadline: number }) {
   const [now, setNow] = useState(() => Date.now());
@@ -43,7 +42,7 @@ function Countdown({ deadline }: { deadline: number }) {
       weight="bold"
       maxFontSizeMultiplier={1.1}
       accessibilityRole="timer"
-      accessibilityLabel={`${seconds} seconds left`}
+      accessibilityLabel={t('{seconds} seconds left', { seconds })}
       style={styles.countdown}
     >
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
@@ -77,7 +76,7 @@ export function NewTimeCard({
   );
   const support =
     hold.status === 'expired' || notYetCount >= SUPPORT_AFTER_NOT_YET
-      ? action('Contact support', onContactSupport)
+      ? action(t('Contact support'), onContactSupport)
       : null;
   const lastChance = missedReplies === MAX_MISSED_REPLIES - 1;
 
@@ -88,18 +87,20 @@ export function NewTimeCard({
         <View style={styles.top}>
           <CalendarClockIcon size={18} color={colors.green} />
           <View style={styles.body}>
-            <AppText style={styles.text}>{customerName} proposed a new time</AppText>
+            <AppText style={styles.text}>
+              {t('{customerName} proposed a new time', { customerName })}
+            </AppText>
             <AppText weight="semibold" style={styles.slot}>
-              {slot.day}, {slot.from} – {slot.to}
+              {tDay(slot.day)}, {slot.from} – {slot.to}
             </AppText>
           </View>
         </View>
         <AppText style={[styles.text, conflict !== null && styles.conflict]}>
-          {conflict ?? 'The booking is confirmed for this time once you accept.'}
+          {conflict ?? t('The booking is confirmed for this time once you accept.')}
         </AppText>
         <View style={styles.actions}>
-          {conflict ? null : action('Accept new time', onAccept, true)}
-          {action('Ask for another time', onAskForAnother, conflict !== null)}
+          {conflict ? null : action(t('Accept new time'), onAccept, true)}
+          {action(t('Ask for another time'), onAskForAnother, conflict !== null)}
           {support}
         </View>
       </View>
@@ -113,11 +114,15 @@ export function NewTimeCard({
           <HourglassIcon size={13} color={colors.green} />
           <View style={styles.body}>
             <AppText weight="semibold" style={styles.title}>
-              Customer said “Not yet”
+              {t('Customer said “Not yet”')}
             </AppText>
             <AppText style={styles.text}>
-              {customerName} must propose a new time now
-              {lastChance ? ', or this request ends.' : '.'}
+              {t(
+                lastChance
+                  ? '{customerName} must propose a new time now, or this request ends.'
+                  : '{customerName} must propose a new time now.',
+                { customerName },
+              )}
             </AppText>
           </View>
           <Countdown deadline={hold.deadline} />
@@ -135,21 +140,25 @@ export function NewTimeCard({
         <HourglassIcon size={13} color={colors.brown} />
         <View style={styles.body}>
           <AppText weight="semibold" style={styles.title}>
-            No new time from the customer
+            {t('No new time from the customer')}
           </AppText>
           <AppText style={[styles.text, conflict !== null && styles.conflict]}>
-            {conflict ?? `${customerName} didn’t propose one within ${LIMIT_TEXT}.`}
+            {conflict ??
+              t('{customerName} didn’t propose one within {minutes} minutes.', {
+                customerName,
+                minutes: NEW_TIME_LIMIT_MS / 60000,
+              })}
           </AppText>
           {lastChance ? (
             <AppText weight="medium" style={[styles.text, styles.conflict]}>
-              One more missed reply will end this request.
+              {t('One more missed reply will end this request.')}
             </AppText>
           ) : null}
         </View>
       </View>
       <View style={styles.actions}>
-        {conflict ? null : action('Request again', () => onRequestAgain(hold.refused), true)}
-        {action('Propose another time', onPropose, conflict !== null)}
+        {conflict ? null : action(t('Request again'), () => onRequestAgain(hold.refused), true)}
+        {action(t('Propose another time'), onPropose, conflict !== null)}
         {support}
       </View>
     </View>

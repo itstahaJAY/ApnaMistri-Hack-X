@@ -4,7 +4,13 @@ import { View } from 'react-native';
 import { colors, createStyles } from '../theme';
 
 /** Pale green disc behind an icon, with an optional gold "unread" dot. */
-export function IconCircle({ children, unread = false }: { children: ReactNode; unread?: boolean }) {
+export function IconCircle({
+  children,
+  unread = false,
+}: {
+  children: ReactNode;
+  unread?: boolean;
+}) {
   return (
     <View style={styles.circle}>
       {children}

@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { NotificationSection } from '../components/NotificationSection';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { TabBar, type AppTab } from '../components/TabBar';
@@ -28,21 +29,23 @@ export function NotificationsScreen({
   return (
     <View style={styles.screen}>
       <TitleHeader
-        title="Notifications"
+        title={t('Notifications')}
         onBack={onBack}
-        right={unread > 0 ? <HeaderLink label="Mark all as read" onPress={onMarkAllRead} /> : null}
+        right={
+          unread > 0 ? <HeaderLink label={t('Mark all as read')} onPress={onMarkAllRead} /> : null
+        }
       />
       <View style={styles.body}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content}>
           <NotificationSection
-            title="Today"
-            note={unread > 0 ? `${unread} unread` : undefined}
+            title={t('Today')}
+            note={unread > 0 ? t('{unread} unread', { unread }) : undefined}
             items={notifications.filter((item) => item.section === 'today')}
             onOpen={onOpen}
           />
           <NotificationSection
-            title="Earlier"
+            title={t('Earlier')}
             items={notifications.filter((item) => item.section === 'earlier')}
             onOpen={onOpen}
           />

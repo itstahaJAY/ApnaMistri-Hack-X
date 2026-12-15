@@ -1,5 +1,5 @@
 import type { BookingType } from './bookingType';
-import { requestedTime, sampleRequests } from './requests';
+import { sampleRequests } from './requests';
 
 export type NotificationKind =
   | 'scheduledRequest'
@@ -53,7 +53,7 @@ export const sampleNotifications: AppNotification[] = [
     title: 'New scheduled booking request',
     time: '10m ago',
     lines: [
-      { text: `${scheduled.service} ▪ ${requestedTime(scheduled.slot)}`, strong: true },
+      { text: 'Plumbing ▪ Today, 4:00–5:00 PM', strong: true },
       { text: scheduled.location, pin: true },
       { text: scheduled.description },
     ],
@@ -77,7 +77,7 @@ export const sampleNotifications: AppNotification[] = [
           { text: ' (ML estimate)' },
         ],
       },
-      { text: `${urgent.description} ▪ ${requestedTime(urgent.slot)}` },
+      { text: 'Kitchen sink pipe burst repair ▪ Immediate' },
     ],
     action: 'View request',
     targetId: urgent.id,

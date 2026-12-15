@@ -50,7 +50,15 @@ export function HeaderArt({ height, crescent, star }: HeaderArtProps) {
 }
 
 const styles = createStyles({
-  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', pointerEvents: 'none' },
+  fill: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    overflow: 'hidden',
+    pointerEvents: 'none',
+  },
   texture: { position: 'absolute', width: '100%', height: '100%' },
   shapes: { position: 'absolute', right: 0, bottom: 0 },
 });

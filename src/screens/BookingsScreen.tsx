@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BookingCard } from '../components/BookingCard';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
@@ -49,16 +50,19 @@ export function BookingsScreen({
   // The first upcoming booking is the "Next Job"; the count covers the ones after it.
   const laterCount = Math.max(bookings.upcoming.length - 1, 0);
   const tabs: { key: BookingPeriod; label: string }[] = [
-    { key: 'present', label: 'Present' },
-    { key: 'upcoming', label: laterCount > 0 ? `Upcoming (${laterCount})` : 'Upcoming' },
-    { key: 'past', label: 'Past' },
+    { key: 'present', label: t('Present') },
+    {
+      key: 'upcoming',
+      label: laterCount > 0 ? t('Upcoming ({laterCount})', { laterCount }) : t('Upcoming'),
+    },
+    { key: 'past', label: t('Past') },
   ];
 
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title="Bookings"
-        subtitle="Manage your confirmed and upcoming jobs"
+        title={t('Bookings')}
+        subtitle={t('Manage your confirmed and upcoming jobs')}
         notificationCount={notificationCount}
         onNotificationsPress={onNotificationsPress}
       />
@@ -72,7 +76,7 @@ export function BookingsScreen({
               <BookingCard
                 key={booking.id}
                 booking={booking}
-                label={period === 'upcoming' && index === 0 ? 'Next Job' : CARD_LABEL[period]}
+                label={period === 'upcoming' && index === 0 ? t('Next Job') : t(CARD_LABEL[period])}
                 // The chat of a finished job is closed.
                 onMessage={period === 'past' ? undefined : onMessageCustomer}
                 onViewDetails={onViewDetails}
@@ -80,7 +84,7 @@ export function BookingsScreen({
             ))}
             {visible.length === 0 ? (
               <View style={styles.empty}>
-                <AppText style={styles.emptyText}>{EMPTY_TEXT[period]}</AppText>
+                <AppText style={styles.emptyText}>{t(EMPTY_TEXT[period])}</AppText>
               </View>
             ) : null}
           </View>

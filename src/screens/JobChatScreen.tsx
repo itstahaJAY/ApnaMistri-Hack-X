@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t, tDay } from '../i18n';
 import { ActionCard } from '../components/ActionCard';
 import { AppText } from '../components/AppText';
 import { BookingTypeTag } from '../components/BookingTypeTag';
@@ -39,7 +40,13 @@ import {
 } from '../components/workerIcons';
 import type { Booking } from '../data/bookings';
 import { bookingTypeOf } from '../data/bookingType';
-import { stageIndex, type ChatImage, type ChatMessage, type JobSession, type JobStage } from '../data/job';
+import {
+  stageIndex,
+  type ChatImage,
+  type ChatMessage,
+  type JobSession,
+  type JobStage,
+} from '../data/job';
 import { colors, createStyles, spacing } from '../theme';
 import { formatDuration, formatPkr } from '../utils/format';
 
@@ -76,7 +83,7 @@ export function JobChatScreen({
 }: Props) {
   const { stage } = session;
   const avatar = booking.chatAvatar ?? booking.avatar;
-  const day = booking.date.split(',')[0];
+  const day = tDay(booking.date.split(',')[0]);
   const scroll = useRef<ScrollViewInstance>(null);
   const shown = useRef({ stage, sent: session.sent.length });
 
@@ -121,7 +128,9 @@ export function JobChatScreen({
                 onPress={onCall}
                 hitSlop={9}
                 accessibilityRole="button"
-                accessibilityLabel={`Call ${booking.customerName}`}
+                accessibilityLabel={t('Call {customerName}', {
+                  customerName: booking.customerName,
+                })}
                 style={({ pressed }) => pressed && styles.pressed}
               >
                 <PhoneIcon size={18.4} />
@@ -131,7 +140,7 @@ export function JobChatScreen({
               onPress={onShowInfo}
               hitSlop={9}
               accessibilityRole="button"
-              accessibilityLabel="Booking details"
+              accessibilityLabel={t('Booking details')}
               style={({ pressed }) => pressed && styles.pressed}
             >
               <InfoIcon size={20.2} color={colors.creamText} />
@@ -144,7 +153,11 @@ export function JobChatScreen({
         </AppText>
         <View style={styles.rating}>
           <AppText numberOfLines={1} style={chatHeaderText.detail}>
-            {withDots(booking.rating ? `Customer ▪ ${booking.rating.toFixed(1)}` : 'Customer')}
+            {withDots(
+              booking.rating
+                ? t('Customer ▪ {rating}', { rating: booking.rating.toFixed(1) })
+                : t('Customer'),
+            )}
           </AppText>
           {booking.rating ? <StarIcon size={10.4} /> : null}
         </View>
@@ -210,7 +223,7 @@ export function JobChatScreen({
               <SystemPill
                 strong
                 icon={<CalendarOutlineIcon solidTop size={10.4} mark="dots" />}
-                text={`${booking.urgent ? 'Urgent booking confirmed' : 'Booking Scheduled'}: ${day}, ${booking.time} ▪ ${formatPkr(booking.agreedPricePkr)}`}
+                text={`${booking.urgent ? t('Urgent booking confirmed') : t('Booking Scheduled')}: ${day}, ${t(booking.time)} ▪ ${formatPkr(booking.agreedPricePkr)}`}
               />
             ) : null}
 
@@ -219,7 +232,9 @@ export function JobChatScreen({
             {stage === 'inProgress' || stage === 'completionRequested' ? (
               <SystemPill
                 icon={<TickIcon size={9.6} />}
-                text={`Job started at ${session.startedAt} ▪ Customer accepted request to start`}
+                text={t('Job started at {startedAt} ▪ Customer accepted request to start', {
+                  startedAt: session.startedAt,
+                })}
               />
             ) : null}
             {sentDuring('inProgress')}
@@ -227,7 +242,7 @@ export function JobChatScreen({
             {stage === 'completionRequested' ? (
               <SystemPill
                 icon={<StopwatchIcon size={9.6} />}
-                text="Completion requested ▪ Waiting for customer confirmation"
+                text={t('Completion requested ▪ Waiting for customer confirmation')}
               />
             ) : null}
             {sentDuring('completionRequested')}
@@ -236,11 +251,14 @@ export function JobChatScreen({
               <>
                 <SystemPill
                   icon={<TickIcon size={9.6} color={colors.avatarRing} />}
-                  text={`Job completed ▪ ${formatDuration(session.elapsed)} ▪ Customer confirmed completion at ${session.completedAt}`}
+                  text={t(
+                    'Job completed ▪ {duration} ▪ Customer confirmed completion at {completedAt}',
+                    { duration: formatDuration(session.elapsed), completedAt: session.completedAt },
+                  )}
                 />
                 <SystemPill
                   icon={<LockSolidIcon size={8.4} />}
-                  text="This chat is closed because the job is completed."
+                  text={t('This chat is closed because the job is completed.')}
                 />
               </>
             ) : null}
@@ -251,9 +269,9 @@ export function JobChatScreen({
           <View style={styles.pinned}>
             <ActionCard
               icon={<PinIcon size={15.4} />}
-              title="Ready to depart?"
-              text="Notifies the customer that you are on your way."
-              action="Ready to Depart"
+              title={t('Ready to depart?')}
+              text={t('Notifies the customer that you are on your way.')}
+              action={t('Ready to Depart')}
               fontSize={9.3}
               leading={<NavigateIcon size={11.4} />}
               trailing={<ArrowRightIcon size={8.8} />}
@@ -265,9 +283,11 @@ export function JobChatScreen({
           <View style={styles.pinned}>
             <ActionCard
               icon={<PinIcon size={15.4} />}
-              title="On your way"
-              text={`${booking.customerName} can see your live location.`}
-              action="I’ve Arrived"
+              title={t('On your way')}
+              text={t('{customerName} can see your live location.', {
+                customerName: booking.customerName,
+              })}
+              action={t('I’ve Arrived')}
               fontSize={9.3}
               trailing={<ArrowRightIcon size={8.8} />}
               onPress={onArrive}
@@ -278,13 +298,15 @@ export function JobChatScreen({
           <View style={styles.pinned}>
             <ActionCard
               icon={<ClipboardClockIcon size={19.4} />}
-              title="Ready to begin the job?"
+              title={t('Ready to begin the job?')}
               text={
                 session.startRequested
-                  ? `Waiting for ${booking.customerName} to confirm.`
-                  : 'The job timer starts after the customer confirms.'
+                  ? t('Waiting for {customerName} to confirm.', {
+                      customerName: booking.customerName,
+                    })
+                  : t('The job timer starts after the customer confirms.')
               }
-              action={session.startRequested ? 'Request sent' : 'Request to start job'}
+              action={session.startRequested ? t('Request sent') : t('Request to start job')}
               fontSize={9.6}
               trailing={session.startRequested ? null : <ArrowRightIcon size={8.8} />}
               disabled={session.startRequested}

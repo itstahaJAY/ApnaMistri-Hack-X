@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ChatMessage } from './job';
 
 export const ADMIN_SUPPORT_NAME = 'Apna Mistri Admin Support';
@@ -35,4 +36,4 @@ export type SupportQuery = SupportQueryDraft & {
 
 /** "Payment & earnings ▪ SUP-12345" */
 export const describeQuery = ({ category, referenceId }: SupportQuery) =>
-  referenceId ? `${category} ▪ ${referenceId}` : category;
+  referenceId ? `${t(category)} ▪ ${referenceId}` : t(category);

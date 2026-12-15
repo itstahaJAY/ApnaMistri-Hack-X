@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
 
+import { t, tDay } from '../i18n';
 import type { Booking } from '../data/bookings';
 import { bookingTypeOf } from '../data/bookingType';
 import { colors, createStyles, fonts, radii, scale } from '../theme';
@@ -48,7 +49,11 @@ export function BookingCard({ booking, label, onMessage, onViewDetails }: Props)
       <View style={styles.card}>
         <View style={styles.summary}>
           <View style={styles.avatarRing}>
-            <Image source={booking.avatar} style={styles.avatar} accessibilityLabel={customerName} />
+            <Image
+              source={booking.avatar}
+              style={styles.avatar}
+              accessibilityLabel={customerName}
+            />
           </View>
 
           <View style={styles.details}>
@@ -60,7 +65,7 @@ export function BookingCard({ booking, label, onMessage, onViewDetails }: Props)
               <View style={styles.status}>
                 <CheckCircleIcon size={12.5} />
                 <AppText weight="medium" style={styles.statusLabel}>
-                  Confirmed
+                  {t('Confirmed')}
                 </AppText>
               </View>
             </View>
@@ -71,20 +76,20 @@ export function BookingCard({ booking, label, onMessage, onViewDetails }: Props)
                   <StarIcon size={10.4} />
                 </View>
                 <AppText numberOfLines={1} style={[styles.body, styles.muted]}>
-                  {rating.toFixed(1)} {dot} Customer since {customerSince}
+                  {rating.toFixed(1)} {dot} {t('Customer since {customerSince}', { customerSince })}
                 </AppText>
               </View>
             ) : null}
 
             <View style={styles.row}>
               <AppText numberOfLines={1} style={[styles.body, styles.muted]}>
-                {booking.service} {dot} {booking.job}
+                {t(booking.service)} {dot} {t(booking.job)}
               </AppText>
             </View>
 
             <DetailRow icon={<ClockIcon size={10.8} />}>
               <AppText weight="semibold" numberOfLines={1} style={styles.body}>
-                {booking.date} {dot} {booking.time}
+                {tDay(booking.date)} {dot} {t(booking.time)}
               </AppText>
             </DetailRow>
             <DetailRow icon={<PinIcon size={7.9} />}>
@@ -94,7 +99,8 @@ export function BookingCard({ booking, label, onMessage, onViewDetails }: Props)
             </DetailRow>
             <DetailRow icon={<CoinsIcon size={11.2} />}>
               <AppText numberOfLines={1} style={styles.body}>
-                Agreed Price: <Text style={styles.price}>{formatPkr(booking.agreedPricePkr)}</Text>
+                {t('Agreed Price:')}{' '}
+                <Text style={styles.price}>{formatPkr(booking.agreedPricePkr)}</Text>
               </AppText>
               <BookingTypeTag type={bookingTypeOf(!booking.urgent)} style={styles.typeTag} />
             </DetailRow>
@@ -104,7 +110,7 @@ export function BookingCard({ booking, label, onMessage, onViewDetails }: Props)
         {booking.autoBlocked ? (
           <View style={styles.note}>
             <InfoIcon size={10.8} />
-            <AppText style={styles.noteLabel}>Auto-blocked in My Schedule.</AppText>
+            <AppText style={styles.noteLabel}>{t('Auto-blocked in My Schedule.')}</AppText>
           </View>
         ) : null}
 
@@ -114,12 +120,12 @@ export function BookingCard({ booking, label, onMessage, onViewDetails }: Props)
               onPress={() => onMessage(booking)}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel={`Message ${customerName}`}
+              accessibilityLabel={t('Message {customerName}', { customerName })}
               style={({ pressed }) => [styles.message, pressed && styles.pressed]}
             >
               <MessageIcon size={11.4} />
               <AppText weight="semibold" style={styles.messageLabel}>
-                Message customer
+                {t('Message customer')}
               </AppText>
             </Pressable>
           ) : null}
@@ -127,12 +133,12 @@ export function BookingCard({ booking, label, onMessage, onViewDetails }: Props)
             onPress={() => onViewDetails?.(booking)}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={`View details of ${customerName}'s booking`}
+            accessibilityLabel={t("View details of {customerName}'s booking", { customerName })}
             style={({ pressed }) => [styles.button, pressed && styles.pressed]}
           >
             <View style={styles.buttonInner}>
               <AppText weight="medium" style={styles.buttonLabel}>
-                View Details
+                {t('View Details')}
               </AppText>
               <ArrowRightIcon size={9.8} />
             </View>

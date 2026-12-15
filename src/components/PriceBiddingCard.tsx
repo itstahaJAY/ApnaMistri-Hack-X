@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { t } from '../i18n';
 import type { PriceOffer } from '../data/requests';
 import { colors, createStyles, fonts, radii } from '../theme';
 import { formatPkr } from '../utils/format';
@@ -42,19 +43,19 @@ export function PriceBiddingCard({
         <CoinsIcon size={24} />
         <View style={styles.headerText}>
           <AppText weight="semibold" accessibilityRole="header" style={styles.title}>
-            Price Bidding
+            {t('Price Bidding')}
           </AppText>
           <AppText style={styles.subtitle}>
             {customerOffer
-              ? `Customer’s offer: ${formatPkr(customerOffer.amountPkr)}`
-              : `ML estimated starting price: ${formatPkr(suggestedPkr)}`}
+              ? t('Customer’s offer: {price}', { price: formatPkr(customerOffer.amountPkr) })
+              : t('ML estimated starting price: {price}', { price: formatPkr(suggestedPkr) })}
           </AppText>
         </View>
       </View>
 
       <View style={styles.body}>
         <AppText weight="medium" style={styles.label}>
-          {customerOffer ? 'Your counteroffer (PKR)' : 'Your opening offer (PKR)'}
+          {customerOffer ? t('Your counteroffer (PKR)') : t('Your opening offer (PKR)')}
         </AppText>
         <View style={styles.amountBox}>
           <View style={styles.amountRow}>
@@ -63,7 +64,7 @@ export function PriceBiddingCard({
               disabled={amount <= STEP}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`Lower by ${STEP}`}
+              accessibilityLabel={t('Lower by {step}', { step: STEP })}
               style={({ pressed }) => [
                 styles.round,
                 styles.minus,
@@ -74,9 +75,11 @@ export function PriceBiddingCard({
             </Pressable>
             <TextInput
               value={amount ? formatPkr(amount).replace('PKR ', '') : ''}
-              onChangeText={(text) => setAmount(Number(text.replace(/\D/g, '').slice(0, MAX_DIGITS)))}
+              onChangeText={(text) =>
+                setAmount(Number(text.replace(/\D/g, '').slice(0, MAX_DIGITS)))
+              }
               keyboardType="number-pad"
-              accessibilityLabel="Offer in rupees"
+              accessibilityLabel={t('Offer in rupees')}
               selectTextOnFocus
               maxFontSizeMultiplier={1.2}
               style={styles.amount}
@@ -85,20 +88,20 @@ export function PriceBiddingCard({
               onPress={() => step(STEP)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={`Raise by ${STEP}`}
+              accessibilityLabel={t('Raise by {step}', { step: STEP })}
               style={({ pressed }) => [styles.round, pressed && styles.pressed]}
             >
               <PlusIcon size={11} color={colors.creamText} />
             </Pressable>
           </View>
           <AppText style={styles.hint}>
-            {withDots(`${formatPkr(amount)} ▪ You can adjust the amount`)}
+            {withDots(t('{price} ▪ You can adjust the amount', { price: formatPkr(amount) }))}
           </AppText>
         </View>
 
         {customerOffer ? (
           <Button
-            label={`Accept ${formatPkr(customerOffer.amountPkr)}`}
+            label={t('Accept {price}', { price: formatPkr(customerOffer.amountPkr) })}
             fontSize={11.6}
             leading={<TickIcon size={12} color={colors.creamText} />}
             onPress={onAccept}
@@ -106,7 +109,7 @@ export function PriceBiddingCard({
           />
         ) : null}
         <Button
-          label={customerOffer ? 'Send counteroffer' : 'Send offer'}
+          label={customerOffer ? t('Send counteroffer') : t('Send offer')}
           variant={customerOffer ? 'mint' : 'solid'}
           fontSize={11.6}
           leading={
@@ -117,7 +120,7 @@ export function PriceBiddingCard({
           style={styles.button}
         />
         <Button
-          label="Can’t agree"
+          label={t('Can’t agree')}
           variant="sand"
           fontSize={11.6}
           leading={<BlockIcon size={12.6} />}
@@ -187,7 +190,13 @@ const styles = createStyles({
     includeFontPadding: false,
     color: colors.textGreen,
   },
-  hint: { marginTop: 2, fontSize: 9.3, lineHeight: 13, textAlign: 'center', color: colors.textMuted },
+  hint: {
+    marginTop: 2,
+    fontSize: 9.3,
+    lineHeight: 13,
+    textAlign: 'center',
+    color: colors.textMuted,
+  },
   button: { minHeight: 30, borderRadius: radii.pill },
   pressed: { opacity: 0.6 },
 });

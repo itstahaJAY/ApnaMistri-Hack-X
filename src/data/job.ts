@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /** Stages of a confirmed job, in order. Each one is a state of the job chat. */
 export const JOB_STAGES = [
   'confirmed',
@@ -87,7 +89,7 @@ const aliKhanMessages: ChatMessage[] = [
 ];
 
 /** BACKEND(messages): sample conversations by booking id. */
-export const sampleMessages: Record<string, ChatMessage[]> = {
+const sampleMessages: Record<string, ChatMessage[]> = {
   'ali-khan': aliKhanMessages,
   'am-4812': aliKhanMessages,
   'zainab-bibi': [
@@ -99,3 +101,6 @@ export const sampleMessages: Record<string, ChatMessage[]> = {
     },
   ],
 };
+
+export const sampleConversation = (bookingId: string) =>
+  (sampleMessages[bookingId] ?? []).map((message) => ({ ...message, text: t(message.text) }));

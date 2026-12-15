@@ -2,7 +2,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Alert } from 'react-native';
 
-import { isJobStage, sampleMessages } from '../../../data/job';
+import { t, tDay, useLanguage } from '../../../i18n';
+import { isJobStage, sampleConversation } from '../../../data/job';
 import { JobChatScreen } from '../../../screens/JobChatScreen';
 import { useReadOnFocus } from '../../../state/useReadOnFocus';
 import { useWorker } from '../../../state/WorkerProvider';
@@ -10,6 +11,7 @@ import { formatPkr } from '../../../utils/format';
 import { goBack } from '../../../utils/navigation';
 
 export default function JobRoute() {
+  useLanguage();
   // `?stage=arrived` opens the job at that stage, to review one state of the design.
   const { id, stage } = useLocalSearchParams<{ id: string; stage?: string }>();
   const worker = useWorker();
@@ -27,16 +29,16 @@ export default function JobRoute() {
       session={worker.sessionFor(booking.id)}
       workerAvatar={worker.profile.avatar}
       // A booking made in the app keeps its whole negotiation.
-      messages={worker.requestSessions[booking.id]?.messages ?? sampleMessages[booking.id] ?? []}
+      messages={worker.requestSessions[booking.id]?.messages ?? sampleConversation(booking.id)}
       onBack={goBack}
       onCall={() => router.navigate(`/call/${booking.id}`)}
       onShowInfo={() =>
         Alert.alert(
-          `${booking.service}: ${booking.job}`,
+          `${t(booking.service)}: ${t(booking.job)}`,
           [
-            `${booking.date}, ${booking.time}`,
+            `${tDay(booking.date)}, ${t(booking.time)}`,
             booking.location,
-            `Agreed price: ${formatPkr(booking.agreedPricePkr)}`,
+            t('Agreed price: {price}', { price: formatPkr(booking.agreedPricePkr) }),
           ].join('\n'),
         )
       }

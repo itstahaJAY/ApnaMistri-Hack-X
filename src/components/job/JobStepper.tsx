@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { t, tDay } from '../../i18n';
 import { stageIndex, type JobStage } from '../../data/job';
 import { colors, createStyles, radii } from '../../theme';
 import { AppText } from '../AppText';
@@ -22,9 +23,9 @@ export function JobStepper({ stage, day }: { stage: JobStage; day: string }) {
   const current = stageIndex(stage);
   const footer =
     stage === 'completionRequested'
-      ? 'Awaiting customer confirmation'
+      ? t('Awaiting customer confirmation')
       : stage === 'completed'
-        ? `Job successfully completed ▪ ${day}`
+        ? t('Job successfully completed ▪ {day}', { day: tDay(day) })
         : null;
 
   return (
@@ -41,7 +42,7 @@ export function JobStepper({ stage, day }: { stage: JobStage; day: string }) {
             <View
               key={step.stage}
               accessible
-              accessibilityLabel={`${step.label}: ${isNow ? 'in progress' : done ? 'done' : 'not yet'}`}
+              accessibilityLabel={`${t(step.label)}: ${isNow ? t('in progress') : done ? t('done') : t('not yet')}`}
               style={styles.step}
             >
               {next ? (
@@ -70,7 +71,7 @@ export function JobStepper({ stage, day }: { stage: JobStage; day: string }) {
                   maxFontSizeMultiplier={1.1}
                   style={[styles.labelText, done && styles.labelDone]}
                 >
-                  {step.label}
+                  {t(step.label)}
                 </AppText>
               </View>
               {stage === 'completionRequested' && step.stage === 'inProgress' ? (
@@ -80,7 +81,7 @@ export function JobStepper({ stage, day }: { stage: JobStage; day: string }) {
                     maxFontSizeMultiplier={1.1}
                     style={styles.awaitingText}
                   >
-                    Awaiting confirmation
+                    {t('Awaiting confirmation')}
                   </AppText>
                 </View>
               ) : null}

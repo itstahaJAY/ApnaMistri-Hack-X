@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { t } from '../i18n';
 import type { AppNotification, NotificationKind, NotificationLine } from '../data/notifications';
 import { colors, createStyles } from '../theme';
 import { AppText } from './AppText';
@@ -43,10 +44,10 @@ function Line({ text, strong, pin }: NotificationLine) {
       {pin ? <PinOutlineIcon size={8.8} color={colors.textMuted} /> : null}
       <AppText style={[styles.lineText, !strong && styles.muted]}>
         {typeof text === 'string'
-          ? withDots(text)
+          ? withDots(t(text))
           : text.map((part) => (
               <Text key={part.text} style={part.strong && styles.strong}>
-                {part.text}
+                {t(part.text)}
               </Text>
             ))}
       </AppText>
@@ -71,12 +72,14 @@ function NotificationCard({
         <View style={styles.titleRow}>
           <AppText
             weight="semibold"
-            accessibilityLabel={item.unread ? `Unread. ${item.title}` : item.title}
+            accessibilityLabel={
+              item.unread ? t('Unread. {title}', { title: t(item.title) }) : t(item.title)
+            }
             style={styles.title}
           >
-            {item.title}
+            {t(item.title)}
           </AppText>
-          <AppText style={styles.time}>{item.time}</AppText>
+          <AppText style={styles.time}>{t(item.time)}</AppText>
         </View>
         {item.bookingType ? (
           <BookingTypeTag type={item.bookingType} style={styles.tag} />
@@ -93,13 +96,13 @@ function NotificationCard({
             ))}
           </View>
           <Button
-            label={item.action}
+            label={t(item.action)}
             size="small"
             variant={solid ? 'solid' : 'outline'}
             leading={leading}
             trailing={trailing}
             onPress={() => onOpen(item)}
-            accessibilityLabel={`${item.action}: ${item.title}`}
+            accessibilityLabel={`${t(item.action)}: ${t(item.title)}`}
             style={styles.action}
           />
         </View>

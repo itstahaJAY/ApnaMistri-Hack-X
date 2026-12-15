@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -61,7 +62,7 @@ export function SupportScreen({ raised, sending, onBack, onSubmit }: Props) {
 
   return (
     <View style={styles.screen}>
-      <TitleHeader title="How can we help?" onBack={onBack} />
+      <TitleHeader title={t('How can we help?')} onBack={onBack} />
       <KeyboardAvoidingView behavior="padding" style={styles.body}>
         <ScreenBackground />
         <ScrollView
@@ -73,7 +74,7 @@ export function SupportScreen({ raised, sending, onBack, onSubmit }: Props) {
           onContentSizeChange={keepFieldVisible}
         >
           <AppText weight="semibold" accessibilityRole="header" style={styles.label}>
-            What is the issue about?
+            {t('What is the issue about?')}
           </AppText>
           <Card accessibilityRole="radiogroup" style={styles.options}>
             {SUPPORT_CATEGORIES.map((option, index) => {
@@ -84,7 +85,7 @@ export function SupportScreen({ raised, sending, onBack, onSubmit }: Props) {
                   disabled={sending}
                   onPress={() => setCategory(option)}
                   accessibilityRole="radio"
-                  accessibilityLabel={option}
+                  accessibilityLabel={t(option)}
                   accessibilityState={{ checked: selected, disabled: sending }}
                   style={({ pressed }) => [
                     styles.option,
@@ -95,7 +96,7 @@ export function SupportScreen({ raised, sending, onBack, onSubmit }: Props) {
                 >
                   <IconCircle>{ICONS[option]}</IconCircle>
                   <AppText weight={selected ? 'semibold' : 'medium'} style={styles.optionLabel}>
-                    {option}
+                    {t(option)}
                   </AppText>
                   <View style={[styles.radio, selected && styles.radioSelected]}>
                     {selected ? <View style={styles.radioDot} /> : null}
@@ -106,7 +107,7 @@ export function SupportScreen({ raised, sending, onBack, onSubmit }: Props) {
           </Card>
 
           <AppText weight="semibold" style={[styles.label, styles.detailsLabel]}>
-            Additional details (optional)
+            {t('Additional details (optional)')}
           </AppText>
           <TextInput
             multiline
@@ -120,9 +121,9 @@ export function SupportScreen({ raised, sending, onBack, onSubmit }: Props) {
             }}
             editable={!sending}
             maxLength={SUPPORT_DETAILS_LIMIT}
-            placeholder="Tell us what happened"
+            placeholder={t('Tell us what happened')}
             placeholderTextColor={colors.iconGrey}
-            accessibilityLabel="Additional details, optional"
+            accessibilityLabel={t('Additional details, optional')}
             maxFontSizeMultiplier={1.3}
             style={styles.input}
           />
@@ -136,14 +137,19 @@ export function SupportScreen({ raised, sending, onBack, onSubmit }: Props) {
             <View accessible accessibilityRole="alert" style={styles.notice}>
               <InfoIcon size={13} color={colors.brown} />
               <AppText style={styles.noticeText}>
-                You have already raised a query about “{category}”. Please choose another category.
+                {t(
+                  'You have already raised a query about “{category}”. Please choose another category.',
+                  { category: t(category) },
+                )}
               </AppText>
             </View>
           ) : null}
           <Button
-            label={sending ? 'Sending…' : 'Raise a Query'}
+            label={sending ? t('Sending…') : t('Raise a Query')}
             disabled={sending || category === null || alreadyRaised}
-            accessibilityHint={category === null ? 'Choose what the issue is about first' : undefined}
+            accessibilityHint={
+              category === null ? t('Choose what the issue is about first') : undefined
+            }
             onPress={() => {
               if (category) onSubmit({ category, details });
             }}

@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Card } from '../components/Card';
 import { NotificationSection } from '../components/NotificationSection';
@@ -24,15 +25,16 @@ type Props = {
 
 /** What has to happen next in a negotiation. */
 function progress({ offer, agreedPricePkr, proposal, hold }: RequestSession) {
-  if (hold?.status === 'waiting') return 'Customer said “Not yet” ▪ Waiting for their new time';
-  if (hold?.status === 'proposed') return 'Customer proposed a new time';
-  if (hold?.status === 'expired') return 'No new time from the customer';
-  if (proposal) return 'Time sent ▪ Waiting for customer approval';
-  if (agreedPricePkr !== null) return `Price agreed: ${formatPkr(agreedPricePkr)} ▪ Schedule pending`;
-  if (!offer) return 'Send your opening offer';
+  if (hold?.status === 'waiting') return t('Customer said “Not yet” ▪ Waiting for their new time');
+  if (hold?.status === 'proposed') return t('Customer proposed a new time');
+  if (hold?.status === 'expired') return t('No new time from the customer');
+  if (proposal) return t('Time sent ▪ Waiting for customer approval');
+  if (agreedPricePkr !== null)
+    return t('Price agreed: {price} ▪ Schedule pending', { price: formatPkr(agreedPricePkr) });
+  if (!offer) return t('Send your opening offer');
   return offer.from === 'customer'
-    ? `Customer offered ${formatPkr(offer.amountPkr)}`
-    : `You offered ${formatPkr(offer.amountPkr)} ▪ Waiting for customer`;
+    ? t('Customer offered {price}', { price: formatPkr(offer.amountPkr) })
+    : t('You offered {price} ▪ Waiting for customer', { price: formatPkr(offer.amountPkr) });
 }
 
 function toCard({ request, session }: RequestItem): AppNotification {
@@ -43,16 +45,18 @@ function toCard({ request, session }: RequestItem): AppNotification {
     section: 'today',
     kind: !isNew ? 'counteroffer' : request.slot ? 'scheduledRequest' : 'urgentRequest',
     bookingType: bookingTypeOf(request.slot !== null),
-    title: isNew ? request.description : `${request.customerName}: ${request.description}`,
+    title: isNew ? t(request.description) : `${request.customerName}: ${t(request.description)}`,
     time: request.received,
     lines: [
-      { text: `${request.category} ▪ ${requestedTime(session.slot)}`, strong: true },
+      { text: `${t(request.category)} ▪ ${requestedTime(session.slot)}`, strong: true },
       { text: request.location, pin: true },
       {
-        text: isNew ? `From ${formatPkr(request.estimatePkr)}` : progress(session),
+        text: isNew
+          ? t('From {price}', { price: formatPkr(request.estimatePkr) })
+          : progress(session),
       },
     ],
-    action: isNew ? 'View request' : 'Open chat',
+    action: isNew ? t('View request') : t('Open chat'),
     unread: isNew,
   };
 }
@@ -63,24 +67,24 @@ export function RequestsScreen({ items, onBack, onOpen, onTabPress }: Props) {
   const open = items.filter(({ session }) => session.status !== 'new');
   return (
     <View style={styles.screen}>
-      <TitleHeader title="Requests" onBack={onBack} />
+      <TitleHeader title={t('Requests')} onBack={onBack} />
       <View style={styles.body}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content}>
           <NotificationSection
-            title="New requests"
-            note={`${fresh.length} new`}
+            title={t('New requests')}
+            note={t('{count} new', { count: fresh.length })}
             items={fresh.map(toCard)}
             onOpen={({ targetId }) => onOpen(targetId)}
           />
           <NotificationSection
-            title="In negotiation"
+            title={t('In negotiation')}
             items={open.map(toCard)}
             onOpen={({ targetId }) => onOpen(targetId)}
           />
           {items.length === 0 ? (
             <Card style={styles.empty}>
-              <AppText style={styles.emptyText}>No requests right now.</AppText>
+              <AppText style={styles.emptyText}>{t('No requests right now.')}</AppText>
             </Card>
           ) : null}
         </ScrollView>

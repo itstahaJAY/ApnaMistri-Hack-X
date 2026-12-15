@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { t } from '../i18n';
 import type { Booking } from '../data/bookings';
 import type { Payment } from '../data/earnings';
 import { sampleSession, type ChatImage, type JobSession, type JobStage } from '../data/job';
@@ -20,8 +21,8 @@ const sampleSessions = () => ({ 'am-4812': sampleSession('completed') });
 
 /** Sent to the customer by itself when the worker leaves. */
 const departureMessage = () =>
-  createMessage('worker', 'On my way.', {
-    note: 'Departed for your location.',
+  createMessage('worker', t('On my way.'), {
+    note: t('Departed for your location.'),
     stage: 'departed',
   });
 
@@ -80,12 +81,12 @@ export function useJobFlow(
           });
           notify({
             kind: 'jobStarted',
-            title: 'Job started',
+            title: t('Job started'),
             lines: [
-              { text: 'The customer approved. The timer is running.', strong: true },
-              { text: `${customerName} ▪ ${job}` },
+              { text: t('The customer approved. The timer is running.'), strong: true },
+              { text: `${customerName} ▪ ${t(job)}` },
             ],
-            action: 'View job',
+            action: t('View job'),
             targetId: id,
           });
         }, DEMO_START_REPLY_MS);
@@ -110,9 +111,12 @@ export function useJobFlow(
           recordPayment({ bookingId: id, amountPkr: agreedPricePkr, completedAt });
           notify({
             kind: 'jobConfirmed',
-            title: 'Customer confirmed job completion',
-            lines: [{ text: 'Job completed', strong: true }, { text: `${customerName} ▪ ${job}` }],
-            action: 'View job',
+            title: t('Customer confirmed job completion'),
+            lines: [
+              { text: t('Job completed'), strong: true },
+              { text: `${customerName} ▪ ${t(job)}` },
+            ],
+            action: t('View job'),
             targetId: id,
           });
         }, DEMO_COMPLETION_REPLY_MS);

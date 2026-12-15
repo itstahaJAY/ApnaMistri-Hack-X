@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -60,15 +61,17 @@ export function LoginScreen({
 
   return (
     <View style={styles.screen}>
-      <TitleHeader title="Login" onBack={onBack} />
+      <TitleHeader title={t('Login')} onBack={onBack} />
       <KeyboardAvoidingView behavior="padding" style={styles.body}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View>
             <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-              Welcome back
+              {t('Welcome back')}
             </AppText>
-            <AppText style={styles.text}>Use the account you made when you registered.</AppText>
+            <AppText style={styles.text}>
+              {t('Use the account you made when you registered.')}
+            </AppText>
           </View>
 
           {notice ? (
@@ -79,13 +82,13 @@ export function LoginScreen({
           ) : null}
 
           <Card style={styles.card}>
-            <Field label="Email or username">
+            <Field label={t('Email or username')}>
               <TextInput
                 value={identifier}
                 onChangeText={onChangeIdentifier}
                 onSubmitEditing={() => passwordInput.current?.focus()}
                 submitBehavior="submit"
-                accessibilityLabel="Email or username"
+                accessibilityLabel={t('Email or username')}
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="username"
@@ -96,13 +99,13 @@ export function LoginScreen({
                 style={styles.input}
               />
             </Field>
-            <Field label="Password">
+            <Field label={t('Password')}>
               <TextInput
                 ref={passwordInput}
                 value={password}
                 onChangeText={onChangePassword}
                 onSubmitEditing={submit}
-                accessibilityLabel="Password"
+                accessibilityLabel={t('Password')}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -116,11 +119,11 @@ export function LoginScreen({
                 onPress={() => setShowPassword((shown) => !shown)}
                 hitSlop={12}
                 accessibilityRole="button"
-                accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                accessibilityLabel={showPassword ? t('Hide password') : t('Show password')}
                 style={({ pressed }) => pressed && styles.pressed}
               >
                 <AppText weight="semibold" style={styles.show}>
-                  {showPassword ? 'Hide' : 'Show'}
+                  {showPassword ? t('Hide') : t('Show')}
                 </AppText>
               </Pressable>
             </Field>
@@ -129,7 +132,11 @@ export function LoginScreen({
                 {error}
               </AppText>
             ) : null}
-            <Button label={busy ? 'Logging in…' : 'Login'} disabled={!ready} onPress={submit} />
+            <Button
+              label={busy ? t('Logging in…') : t('Login')}
+              disabled={!ready}
+              onPress={submit}
+            />
           </Card>
         </ScrollView>
       </KeyboardAvoidingView>

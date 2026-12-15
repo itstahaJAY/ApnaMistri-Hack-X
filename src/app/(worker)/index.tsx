@@ -1,6 +1,7 @@
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { t, tDay, useLanguage } from '../../i18n';
 import type { Booking } from '../../data/bookings';
 import { bookingTypeOf } from '../../data/bookingType';
 import { sampleRequests, type BookingRequest } from '../../data/requests';
@@ -25,24 +26,33 @@ const SKILL_ICONS: Record<string, GlyphName> = {
 
 const toRequestCard = (request: BookingRequest): WorkerHomeData['request'] => ({
   type: bookingTypeOf(request.slot !== null),
-  title: request.description,
+  title: t(request.description),
   icon: 'pipeRun',
   time: request.slot
-    ? `${request.slot.day}, ${request.slot.from} – ${request.slot.to}`
-    : 'Immediate',
+    ? `${tDay(request.slot.day)}, ${request.slot.from} – ${request.slot.to}`
+    : t('Immediate'),
   location: request.location,
   startingPrice: request.estimatePkr,
 });
 
-const toBookingCard = ({ customerName, date, time, autoBlocked, urgent }: Booking): WorkerHomeData['booking'] => ({
+const toBookingCard = ({
+  customerName,
+  date,
+  time,
+  autoBlocked,
+  urgent,
+}: Booking): WorkerHomeData['booking'] => ({
   type: bookingTypeOf(!urgent),
   customer: customerName,
   // "Monday, Dec 15" -> "Mon, Dec 15"
-  time: `${date.replace(/^(\w{3})\w*day,/, '$1,')} • ${time}`,
-  note: autoBlocked ? 'Auto-blocked in My Schedule.' : 'Urgent booking: go as soon as you can.',
+  time: `${tDay(date.replace(/^(\w{3})\w*day,/, '$1,'))} • ${t(time)}`,
+  note: autoBlocked
+    ? t('Auto-blocked in My Schedule.')
+    : t('Urgent booking: go as soon as you can.'),
 });
 
 export default function HomeRoute() {
+  useLanguage();
   const focused = useIsFocused();
   const { profile, earnings, requestSessions, newRequestCount, unreadCount } = useWorker();
   const { upcoming } = useBookingPeriods();
@@ -71,7 +81,7 @@ export default function HomeRoute() {
           hasUnreadNotifications: unreadCount > 0,
           specialties: profile.skills.slice(0, MAX_SPECIALTIES).map((skill) => ({
             id: skill,
-            label: skill,
+            label: t(skill),
             icon: SKILL_ICONS[skill] ?? 'wrench',
           })),
           request: request ? toRequestCard(request) : null,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import type { ChatImage } from '../data/job';
 import { colors, createStyles, fonts, radii } from '../theme';
 import { chooseImage } from '../utils/chooseImage';
@@ -14,7 +15,7 @@ type Props = {
 };
 
 /** Camera button and message field, pinned to the bottom of a conversation. */
-export function ChatComposer({ placeholder = 'Message Customer...', onSend }: Props) {
+export function ChatComposer({ placeholder = t('Message Customer...'), onSend }: Props) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
 
@@ -34,7 +35,7 @@ export function ChatComposer({ placeholder = 'Message Customer...', onSend }: Pr
         onPress={sendPhoto}
         hitSlop={12}
         accessibilityRole="button"
-        accessibilityLabel="Send a photo"
+        accessibilityLabel={t('Send a photo')}
         style={({ pressed }) => [styles.camera, pressed && styles.pressed]}
       >
         <CameraIcon size={19} color={colors.iconGrey} />
@@ -46,7 +47,7 @@ export function ChatComposer({ placeholder = 'Message Customer...', onSend }: Pr
         submitBehavior="submit"
         placeholder={placeholder}
         placeholderTextColor={colors.iconGrey}
-        accessibilityLabel="Message"
+        accessibilityLabel={t('Message')}
         returnKeyType="send"
         maxFontSizeMultiplier={1.3}
         style={styles.input}
@@ -55,7 +56,7 @@ export function ChatComposer({ placeholder = 'Message Customer...', onSend }: Pr
         onPress={send}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel="Send message"
+        accessibilityLabel={t('Send message')}
         style={({ pressed }) => [styles.send, pressed && styles.pressed]}
       >
         <SendIcon size={15.2} />

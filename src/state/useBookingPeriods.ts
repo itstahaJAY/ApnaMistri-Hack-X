@@ -11,7 +11,8 @@ export function useBookingPeriods() {
     for (const booking of [...bookings].sort(bySchedule)) {
       const { stage } = sessionFor(booking.id);
       if (stage === 'completed') periods.past.push(booking);
-      else if (stage === 'inProgress' || stage === 'completionRequested') periods.present.push(booking);
+      else if (stage === 'inProgress' || stage === 'completionRequested')
+        periods.present.push(booking);
       else periods.upcoming.push(booking);
     }
     return periods;

@@ -1,8 +1,7 @@
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /** 2500 -> "2,500" */
-export const formatNumber = (value: number) =>
-  String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+export const formatNumber = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 /** 2500 -> "PKR 2,500" */
 export const formatPkr = (amount: number) => `PKR ${formatNumber(amount)}`;

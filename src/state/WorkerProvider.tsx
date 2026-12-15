@@ -1,6 +1,7 @@
 import { createContext, use, useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { t } from '../i18n';
 import {
   bookingFromRequest,
   bookingSlot,
@@ -78,22 +79,19 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState(sampleProfile);
   const [availability, setAvailability] = useState(sampleAvailability);
 
-  const notify = useCallback(
-    (item: NewNotification) => {
-      const added: AppNotification = {
-        ...item,
-        id: nextId('notification'),
-        bookingType: isSupportKind(item.kind) ? null : findBookingType(item.targetId),
-        section: 'today',
-        time: 'Just now',
-        unread: true,
-      };
-      setNotifications((items) => [added, ...items]);
-      // BACKEND(push-alerts): the banner only works while the app is open.
-      setAlertId(added.id);
-    },
-    [],
-  );
+  const notify = useCallback((item: NewNotification) => {
+    const added: AppNotification = {
+      ...item,
+      id: nextId('notification'),
+      bookingType: isSupportKind(item.kind) ? null : findBookingType(item.targetId),
+      section: 'today',
+      time: 'Just now',
+      unread: true,
+    };
+    setNotifications((items) => [added, ...items]);
+    // BACKEND(push-alerts): the banner only works while the app is open.
+    setAlertId(added.id);
+  }, []);
   const dismissAlert = useCallback(() => setAlertId(null), []);
   const markTargetRead = useCallback(
     (targetId: string) =>
@@ -128,14 +126,20 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
         const taken = bookingSlot(booking);
         if (!taken || sessionFor(booking.id).stage === 'completed') continue;
         if (slotsOverlap(taken, slot)) {
-          return `You are booked then: ${booking.customerName}, ${formatSlot(taken)}.`;
+          return t('You are booked then: {customerName}, {slot}.', {
+            customerName: booking.customerName,
+            slot: formatSlot(taken),
+          });
         }
       }
       // A time waiting for one customer's answer is not offered to another.
       for (const { id, customerName } of sampleRequests) {
         const { proposal } = requestSessions[id];
         if (id !== requestId && proposal && slotsOverlap(proposal, slot)) {
-          return `You already proposed that time to ${customerName}: ${formatSlot(proposal)}.`;
+          return t('You already proposed that time to {customerName}: {slot}.', {
+            customerName,
+            slot: formatSlot(proposal),
+          });
         }
       }
       return null;

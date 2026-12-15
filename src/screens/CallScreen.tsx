@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Image, Pressable, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { MicIcon, PhoneIcon, SpeakerIcon } from '../components/workerIcons';
 import type { CallStatus } from '../state/useCall';
@@ -152,28 +153,37 @@ export function CallScreen({
           accessibilityLiveRegion={connected ? 'none' : 'polite'}
           style={[styles.status, connected && styles.duration]}
         >
-          {status === 'connected' ? formatCall(seconds) : STATUS_TEXT[status]}
+          {status === 'connected' ? formatCall(seconds) : t(STATUS_TEXT[status])}
         </AppText>
       </View>
 
       {status === 'ringing' ? (
         <View style={styles.controls}>
-          <CallButton label="Decline" name={`Decline call from ${name}`} onPress={onEnd} />
-          <CallButton answer label="Answer" name={`Answer call from ${name}`} onPress={onAnswer} />
+          <CallButton
+            label={t('Decline')}
+            name={t('Decline call from {name}', { name })}
+            onPress={onEnd}
+          />
+          <CallButton
+            answer
+            label={t('Answer')}
+            name={t('Answer call from {name}', { name })}
+            onPress={onAnswer}
+          />
         </View>
       ) : (
         <View style={styles.controls}>
           <Toggle
-            label={muted ? 'Unmute' : 'Mute'}
-            name="Mute microphone"
+            label={muted ? t('Unmute') : t('Mute')}
+            name={t('Mute microphone')}
             on={muted}
             icon={<MicIcon size={20} off={muted} color={muted ? colors.green : colors.creamText} />}
             onPress={onToggleMute}
           />
-          <CallButton label="End Call" name="End call" onPress={onEnd} />
+          <CallButton label={t('End Call')} name={t('End call')} onPress={onEnd} />
           <Toggle
-            label="Speaker"
-            name="Speaker"
+            label={t('Speaker')}
+            name={t('Speaker')}
             on={speakerOn}
             icon={<SpeakerIcon size={22} color={speakerOn ? colors.green : colors.creamText} />}
             onPress={onToggleSpeaker}

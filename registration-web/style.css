@@ -40,7 +40,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--green) url("assets/header-texture.jpg") center / cover;
 }
 .top-inner, main { max-width: 680px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-.top-inner { display: flex; align-items: center; gap: 14px; padding-top: 20px; padding-bottom: 20px; }
+.top-inner { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 14px; padding-top: 14px; padding-bottom: 20px; }
+.languages { grid-column: 1 / -1; display: flex; width: 100%; max-width: 230px; padding: 3px; border-radius: 99px; background: rgba(250, 239, 214, .16); }
+.languages button { flex: 1; min-height: 34px; padding: 0 12px; border: 0; border-radius: 99px; background: none; color: var(--cream-text); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.languages button[aria-pressed="true"] { background: var(--cream); color: var(--text-green); font-weight: 600; }
 .logo { width: 56px; flex: none; }
 .brand { color: var(--gold); font-weight: 600; font-size: 14px; }
 h1 { color: #fff; font-size: 24px; line-height: 1.2; }

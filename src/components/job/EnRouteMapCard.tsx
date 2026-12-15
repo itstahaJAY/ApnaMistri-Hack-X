@@ -4,6 +4,7 @@ import { Image, Modal, Pressable, View, type ImageSourcePropType } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { G, Path } from 'react-native-svg';
 
+import { t } from '../../i18n';
 import { colors, createStyles, radii, scale } from '../../theme';
 import { AppText } from '../AppText';
 import { BusIcon, CloseIcon, ExpandIcon, HomeSolidIcon } from '../workerIcons';
@@ -120,7 +121,13 @@ type TripProps = {
 };
 
 /** Live map filling its parent: the streets, the way ahead, the worker and the customer. */
-function TripMap({ progress, workerAvatar, customerName, location, full }: TripProps & { full?: boolean }) {
+function TripMap({
+  progress,
+  workerAvatar,
+  customerName,
+  location,
+  full,
+}: TripProps & { full?: boolean }) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const viewWidth = full ? 1480 : CARD_VIEW.width;
   const unit = size.width / viewWidth;
@@ -192,7 +199,12 @@ function TripMap({ progress, workerAvatar, customerName, location, full }: TripP
               </View>
             </View>
             <View style={styles.place}>
-              <AppText weight="semibold" numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.placeName}>
+              <AppText
+                weight="semibold"
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.1}
+                style={styles.placeName}
+              >
                 {customerName}
               </AppText>
               <AppText numberOfLines={1} maxFontSizeMultiplier={1.1} style={styles.placeText}>
@@ -233,16 +245,19 @@ export function EnRouteMapCard({ departedAt, ...trip }: Props) {
       <Pressable
         onPress={() => setExpanded(true)}
         accessibilityRole="button"
-        accessibilityLabel={`You are on the way to ${trip.customerName}, ${trip.location}. Open the live map`}
+        accessibilityLabel={t(
+          'You are on the way to {customerName}, {location}. Open the live map',
+          { customerName: trip.customerName, location: trip.location },
+        )}
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       >
         <View style={styles.titleRow}>
           <BusIcon size={14.4} />
           <AppText weight="semibold" numberOfLines={1} style={styles.title}>
-            You’re En Route
+            {t('You’re En Route')}
           </AppText>
           <AppText numberOfLines={1} style={styles.expand}>
-            Tap to expand
+            {t('Tap to expand')}
           </AppText>
           <ExpandIcon size={13.6} />
         </View>
@@ -264,18 +279,25 @@ export function EnRouteMapCard({ departedAt, ...trip }: Props) {
           <View style={[styles.bar, { marginTop: insets.top + scale(8) }]}>
             <BusIcon size={14.4} />
             <View style={styles.barText}>
-              <AppText weight="semibold" accessibilityRole="header" numberOfLines={1} style={styles.barTitle}>
-                You’re En Route
+              <AppText
+                weight="semibold"
+                accessibilityRole="header"
+                numberOfLines={1}
+                style={styles.barTitle}
+              >
+                {t('You’re En Route')}
               </AppText>
               <AppText numberOfLines={1} style={styles.barNote}>
-                {trip.customerName} can see your live location
+                {t('{customerName} can see your live location', {
+                  customerName: trip.customerName,
+                })}
               </AppText>
             </View>
             <Pressable
               onPress={close}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel="Close the map"
+              accessibilityLabel={t('Close the map')}
               style={({ pressed }) => [styles.close, pressed && styles.pressed]}
             >
               <CloseIcon size={9.6} color={colors.textGreen} />
@@ -299,7 +321,12 @@ const styles = createStyles({
     backgroundColor: colors.cream,
     boxShadow: '0px 1px 3px rgba(120, 95, 45, 0.2)',
   },
-  titleRow: { marginBottom: 7.8, paddingHorizontal: 3.4, flexDirection: 'row', alignItems: 'center' },
+  titleRow: {
+    marginBottom: 7.8,
+    paddingHorizontal: 3.4,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   title: { flex: 1, marginLeft: 8, fontSize: 12.6, lineHeight: 17, color: colors.textGreen },
   expand: { marginRight: 6.4, fontSize: 10.4, lineHeight: 15, color: colors.textGreen },
   map: {
@@ -339,7 +366,14 @@ const styles = createStyles({
     textShadowColor: colors.mapLand,
     textShadowRadius: 4,
   },
-  workerPin: { position: 'absolute', left: -16, bottom: 7, width: 32, height: 37, alignItems: 'center' },
+  workerPin: {
+    position: 'absolute',
+    left: -16,
+    bottom: 7,
+    width: 32,
+    height: 37,
+    alignItems: 'center',
+  },
   workerTail: { position: 'absolute', bottom: 0, width: 11, height: 8 },
   workerPhoto: {
     width: 32,

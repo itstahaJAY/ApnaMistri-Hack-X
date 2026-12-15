@@ -10,11 +10,14 @@ import {
   View,
 } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { GlyphIcon } from '../components/GlyphIcon';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { SelectField } from '../components/SelectField';
 import { HeaderLink, TitleHeader } from '../components/TitleHeader';
@@ -31,7 +34,7 @@ import {
   WrenchIcon,
 } from '../components/workerIcons';
 import { ABOUT_LIMIT, EXPERIENCE_YEARS, TRADES, type WorkerProfile } from '../data/profile';
-import { colors, createStyles, fonts, radii, spacing } from '../theme';
+import { colors, createStyles, fonts, radii, scale, spacing } from '../theme';
 
 type Props = {
   profile: WorkerProfile;
@@ -45,8 +48,7 @@ type Props = {
   onTabPress: (tab: MainTab) => void;
 };
 
-const yearsLabel = (years: number) => (years === 1 ? '1 Year' : `${years} Years`);
-const YEAR_OPTIONS = EXPERIENCE_YEARS.map(yearsLabel);
+const yearsLabel = (years: number) => t(years === 1 ? '1 Year' : '{years} Years', { years });
 
 function CardTitle({ icon, children }: { icon: ReactNode; children: string }) {
   return (
@@ -108,9 +110,9 @@ export function EditProfileScreen({
   return (
     <View style={styles.screen}>
       <TitleHeader
-        title={editing ? 'Edit Profile' : 'Profile'}
+        title={editing ? t('Edit Profile') : t('Profile')}
         onBack={onBack}
-        right={<HeaderLink label="Log out" onPress={() => setAskLogout(true)} />}
+        right={<HeaderLink label={t('Log out')} onPress={() => setAskLogout(true)} />}
       />
       <KeyboardAvoidingView behavior="padding" style={styles.body}>
         <ScreenBackground />
@@ -133,7 +135,7 @@ export function EditProfileScreen({
                           ref={nameInput}
                           value={draft.name}
                           onChangeText={(name) => update({ name })}
-                          accessibilityLabel="Name"
+                          accessibilityLabel={t('Name')}
                           autoCapitalize="words"
                           maxFontSizeMultiplier={1.3}
                           style={[styles.input, styles.nameInput]}
@@ -142,13 +144,13 @@ export function EditProfileScreen({
                           onPress={() => nameInput.current?.focus()}
                           hitSlop={10}
                           accessibilityRole="button"
-                          accessibilityLabel="Edit name"
+                          accessibilityLabel={t('Edit name')}
                         >
                           <PencilIcon size={11} />
                         </Pressable>
                       </View>
                       <SelectField
-                        title="Trade"
+                        title={t('Trade')}
                         value={draft.trade}
                         options={TRADES}
                         onChange={(trade) => update({ trade })}
@@ -159,7 +161,7 @@ export function EditProfileScreen({
                       <AppText weight="semibold" style={styles.name}>
                         {profile.name}
                       </AppText>
-                      <AppText style={styles.trade}>{profile.trade}</AppText>
+                      <AppText style={styles.trade}>{t(profile.trade)}</AppText>
                     </>
                   )}
                 </View>
@@ -167,7 +169,7 @@ export function EditProfileScreen({
                   <View style={styles.verified}>
                     <CheckCircleIcon size={10.6} />
                     <AppText weight="semibold" style={styles.verifiedLabel}>
-                      Verified Worker
+                      {t('Verified Worker')}
                     </AppText>
                   </View>
                 ) : null}
@@ -179,23 +181,30 @@ export function EditProfileScreen({
                 </AppText>
                 <StarIcon size={10.4} />
                 <AppText weight="semibold" style={[styles.statsText, styles.statsRest]}>
-                  <Text style={styles.statsJobs}>({profile.jobCount} jobs)</Text>
-                  {` · ${shown.yearsExperience} ${shown.yearsExperience === 1 ? 'yr' : 'yrs'} experience`}
+                  <Text style={styles.statsJobs}>
+                    {t('({jobCount} jobs)', { jobCount: profile.jobCount })}
+                  </Text>
+                  {' · '}
+                  {t(shown.yearsExperience === 1 ? '1 yr experience' : '{years} yrs experience', {
+                    years: shown.yearsExperience,
+                  })}
                 </AppText>
               </View>
               <View style={styles.locked}>
                 <LockIcon size={9.2} />
-                <AppText style={styles.lockedText}>Read-only stats from completed jobs</AppText>
+                <AppText style={styles.lockedText}>
+                  {t('Read-only stats from completed jobs')}
+                </AppText>
               </View>
             </View>
           </Card>
 
           <Card style={styles.card}>
-            <CardTitle icon={<WrenchIcon size={12.2} />}>Skills & Specialities</CardTitle>
+            <CardTitle icon={<WrenchIcon size={12.2} />}>{t('Skills & Specialities')}</CardTitle>
             <View style={styles.chips}>
               {shown.skills.map((skill) => (
                 <View key={skill} style={styles.chip}>
-                  <AppText style={styles.chipLabel}>{skill}</AppText>
+                  <AppText style={styles.chipLabel}>{t(skill)}</AppText>
                   {editing ? (
                     <Pressable
                       onPress={() =>
@@ -203,7 +212,7 @@ export function EditProfileScreen({
                       }
                       hitSlop={8}
                       accessibilityRole="button"
-                      accessibilityLabel={`Remove ${skill}`}
+                      accessibilityLabel={t('Remove {skill}', { skill: t(skill) })}
                     >
                       <CloseIcon size={7} />
                     </Pressable>
@@ -218,7 +227,7 @@ export function EditProfileScreen({
                   style={({ pressed }) => [styles.chip, styles.addChip, pressed && styles.pressed]}
                 >
                   <PlusIcon size={8} />
-                  <AppText style={styles.chipLabel}>Add skill</AppText>
+                  <AppText style={styles.chipLabel}>{t('Add skill')}</AppText>
                 </Pressable>
               ) : (
                 <View style={[styles.chip, styles.addChip]}>
@@ -227,9 +236,9 @@ export function EditProfileScreen({
                     value={newSkill}
                     onChangeText={setNewSkill}
                     onBlur={addSkill}
-                    placeholder="New skill"
+                    placeholder={t('New skill')}
                     placeholderTextColor={colors.iconGrey}
-                    accessibilityLabel="New skill"
+                    accessibilityLabel={t('New skill')}
                     returnKeyType="done"
                     maxLength={30}
                     maxFontSizeMultiplier={1.3}
@@ -242,13 +251,21 @@ export function EditProfileScreen({
 
           <Card style={styles.experience}>
             <View style={styles.experienceRow}>
-              <CardTitle icon={<CalendarOutlineIcon size={11.4} />}>Years of Experience</CardTitle>
+              <CardTitle icon={<CalendarOutlineIcon size={11.4} />}>
+                {t('Years of Experience')}
+              </CardTitle>
               {editing ? (
                 <SelectField
-                  title="Years of Experience"
+                  title={t('Years of Experience')}
                   value={yearsLabel(draft.yearsExperience)}
-                  options={YEAR_OPTIONS}
-                  onChange={(label) => update({ yearsExperience: YEAR_OPTIONS.indexOf(label) + 1 })}
+                  options={EXPERIENCE_YEARS.map(yearsLabel)}
+                  onChange={(label) =>
+                    update({
+                      yearsExperience:
+                        EXPERIENCE_YEARS.find((years) => yearsLabel(years) === label) ??
+                        draft.yearsExperience,
+                    })
+                  }
                   style={styles.yearsField}
                 />
               ) : (
@@ -256,7 +273,7 @@ export function EditProfileScreen({
               )}
             </View>
             <View style={styles.areaTitle}>
-              <CardTitle icon={<PinOutlineIcon size={10.6} />}>Service Area</CardTitle>
+              <CardTitle icon={<PinOutlineIcon size={10.6} />}>{t('Service Area')}</CardTitle>
             </View>
             <View style={styles.areaRow}>
               <View style={styles.cardIcon}>
@@ -268,7 +285,7 @@ export function EditProfileScreen({
                     ref={areaInput}
                     value={draft.serviceArea}
                     onChangeText={(serviceArea) => update({ serviceArea })}
-                    accessibilityLabel="Service area"
+                    accessibilityLabel={t('Service area')}
                     maxFontSizeMultiplier={1.3}
                     style={[styles.input, styles.areaInput]}
                   />
@@ -276,7 +293,7 @@ export function EditProfileScreen({
                     onPress={() => areaInput.current?.focus()}
                     hitSlop={12}
                     accessibilityRole="button"
-                    accessibilityLabel="Edit service area"
+                    accessibilityLabel={t('Edit service area')}
                   >
                     <PencilIcon size={11} />
                   </Pressable>
@@ -288,7 +305,7 @@ export function EditProfileScreen({
           </Card>
 
           <Card style={styles.card}>
-            <CardTitle icon={<InfoIcon size={11.8} />}>About</CardTitle>
+            <CardTitle icon={<InfoIcon size={11.8} />}>{t('About')}</CardTitle>
             {editing ? (
               <>
                 <View style={styles.about}>
@@ -297,9 +314,9 @@ export function EditProfileScreen({
                     value={draft.about}
                     onChangeText={(about) => update({ about })}
                     maxLength={ABOUT_LIMIT}
-                    placeholder="Describe your experience and the services you specialize in"
+                    placeholder={t('Describe your experience and the services you specialize in')}
                     placeholderTextColor={colors.iconGrey}
-                    accessibilityLabel="About"
+                    accessibilityLabel={t('About')}
                     maxFontSizeMultiplier={1.3}
                     style={[styles.input, styles.aboutInput]}
                   />
@@ -313,15 +330,17 @@ export function EditProfileScreen({
               </>
             ) : (
               <AppText style={[styles.aboutText, !profile.about && styles.aboutEmpty]}>
-                {profile.about || 'Nothing added yet'}
+                {profile.about || t('Nothing added yet')}
               </AppText>
             )}
           </Card>
 
           <Card style={styles.card}>
-            <CardTitle icon={<CalendarOutlineIcon size={11.4} />}>My Schedule</CardTitle>
+            <CardTitle icon={<CalendarOutlineIcon size={11.4} />}>{t('My Schedule')}</CardTitle>
             <View style={styles.scheduleRow}>
-              <AppText style={styles.scheduleText}>Availability: {availability}</AppText>
+              <AppText style={styles.scheduleText}>
+                {t('Availability: {availability}', { availability })}
+              </AppText>
               <Pressable
                 onPress={onManageSchedule}
                 hitSlop={12}
@@ -329,10 +348,19 @@ export function EditProfileScreen({
                 style={({ pressed }) => [styles.manage, pressed && styles.pressed]}
               >
                 <AppText weight="semibold" style={styles.manageLabel}>
-                  Manage schedule
+                  {t('Manage schedule')}
                 </AppText>
                 <ChevronRightIcon size={5.2} />
               </Pressable>
+            </View>
+          </Card>
+
+          <Card style={styles.card}>
+            <CardTitle icon={<GlyphIcon name="translate" size={scale(12)} color={colors.green} />}>
+              {t('Language')}
+            </CardTitle>
+            <View style={styles.language}>
+              <LanguageSwitch />
             </View>
           </Card>
         </ScrollView>
@@ -341,14 +369,14 @@ export function EditProfileScreen({
           {editing ? (
             <>
               <Button
-                label="Cancel"
+                label={t('Cancel')}
                 variant="outline"
                 fontSize={11.8}
                 onPress={() => setEditing(false)}
                 style={styles.saveButton}
               />
               <Button
-                label="Save changes"
+                label={t('Save changes')}
                 fontSize={11.8}
                 onPress={saveChanges}
                 style={styles.saveButton}
@@ -356,7 +384,7 @@ export function EditProfileScreen({
             </>
           ) : (
             <Button
-              label="Edit Details"
+              label={t('Edit Details')}
               fontSize={11.8}
               leading={<PencilIcon size={11} color={colors.creamText} />}
               onPress={startEditing}
@@ -368,9 +396,9 @@ export function EditProfileScreen({
       <BottomTabBar active="profile" requestCount={requestCount} onTabPress={onTabPress} />
       <ConfirmDialog
         visible={askLogout}
-        title="Log out?"
-        message="You will need your password to log in again."
-        confirmLabel="Log Out"
+        title={t('Log out?')}
+        message={t('You will need your password to log in again.')}
+        confirmLabel={t('Log Out')}
         onConfirm={() => {
           setAskLogout(false);
           onLogout();
@@ -391,6 +419,7 @@ const styles = createStyles({
     gap: 7.9,
   },
   pressed: { opacity: 0.6 },
+  language: { marginTop: 6 },
 
   card: { paddingTop: 7, paddingHorizontal: 10.6, paddingBottom: 8.6 },
   cardTitle: { flexShrink: 1, minHeight: 16, flexDirection: 'row', alignItems: 'center' },

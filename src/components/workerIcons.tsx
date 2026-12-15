@@ -177,7 +177,16 @@ export function CalendarOutlineIcon({
 }: IconProps & { mark?: 'check' | 'dots'; solidTop?: boolean }) {
   return (
     <IconFrame size={size} box="69 58 112 126">
-      <Rect x={75} y={75} width={100} height={103} rx={13} stroke={color} strokeWidth={8} fill="none" />
+      <Rect
+        x={75}
+        y={75}
+        width={100}
+        height={103}
+        rx={13}
+        stroke={color}
+        strokeWidth={8}
+        fill="none"
+      />
       <Path d="M75 105 H175 M103 63 V84 M147 63 V84" stroke={color} strokeWidth={8} {...round} />
       {solidTop ? (
         <Path fill={color} d="M75 105 V88 Q75 75 88 75 H162 Q175 75 175 88 V105 Z" />
@@ -298,7 +307,16 @@ export function CameraIcon({ size, color = colors.green }: IconProps) {
 export function LockIcon({ size, color = colors.iconGrey }: IconProps) {
   return (
     <IconFrame size={size} box="37 31 148 168">
-      <Rect x={44} y={104} width={134} height={88} rx={14} stroke={color} strokeWidth={11} fill="none" />
+      <Rect
+        x={44}
+        y={104}
+        width={134}
+        height={88}
+        rx={14}
+        stroke={color}
+        strokeWidth={11}
+        fill="none"
+      />
       <Path d="M72 104 V78 C72 26 150 26 150 78 V104" stroke={color} strokeWidth={11} {...round} />
     </IconFrame>
   );
@@ -341,7 +359,12 @@ export function SealCheckIcon({ size, color = colors.green }: IconProps) {
   return (
     <IconFrame size={size} box="2 2 20 20">
       <Path d={SEAL} fill={color} />
-      <Path d="M16 9.2 L10.6 14.8 L8.2 12.4" stroke={colors.creamEdge} strokeWidth={1.7} {...round} />
+      <Path
+        d="M16 9.2 L10.6 14.8 L8.2 12.4"
+        stroke={colors.creamEdge}
+        strokeWidth={1.7}
+        {...round}
+      />
     </IconFrame>
   );
 }
@@ -472,7 +495,12 @@ export function StopwatchIcon({ size, color = colors.green }: IconProps) {
   return (
     <IconFrame size={size} box="24 14 176 208">
       <Circle cx={111} cy={134} r={79} stroke={color} strokeWidth={16} fill="none" />
-      <Path d="M92 25 H131 M172 70 L185 57 M111 92 V138" stroke={color} strokeWidth={16} {...round} />
+      <Path
+        d="M92 25 H131 M172 70 L185 57 M111 92 V138"
+        stroke={color}
+        strokeWidth={16}
+        {...round}
+      />
     </IconFrame>
   );
 }
@@ -486,7 +514,10 @@ export function HourglassIcon({ size, color = colors.brown }: IconProps) {
         strokeWidth={12}
         {...round}
       />
-      <Path fill={color} d="M82 198 C90 178 105 170 120 170 C135 170 150 178 158 198 Z M96 82 H144 L120 104 Z" />
+      <Path
+        fill={color}
+        d="M82 198 C90 178 105 170 120 170 C135 170 150 178 158 198 Z M96 82 H144 L120 104 Z"
+      />
     </IconFrame>
   );
 }
@@ -508,7 +539,16 @@ export function ShieldIcon({ size, color = colors.textGreen }: IconProps) {
 export function DeviceIcon({ size, color = colors.textGreen }: IconProps) {
   return (
     <IconFrame size={size} box="5 1 14 22">
-      <Rect x={6} y={2} width={12} height={20} rx={2.6} stroke={color} strokeWidth={1.7} fill="none" />
+      <Rect
+        x={6}
+        y={2}
+        width={12}
+        height={20}
+        rx={2.6}
+        stroke={color}
+        strokeWidth={1.7}
+        fill="none"
+      />
       <Path d="M10.8 18.6 H13.2" stroke={color} strokeWidth={1.7} {...round} />
     </IconFrame>
   );
@@ -527,7 +567,11 @@ export function MoreIcon({ size, color = colors.textGreen }: IconProps) {
 }
 
 /** Microphone, crossed out when it is `off`. */
-export function MicIcon({ size, color = colors.creamText, off = false }: IconProps & { off?: boolean }) {
+export function MicIcon({
+  size,
+  color = colors.creamText,
+  off = false,
+}: IconProps & { off?: boolean }) {
   return (
     <IconFrame size={size} box="1.5 1 21 22">
       <Path

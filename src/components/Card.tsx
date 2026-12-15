@@ -3,7 +3,11 @@ import { View, type ViewProps } from 'react-native';
 import { colors, createStyles, radii } from '../theme';
 
 /** Cream surface behind a group of content. `highlighted` gives it the gold outline. */
-export function Card({ highlighted = false, style, ...rest }: ViewProps & { highlighted?: boolean }) {
+export function Card({
+  highlighted = false,
+  style,
+  ...rest
+}: ViewProps & { highlighted?: boolean }) {
   return <View {...rest} style={[styles.card, highlighted && styles.highlighted, style]} />;
 }
 

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Card } from '../components/Card';
 import { ChatComposer } from '../components/ChatComposer';
@@ -53,13 +54,13 @@ export function SupportChatScreen({ query, onBack, onSend }: Props) {
           <Card style={styles.query}>
             <View style={styles.queryTop}>
               <AppText weight="semibold" style={styles.category}>
-                {category}
+                {t(category)}
               </AppText>
               {referenceId ? <AppText style={styles.reference}>{referenceId}</AppText> : null}
             </View>
             {details ? <AppText style={styles.details}>{details}</AppText> : null}
           </Card>
-          <SystemPill icon={<TickIcon size={9.6} />} text="Admin accepted your query" />
+          <SystemPill icon={<TickIcon size={9.6} />} text={t('Admin accepted your query')} />
           {messages.map((message) => (
             <MessageBubble
               key={message.id}
@@ -69,7 +70,7 @@ export function SupportChatScreen({ query, onBack, onSend }: Props) {
             />
           ))}
         </ScrollView>
-        <ChatComposer placeholder="Message Admin Support..." onSend={onSend} />
+        <ChatComposer placeholder={t('Message Admin Support...')} onSend={onSend} />
       </KeyboardAvoidingView>
     </View>
   );

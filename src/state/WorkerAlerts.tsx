@@ -15,6 +15,7 @@ export function WorkerAlerts() {
   const pathname = usePathname();
   useIncomingCalls();
 
-  if (!alert || pathname.startsWith('/call/') || pathname.endsWith(`/${alert.targetId}`)) return null;
+  if (!alert || pathname.startsWith('/call/') || pathname.endsWith(`/${alert.targetId}`))
+    return null;
   return <AlertBanner key={alert.id} alert={alert} onOpen={open} onDismiss={dismissAlert} />;
 }

@@ -1,6 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Alert } from 'react-native';
 
+import { t, useLanguage } from '../../../i18n';
 import { findRequest, requestPath } from '../../../data/requests';
 import { NegotiationScreen } from '../../../screens/NegotiationScreen';
 import { useReadOnFocus } from '../../../state/useReadOnFocus';
@@ -8,6 +9,7 @@ import { useWorker } from '../../../state/WorkerProvider';
 import { goBack } from '../../../utils/navigation';
 
 export default function NegotiationRoute() {
+  useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
   const worker = useWorker();
   useReadOnFocus(id);
@@ -33,9 +35,13 @@ export default function NegotiationRoute() {
       onAcceptOffer={() => worker.acceptOffer(id)}
       onSendOffer={(amountPkr) => worker.sendOffer(id, amountPkr)}
       onCannotAgree={() =>
-        Alert.alert('End this negotiation?', 'The chat will close without a booking.', [
-          { text: 'Keep negotiating', style: 'cancel' },
-          { text: 'Can’t agree', style: 'destructive', onPress: () => worker.endNegotiation(id) },
+        Alert.alert(t('End this negotiation?'), t('The chat will close without a booking.'), [
+          { text: t('Keep negotiating'), style: 'cancel' },
+          {
+            text: t('Can’t agree'),
+            style: 'destructive',
+            onPress: () => worker.endNegotiation(id),
+          },
         ])
       }
       onProposeTime={(slot) => worker.proposeTime(id, slot)}

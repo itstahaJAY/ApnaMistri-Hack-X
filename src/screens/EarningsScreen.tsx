@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -21,7 +22,9 @@ type Props = {
 };
 
 const todayNote = (jobs: number) =>
-  jobs === 0 ? 'No completed jobs yet today' : `From ${jobs} completed ${jobs === 1 ? 'job' : 'jobs'}`;
+  jobs === 0
+    ? t('No completed jobs yet today')
+    : t(jobs === 1 ? 'From 1 completed job' : 'From {jobs} completed jobs', { jobs });
 
 type GoalFormProps = { goalPkr: number; onSave: (goalPkr: number) => void; onCancel: () => void };
 
@@ -43,16 +46,26 @@ function GoalForm({ goalPkr, onSave, onCancel }: GoalFormProps) {
           onSubmitEditing={submit}
           keyboardType="number-pad"
           returnKeyType="done"
-          placeholder="Enter amount"
+          placeholder={t('Enter amount')}
           placeholderTextColor={colors.iconGrey}
-          accessibilityLabel="Monthly goal in rupees"
+          accessibilityLabel={t('Monthly goal in rupees')}
           maxFontSizeMultiplier={1.3}
           style={styles.input}
         />
       </View>
       <View style={styles.formButtons}>
-        <Button label="Cancel" variant="outline" onPress={onCancel} style={styles.formButton} />
-        <Button label="Save" disabled={amount <= 0} onPress={submit} style={styles.formButton} />
+        <Button
+          label={t('Cancel')}
+          variant="outline"
+          onPress={onCancel}
+          style={styles.formButton}
+        />
+        <Button
+          label={t('Save')}
+          disabled={amount <= 0}
+          onPress={submit}
+          style={styles.formButton}
+        />
       </View>
     </View>
   );
@@ -66,15 +79,15 @@ function GoalCard({ earnings, onSaveGoal }: Pick<Props, 'earnings' | 'onSaveGoal
     <Card style={styles.card}>
       <View style={styles.goalTop}>
         <AppText weight="semibold" accessibilityRole="header" style={styles.cardTitle}>
-          Monthly Goal
+          {t('Monthly Goal')}
         </AppText>
         {editing ? null : (
           <Button
-            label="Edit goal"
+            label={t('Edit goal')}
             variant="outline"
             size="small"
             leading={<PencilIcon size={9.6} color={colors.textGreen} />}
-            accessibilityLabel="Edit monthly goal"
+            accessibilityLabel={t('Edit monthly goal')}
             onPress={() => setEditing(true)}
           />
         )}
@@ -98,7 +111,7 @@ function GoalCard({ earnings, onSaveGoal }: Pick<Props, 'earnings' | 'onSaveGoal
       <View
         accessible
         accessibilityRole="progressbar"
-        accessibilityLabel="Monthly goal progress"
+        accessibilityLabel={t('Monthly goal progress')}
         accessibilityValue={{ min: 0, max: 100, now: goalPercent }}
         style={styles.progress}
       >
@@ -110,16 +123,20 @@ function GoalCard({ earnings, onSaveGoal }: Pick<Props, 'earnings' | 'onSaveGoal
         </AppText>
       </View>
       <View style={styles.goalNotes}>
-        <AppText style={styles.note}>Earned this month: {formatPkr(monthPkr)}</AppText>
+        <AppText style={styles.note}>
+          {t('Earned this month: {price}', { price: formatPkr(monthPkr) })}
+        </AppText>
         {reached ? (
           <View style={styles.reached}>
             <CheckCircleIcon size={10.6} />
             <AppText weight="semibold" style={styles.reachedText}>
-              Goal reached
+              {t('Goal reached')}
             </AppText>
           </View>
         ) : (
-          <AppText style={styles.note}>{formatPkr(monthlyGoalPkr - monthPkr)} to go</AppText>
+          <AppText style={styles.note}>
+            {t('{price} to go', { price: formatPkr(monthlyGoalPkr - monthPkr) })}
+          </AppText>
         )}
       </View>
     </Card>
@@ -143,7 +160,7 @@ export function EarningsScreen({ earnings, onSaveGoal, onBack }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
-      <TitleHeader title="Earnings" onBack={onBack} />
+      <TitleHeader title={t('Earnings')} onBack={onBack} />
       <KeyboardAvoidingView behavior="padding" style={styles.body}>
         <ScreenBackground />
         <ScrollView
@@ -156,7 +173,7 @@ export function EarningsScreen({ earnings, onSaveGoal, onBack }: Props) {
           <View accessible style={styles.today}>
             <View style={styles.todayText}>
               <AppText weight="medium" style={styles.todayLabel}>
-                Today’s Earnings
+                {t('Today’s Earnings')}
               </AppText>
               <AppText weight="bold" style={styles.todayAmount}>
                 {formatPkr(earnings.todayPkr)}
@@ -169,17 +186,17 @@ export function EarningsScreen({ earnings, onSaveGoal, onBack }: Props) {
           <GoalCard earnings={earnings} onSaveGoal={onSaveGoal} />
 
           <View style={styles.lifetime}>
-            <SectionHeader title="Lifetime" />
+            <SectionHeader title={t('Lifetime')} />
             <View style={styles.stats}>
               <Stat
                 icon={<CheckCircleIcon size={17} />}
                 value={formatNumber(earnings.lifetimeJobs)}
-                label="Jobs Completed"
+                label={t('Jobs Completed')}
               />
               <Stat
                 icon={<CoinsIcon size={17} />}
                 value={formatPkr(earnings.lifetimePkr)}
-                label="Total Earnings"
+                label={t('Total Earnings')}
               />
             </View>
           </View>
@@ -187,7 +204,7 @@ export function EarningsScreen({ earnings, onSaveGoal, onBack }: Props) {
           <View style={styles.locked}>
             <LockIcon size={9.2} />
             <AppText style={styles.lockedText}>
-              Calculated from your completed jobs. Customers pay you directly.
+              {t('Calculated from your completed jobs. Customers pay you directly.')}
             </AppText>
           </View>
         </ScrollView>

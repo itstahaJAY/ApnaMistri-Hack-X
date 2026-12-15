@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -50,22 +51,22 @@ export function AccountStatusScreen({
   const { icon, title, text } = CONTENT[status];
   return (
     <View style={styles.screen}>
-      <TitleHeader title="Account Status" onBack={onBack} />
+      <TitleHeader title={t('Account Status')} onBack={onBack} />
       <View style={styles.body}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.icon}>{icon}</View>
           <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-            {title}
+            {t(title)}
           </AppText>
-          <AppText style={styles.text}>{text}</AppText>
+          <AppText style={styles.text}>{t(text)}</AppText>
 
           {reason ? (
             <Card style={styles.reason}>
               <AppText weight="semibold" style={styles.reasonLabel}>
-                Reason from admin
+                {t('Reason from admin')}
               </AppText>
-              <AppText style={styles.reasonText}>{reason}</AppText>
+              <AppText style={styles.reasonText}>{t(reason)}</AppText>
             </Card>
           ) : null}
           {error ? (
@@ -76,16 +77,16 @@ export function AccountStatusScreen({
 
           <View style={styles.buttons}>
             {status === 'rejected' ? (
-              <Button label="Open Registration Website" onPress={onOpenWebsite} />
+              <Button label={t('Open Registration Website')} onPress={onOpenWebsite} />
             ) : null}
             {status === 'pending' && onCheckAgain ? (
               <Button
-                label={checking ? 'Checking…' : 'Check Again'}
+                label={checking ? t('Checking…') : t('Check Again')}
                 disabled={checking}
                 onPress={onCheckAgain}
               />
             ) : null}
-            <Button label="Back to Login" variant="outline" onPress={onBack} />
+            <Button label={t('Back to Login')} variant="outline" onPress={onBack} />
           </View>
         </ScrollView>
       </View>

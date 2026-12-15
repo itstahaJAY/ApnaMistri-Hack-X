@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { BookingTypeTag } from '../components/BookingTypeTag';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { GlyphIcon } from '../components/GlyphIcon';
@@ -34,7 +35,11 @@ const art = {
 /** Single-colour glyphs, tinted at render time. `w`/`h` are design units. */
 const glyphs = {
   logo: { source: require('../../assets/worker-home/icons/logo.png'), w: 51.3, h: 38.9 },
-  bellOutline: { source: require('../../assets/worker-home/icons/bell_outline.png'), w: 17.4, h: 19.3 },
+  bellOutline: {
+    source: require('../../assets/worker-home/icons/bell_outline.png'),
+    w: 17.4,
+    h: 19.3,
+  },
   toolbox: { source: require('../../assets/worker-home/icons/toolbox.png'), w: 19.2, h: 18.1 },
   bars: { source: require('../../assets/worker-home/icons/bars.png'), w: 18.1, h: 16 },
   wrench: { source: require('../../assets/worker-home/icons/wrench.png'), w: 17.5, h: 16.9 },
@@ -44,15 +49,27 @@ const glyphs = {
   pump: { source: require('../../assets/worker-home/icons/pump.png'), w: 28, h: 19.9 },
   pipeRun: { source: require('../../assets/worker-home/icons/pipe_run.png'), w: 32.8, h: 22.9 },
   bellSolid: { source: require('../../assets/worker-home/icons/bell_solid.png'), w: 11.2, h: 13.2 },
-  calendarSolid: { source: require('../../assets/worker-home/icons/calendar_solid.png'), w: 12.1, h: 12.7 },
+  calendarSolid: {
+    source: require('../../assets/worker-home/icons/calendar_solid.png'),
+    w: 12.1,
+    h: 12.7,
+  },
   calendar: { source: require('../../assets/worker-home/icons/calendar.png'), w: 9.7, h: 9.9 },
   coins: { source: require('../../assets/worker-home/icons/coins.png'), w: 10.6, h: 10.4 },
-  personSolid: { source: require('../../assets/worker-home/icons/person_solid.png'), w: 20.1, h: 23.2 },
+  personSolid: {
+    source: require('../../assets/worker-home/icons/person_solid.png'),
+    w: 20.1,
+    h: 23.2,
+  },
   target: { source: require('../../assets/worker-home/icons/target.png'), w: 17.7, h: 17.3 },
   history: { source: require('../../assets/worker-home/icons/history.png'), w: 19.1, h: 17.5 },
   wallet: { source: require('../../assets/worker-home/icons/wallet.png'), w: 18.5, h: 17.6 },
   navHome: { source: require('../../assets/worker-home/icons/nav_home.png'), w: 18.4, h: 16.8 },
-  navCalendar: { source: require('../../assets/worker-home/icons/nav_calendar.png'), w: 16, h: 16.5 },
+  navCalendar: {
+    source: require('../../assets/worker-home/icons/nav_calendar.png'),
+    w: 16,
+    h: 16.5,
+  },
   navChat: { source: require('../../assets/worker-home/icons/nav_chat.png'), w: 16.3, h: 16.2 },
   navPerson: { source: require('../../assets/worker-home/icons/nav_person.png'), w: 15.3, h: 16.1 },
   headset: { source: require('../../assets/worker-home/icons/headset.png'), w: 18.4, h: 17.9 },
@@ -115,7 +132,14 @@ export type WorkerHomeData = {
   };
   hasUnreadNotifications: boolean;
   specialties: { id: string; label: string; icon: GlyphName }[];
-  request: { type: BookingType; title: string; icon: GlyphName; time: string; location: string; startingPrice: number } | null;
+  request: {
+    type: BookingType;
+    title: string;
+    icon: GlyphName;
+    time: string;
+    location: string;
+    startingPrice: number;
+  } | null;
   booking: { type: BookingType; customer: string; time: string; note: string } | null;
   earnings: { today: number; monthlyGoal: number; goalProgress: number };
   pendingRequests: number;
@@ -165,7 +189,8 @@ const tabs: { id: WorkerTab; label: string; icon: GlyphName }[] = [
   { id: 'profile', label: 'Profile', icon: 'navPerson' },
 ];
 
-const formatNumber = (value: number) => String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const formatNumber = (value: number) =>
+  String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 /* -------------------------------------------------------------------------- */
 /* Responsive metrics                                                         */
@@ -260,7 +285,11 @@ export default function WorkerHomeScreen({
       <View style={styles.screen}>
         <Image source={art.backdrop} resizeMode="stretch" style={styles.backdrop} />
 
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           <Header unread={data.hasUnreadNotifications} onNotifications={onOpenNotifications} />
 
           <View style={styles.body}>
@@ -270,14 +299,16 @@ export default function WorkerHomeScreen({
             <View>
               <View style={styles.sectionRow}>
                 <Glyph name="wrench" />
-                <Text accessibilityRole="header" style={styles.sectionTitle}>My Specialties</Text>
+                <Text accessibilityRole="header" style={styles.sectionTitle}>
+                  {t('My Specialties')}
+                </Text>
                 <Pressable
                   accessibilityRole="button"
                   onPress={onManageSkills}
                   hitSlop={12}
                   style={({ pressed }) => [styles.sectionAction, pressed && styles.pressed]}
                 >
-                  <Text style={styles.sectionActionText}>Manage skills</Text>
+                  <Text style={styles.sectionActionText}>{t('Manage skills')}</Text>
                   <GlyphIcon name="arrow-forward" size={13.5 * metrics.f} color={colors.ink} />
                 </Pressable>
               </View>
@@ -292,20 +323,24 @@ export default function WorkerHomeScreen({
                     <View style={styles.specialtyIcon}>
                       <Glyph name={item.icon} />
                     </View>
-                    <Text numberOfLines={1} style={styles.tileLabel}>{item.label}</Text>
+                    <Text numberOfLines={1} style={styles.tileLabel}>
+                      {item.label}
+                    </Text>
                   </Pressable>
                 ))}
               </View>
             </View>
 
-            {data.request ? <RequestCard request={data.request} onReview={onReviewRequest} /> : null}
+            {data.request ? (
+              <RequestCard request={data.request} onReview={onReviewRequest} />
+            ) : null}
             {data.booking ? <BookingCard booking={data.booking} onPress={onOpenBooking} /> : null}
             <EarningsStrip earnings={data.earnings} />
 
             <View style={styles.quickRow}>
               <QuickTile
-                label={online ? 'Go Offline' : 'Go Online'}
-                caption={online ? 'You are online' : 'You are offline'}
+                label={online ? t('Go Offline') : t('Go Online')}
+                caption={online ? t('You are online') : t('You are offline')}
                 selected={online}
                 onPress={() => setAsk({ visible: true, next: !online })}
                 icon={
@@ -314,23 +349,36 @@ export default function WorkerHomeScreen({
                   </View>
                 }
               />
-              <QuickTile label="View History" onPress={onViewHistory} icon={<Glyph name="history" />} />
-              <QuickTile label="Earnings" onPress={onOpenEarnings} icon={<Glyph name="wallet" />} />
+              <QuickTile
+                label={t('View History')}
+                onPress={onViewHistory}
+                icon={<Glyph name="history" />}
+              />
+              <QuickTile
+                label={t('Earnings')}
+                onPress={onOpenEarnings}
+                icon={<Glyph name="wallet" />}
+              />
             </View>
           </View>
         </ScrollView>
 
-        <BottomBar activeTab="home" pendingRequests={data.pendingRequests} onSelect={onSelectTab} onSupport={onOpenSupport} />
+        <BottomBar
+          activeTab="home"
+          pendingRequests={data.pendingRequests}
+          onSelect={onSelectTab}
+          onSupport={onOpenSupport}
+        />
 
         <ConfirmDialog
           visible={ask.visible}
-          title={ask.next ? 'Go online?' : 'Go offline?'}
+          title={ask.next ? t('Go online?') : t('Go offline?')}
           message={
             ask.next
-              ? 'You will be available for new job requests.'
-              : 'You won’t get new job requests until you go online again.'
+              ? t('You will be available for new job requests.')
+              : t('You won’t get new job requests until you go online again.')
           }
-          confirmLabel={ask.next ? 'Go Online' : 'Go Offline'}
+          confirmLabel={ask.next ? t('Go Online') : t('Go Offline')}
           onConfirm={changeStatus}
           onCancel={closeAsk}
         />
@@ -349,7 +397,15 @@ function Text({ style, ...props }: TextProps) {
   return <RNText maxFontSizeMultiplier={1.25} {...props} style={[styles.text, style]} />;
 }
 
-function Glyph({ name, color = colors.pine, scale = 1 }: { name: GlyphName; color?: string; scale?: number }) {
+function Glyph({
+  name,
+  color = colors.pine,
+  scale = 1,
+}: {
+  name: GlyphName;
+  color?: string;
+  scale?: number;
+}) {
   const { f } = useScreen();
   const { source, w, h } = glyphs[name];
   return (
@@ -362,7 +418,14 @@ function Glyph({ name, color = colors.pine, scale = 1 }: { name: GlyphName; colo
   );
 }
 
-function TabbedCard({ title, icon, type, onPress, children, contentStyle }: {
+function TabbedCard({
+  title,
+  icon,
+  type,
+  onPress,
+  children,
+  contentStyle,
+}: {
   title: string;
   icon: GlyphName;
   type?: BookingType;
@@ -375,11 +438,17 @@ function TabbedCard({ title, icon, type, onPress, children, contentStyle }: {
     <View>
       <View style={styles.cardTab}>
         <Glyph name={icon} color={colors.white} />
-        <Text accessibilityRole="header" style={styles.cardTabText}>{title}</Text>
+        <Text accessibilityRole="header" style={styles.cardTabText}>
+          {title}
+        </Text>
         {type ? <BookingTypeTag type={type} style={styles.cardTabType} /> : null}
       </View>
       {onPress ? (
-        <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.card, contentStyle, pressed && styles.cardPressed]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onPress}
+          style={({ pressed }) => [styles.card, contentStyle, pressed && styles.cardPressed]}
+        >
           {children}
         </Pressable>
       ) : (
@@ -394,7 +463,9 @@ function DetailRow({ icon, children }: { icon: React.ReactNode; children: React.
   return (
     <View style={styles.detailRow}>
       <View style={styles.detailIcon}>{icon}</View>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.detailText}>{children}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={styles.detailText}>
+        {children}
+      </Text>
     </View>
   );
 }
@@ -427,7 +498,7 @@ function Header({ unread, onNotifications }: { unread: boolean; onNotifications?
         />
       ) : null}
       <View style={styles.headerInner}>
-        <View accessible accessibilityLabel="Apna Mistri. Work today, grow tomorrow.">
+        <View accessible accessibilityLabel={t('Apna Mistri. Work today, grow tomorrow.')}>
           <View style={styles.brandRow}>
             <View>
               <Glyph name="logo" />
@@ -438,15 +509,21 @@ function Header({ unread, onNotifications }: { unread: boolean; onNotifications?
               </View>
             </View>
             <View style={styles.brandText}>
-              <Text maxFontSizeMultiplier={1} style={styles.brandName}>Apna</Text>
-              <Text maxFontSizeMultiplier={1} style={styles.brandName}>Mistri</Text>
+              <Text maxFontSizeMultiplier={1} style={styles.brandName}>
+                {t('Apna')}
+              </Text>
+              <Text maxFontSizeMultiplier={1} style={styles.brandName}>
+                {t('Mistri')}
+              </Text>
             </View>
           </View>
-          <Text maxFontSizeMultiplier={1} style={styles.tagline}>Work Today • Grow Tomorrow</Text>
+          <Text maxFontSizeMultiplier={1} style={styles.tagline}>
+            {t('Work Today • Grow Tomorrow')}
+          </Text>
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={unread ? 'Notifications, unread' : 'Notifications'}
+          accessibilityLabel={unread ? t('Notifications, unread') : t('Notifications')}
           onPress={onNotifications}
           hitSlop={14}
           style={({ pressed }) => [styles.bell, pressed && styles.pressed]}
@@ -459,40 +536,78 @@ function Header({ unread, onNotifications }: { unread: boolean; onNotifications?
   );
 }
 
-function ProfileCard({ worker, onPress }: { worker: WorkerHomeData['worker']; onPress?: () => void }) {
+function ProfileCard({
+  worker,
+  onPress,
+}: {
+  worker: WorkerHomeData['worker'];
+  onPress?: () => void;
+}) {
   const { styles, f } = useScreen();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.profileShadow, pressed && styles.cardPressed]}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.profileShadow, pressed && styles.cardPressed]}
+    >
       <View style={styles.profileCard}>
         <Image source={art.profileScaffold} resizeMode="cover" style={styles.profileArt} />
         <View>
           <Image source={worker.avatar} style={styles.avatar} />
           {worker.verified ? (
             <View style={styles.avatarBadge}>
-              <GlyphIcon name="decagram" size={17.5 * f} color={colors.white} style={styles.badgeLayer} />
-              <GlyphIcon name="check-decagram" size={15 * f} color="#1FA04C" style={styles.badgeLayer} />
+              <GlyphIcon
+                name="decagram"
+                size={17.5 * f}
+                color={colors.white}
+                style={styles.badgeLayer}
+              />
+              <GlyphIcon
+                name="check-decagram"
+                size={15 * f}
+                color="#1FA04C"
+                style={styles.badgeLayer}
+              />
             </View>
           ) : null}
         </View>
         <View style={styles.profileInfo}>
           <View style={styles.nameRow}>
-            <Text numberOfLines={1} style={styles.profileName}>{worker.name}</Text>
+            <Text numberOfLines={1} style={styles.profileName}>
+              {worker.name}
+            </Text>
             {worker.verified ? (
               <View style={styles.verifiedPill}>
                 <View style={styles.verifiedCheck}>
                   <GlyphIcon name="check-bold" size={6.4 * f} color={colors.white} />
                 </View>
-                <Text numberOfLines={1} style={styles.verifiedText}>Verified Worker</Text>
+                <Text numberOfLines={1} style={styles.verifiedText}>
+                  {t('Verified Worker')}
+                </Text>
               </View>
             ) : null}
           </View>
           <View style={styles.profileLine}>
-            <GlyphIcon name="star" size={12 * f} color={colors.gold} style={styles.profileLineIcon} />
-            <Text numberOfLines={1} style={styles.profileMeta}>{worker.rating} ({worker.jobs} jobs)</Text>
+            <GlyphIcon
+              name="star"
+              size={12 * f}
+              color={colors.gold}
+              style={styles.profileLineIcon}
+            />
+            <Text numberOfLines={1} style={styles.profileMeta}>
+              {t('{rating} ({jobs} jobs)', { rating: worker.rating, jobs: worker.jobs })}
+            </Text>
           </View>
           <View style={styles.profileLine}>
-            <GlyphIcon name="location-sharp" size={12 * f} color={colors.white} style={styles.profileLineIcon} />
-            <Text numberOfLines={1} style={styles.profileMeta}>{worker.location}</Text>
+            <GlyphIcon
+              name="location-sharp"
+              size={12 * f}
+              color={colors.white}
+              style={styles.profileLineIcon}
+            />
+            <Text numberOfLines={1} style={styles.profileMeta}>
+              {worker.location}
+            </Text>
           </View>
         </View>
         <View style={styles.profileDivider} />
@@ -509,7 +624,9 @@ function StatsStrip({ worker }: { worker: WorkerHomeData['worker'] }) {
         <Glyph name="toolbox" />
         <View style={styles.statText}>
           <Text style={styles.statValue}>{worker.jobs}</Text>
-          <Text numberOfLines={1} style={styles.statLabel}>Total Jobs</Text>
+          <Text numberOfLines={1} style={styles.statLabel}>
+            {t('Total Jobs')}
+          </Text>
         </View>
       </View>
       <View style={styles.statDivider} />
@@ -517,7 +634,9 @@ function StatsStrip({ worker }: { worker: WorkerHomeData['worker'] }) {
         <GlyphIcon name="star" size={17 * f} color={colors.pine} style={styles.statStar} />
         <View style={styles.statText}>
           <Text style={styles.statValue}>{worker.rating}</Text>
-          <Text numberOfLines={1} style={styles.statLabel}>Rating</Text>
+          <Text numberOfLines={1} style={styles.statLabel}>
+            {t('Rating')}
+          </Text>
         </View>
       </View>
       <View style={styles.statDivider} />
@@ -526,26 +645,46 @@ function StatsStrip({ worker }: { worker: WorkerHomeData['worker'] }) {
           <Glyph name="bars" scale={0.66} />
           <Text style={styles.statValue}>{worker.completionRate}%</Text>
         </View>
-        <Text numberOfLines={1} style={styles.statLabel}>Completion Rate</Text>
+        <Text numberOfLines={1} style={styles.statLabel}>
+          {t('Completion Rate')}
+        </Text>
       </View>
     </View>
   );
 }
 
-function RequestCard({ request, onReview }: { request: NonNullable<WorkerHomeData['request']>; onReview?: () => void }) {
+function RequestCard({
+  request,
+  onReview,
+}: {
+  request: NonNullable<WorkerHomeData['request']>;
+  onReview?: () => void;
+}) {
   const { styles, f } = useScreen();
   return (
-    <TabbedCard title="New Job Request" icon="bellSolid" type={request.type} contentStyle={styles.requestCard}>
+    <TabbedCard
+      title={t('New Job Request')}
+      icon="bellSolid"
+      type={request.type}
+      contentStyle={styles.requestCard}
+    >
       <View style={styles.requestDisc}>
         <Glyph name={request.icon} />
       </View>
       <View style={styles.requestInfo}>
-        <Text numberOfLines={1} style={styles.cardTitle}>{request.title}</Text>
-        <DetailRow icon={<GlyphIcon name="time-outline" size={12 * f} color={colors.pine} />}>{request.time}</DetailRow>
-        <DetailRow icon={<GlyphIcon name="location-sharp" size={11.5 * f} color={colors.pine} />}>{request.location}</DetailRow>
+        <Text numberOfLines={1} style={styles.cardTitle}>
+          {request.title}
+        </Text>
+        <DetailRow icon={<GlyphIcon name="time-outline" size={12 * f} color={colors.pine} />}>
+          {request.time}
+        </DetailRow>
+        <DetailRow icon={<GlyphIcon name="location-sharp" size={11.5 * f} color={colors.pine} />}>
+          {request.location}
+        </DetailRow>
         <View style={styles.requestRule} />
         <DetailRow icon={<Glyph name="coins" color={colors.coin} />}>
-          ML starting price: <Text style={styles.price}>PKR {formatNumber(request.startingPrice)}</Text>
+          {t('ML starting price:')}{' '}
+          <Text style={styles.price}>PKR {formatNumber(request.startingPrice)}</Text>
         </DetailRow>
       </View>
       <View style={styles.requestDivider} />
@@ -555,37 +694,55 @@ function RequestCard({ request, onReview }: { request: NonNullable<WorkerHomeDat
         hitSlop={8}
         style={({ pressed }) => [styles.reviewButton, pressed && styles.reviewButtonPressed]}
       >
-        <Text numberOfLines={1} style={styles.reviewText}>Review Request</Text>
+        <Text numberOfLines={1} style={styles.reviewText}>
+          {t('Review Request')}
+        </Text>
         <GlyphIcon name="arrow-forward" size={13.5 * f} color={colors.white} />
       </Pressable>
     </TabbedCard>
   );
 }
 
-function BookingCard({ booking, onPress }: { booking: NonNullable<WorkerHomeData['booking']>; onPress?: () => void }) {
+function BookingCard({
+  booking,
+  onPress,
+}: {
+  booking: NonNullable<WorkerHomeData['booking']>;
+  onPress?: () => void;
+}) {
   const { styles, f } = useScreen();
   return (
-    <TabbedCard title="Next Confirmed Booking" icon="calendarSolid" type={booking.type} onPress={onPress} contentStyle={styles.bookingCard}>
+    <TabbedCard
+      title={t('Next Confirmed Booking')}
+      icon="calendarSolid"
+      type={booking.type}
+      onPress={onPress}
+      contentStyle={styles.bookingCard}
+    >
       <View style={styles.bookingTop}>
         <View style={styles.bookingAvatar}>
           <Glyph name="personSolid" />
         </View>
         <View style={styles.bookingInfo}>
-          <Text numberOfLines={1} style={styles.cardTitle}>{booking.customer}</Text>
+          <Text numberOfLines={1} style={styles.cardTitle}>
+            {booking.customer}
+          </Text>
           <DetailRow icon={<Glyph name="calendar" />}>{booking.time}</DetailRow>
         </View>
         <View style={styles.confirmedPill}>
           <View style={styles.confirmedCheck}>
             <GlyphIcon name="check-bold" size={8 * f} color={colors.white} />
           </View>
-          <Text style={styles.confirmedText}>Confirmed</Text>
+          <Text style={styles.confirmedText}>{t('Confirmed')}</Text>
         </View>
       </View>
       <View style={styles.bookingNote}>
         <View style={styles.detailIcon}>
           <GlyphIcon name="information-circle-outline" size={12.5 * f} color={colors.pine} />
         </View>
-        <Text numberOfLines={1} style={styles.bookingNoteText}>{booking.note}</Text>
+        <Text numberOfLines={1} style={styles.bookingNoteText}>
+          {booking.note}
+        </Text>
       </View>
     </TabbedCard>
   );
@@ -599,7 +756,9 @@ function EarningsStrip({ earnings }: { earnings: WorkerHomeData['earnings'] }) {
       <View style={styles.earnToday} accessible>
         <Glyph name="bars" />
         <View style={styles.earnText}>
-          <Text numberOfLines={1} style={styles.earnLabel}>Today’s Earnings</Text>
+          <Text numberOfLines={1} style={styles.earnLabel}>
+            {t('Today’s Earnings')}
+          </Text>
           <Text numberOfLines={1} style={styles.earnCurrency}>
             PKR <Text style={styles.earnAmount}>{formatNumber(earnings.today)}</Text>
           </Text>
@@ -609,8 +768,12 @@ function EarningsStrip({ earnings }: { earnings: WorkerHomeData['earnings'] }) {
       <View style={styles.earnGoal} accessible>
         <Glyph name="target" />
         <View style={styles.goalText}>
-          <Text numberOfLines={1} style={styles.goalLabel}>Monthly Goal</Text>
-          <Text numberOfLines={1} style={styles.goalAmount}>PKR {formatNumber(earnings.monthlyGoal)}</Text>
+          <Text numberOfLines={1} style={styles.goalLabel}>
+            {t('Monthly Goal')}
+          </Text>
+          <Text numberOfLines={1} style={styles.goalAmount}>
+            PKR {formatNumber(earnings.monthlyGoal)}
+          </Text>
           <View style={styles.goalTrack}>
             <View style={[styles.goalFill, { width: `${percent}%` }]} />
           </View>
@@ -621,7 +784,13 @@ function EarningsStrip({ earnings }: { earnings: WorkerHomeData['earnings'] }) {
   );
 }
 
-function QuickTile({ label, caption, icon, selected, onPress }: {
+function QuickTile({
+  label,
+  caption,
+  icon,
+  selected,
+  onPress,
+}: {
   label: string;
   caption?: string;
   icon: React.ReactNode;
@@ -637,13 +806,27 @@ function QuickTile({ label, caption, icon, selected, onPress }: {
       style={({ pressed }) => [styles.quickTile, pressed && styles.pressed]}
     >
       {icon}
-      <Text numberOfLines={1} style={[styles.tileLabel, styles.quickLabel, caption ? styles.quickLabelTight : null]}>{label}</Text>
-      {caption ? <Text numberOfLines={1} style={styles.quickCaption}>{caption}</Text> : null}
+      <Text
+        numberOfLines={1}
+        style={[styles.tileLabel, styles.quickLabel, caption ? styles.quickLabelTight : null]}
+      >
+        {label}
+      </Text>
+      {caption ? (
+        <Text numberOfLines={1} style={styles.quickCaption}>
+          {caption}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
 
-function BottomBar({ activeTab, pendingRequests, onSelect, onSupport }: {
+function BottomBar({
+  activeTab,
+  pendingRequests,
+  onSelect,
+  onSupport,
+}: {
   activeTab: WorkerTab;
   pendingRequests: number;
   onSelect?: (tab: WorkerTab) => void;
@@ -660,19 +843,33 @@ function BottomBar({ activeTab, pendingRequests, onSelect, onSupport }: {
             key={tab.id}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            accessibilityLabel={badge > 0 ? `${tab.label}, ${badge} new` : tab.label}
+            accessibilityLabel={
+              badge > 0 ? t('{label}, {badge} new', { label: t(tab.label), badge }) : t(tab.label)
+            }
             onPress={() => onSelect?.(tab.id)}
             style={({ pressed }) => [styles.navItem, pressed && styles.pressed]}
           >
             <View style={styles.navIcon}>
-              <Glyph name={tab.icon} color={active ? colors.pine : colors.navIdle} scale={tab.icon === 'bellOutline' ? 0.86 : 1} />
+              <Glyph
+                name={tab.icon}
+                color={active ? colors.pine : colors.navIdle}
+                scale={tab.icon === 'bellOutline' ? 0.86 : 1}
+              />
               {badge > 0 ? (
                 <View style={styles.navBadge}>
-                  <Text maxFontSizeMultiplier={1} style={styles.navBadgeText}>{badge > 9 ? '9+' : badge}</Text>
+                  <Text maxFontSizeMultiplier={1} style={styles.navBadgeText}>
+                    {badge > 9 ? '9+' : badge}
+                  </Text>
                 </View>
               ) : null}
             </View>
-            <Text maxFontSizeMultiplier={1.1} numberOfLines={1} style={[styles.navLabel, active && styles.navLabelActive]}>{tab.label}</Text>
+            <Text
+              maxFontSizeMultiplier={1.1}
+              numberOfLines={1}
+              style={[styles.navLabel, active && styles.navLabelActive]}
+            >
+              {t(tab.label)}
+            </Text>
             {active ? <View style={styles.navUnderline} /> : null}
           </Pressable>
         );
@@ -680,12 +877,14 @@ function BottomBar({ activeTab, pendingRequests, onSelect, onSupport }: {
       <View style={styles.navDivider} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="24/7 Support"
+        accessibilityLabel={t('24/7 Support')}
         onPress={onSupport}
         style={({ pressed }) => [styles.navItem, styles.navSupport, pressed && styles.pressed]}
       >
         <Glyph name="headset" />
-        <Text maxFontSizeMultiplier={1.1} style={[styles.navLabel, styles.navSupportLabel]}>24/7{'\n'}Support</Text>
+        <Text maxFontSizeMultiplier={1.1} style={[styles.navLabel, styles.navSupportLabel]}>
+          {t('24/7\nSupport')}
+        </Text>
       </Pressable>
     </View>
   );
@@ -708,7 +907,8 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
 
   const navHeight = 53.6 * v;
   // Android reports its navigation buttons here, so the bar sits fully above them.
-  const navGap = Platform.OS === 'ios' ? Math.max(7 * v, insets.bottom * 0.7) : insets.bottom + 7 * v;
+  const navGap =
+    Platform.OS === 'ios' ? Math.max(7 * v, insets.bottom * 0.7) : insets.bottom + 7 * v;
 
   return StyleSheet.create({
     text: { color: colors.ink },
@@ -744,13 +944,42 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
       paddingRight: 18.4 * u,
     },
     brandRow: { flexDirection: 'row', alignItems: 'center' },
-    logoWindow: { position: 'absolute', left: 21.6 * f, bottom: 0.4 * f, width: 8.8 * f, height: 9 * f, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignContent: 'space-between' },
-    logoPane: { width: 4 * f, height: 4.1 * f, borderRadius: 0.7 * f, backgroundColor: colors.gold },
+    logoWindow: {
+      position: 'absolute',
+      left: 21.6 * f,
+      bottom: 0.4 * f,
+      width: 8.8 * f,
+      height: 9 * f,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      alignContent: 'space-between',
+    },
+    logoPane: {
+      width: 4 * f,
+      height: 4.1 * f,
+      borderRadius: 0.7 * f,
+      backgroundColor: colors.gold,
+    },
     brandText: { marginLeft: 10.6 * f, paddingTop: 2 * f },
-    brandName: { color: colors.pine, fontSize: 20.6 * f, lineHeight: 19.2 * f, fontWeight: '700', letterSpacing: 0.1 },
+    brandName: {
+      color: colors.pine,
+      fontSize: 20.6 * f,
+      lineHeight: 19.2 * f,
+      fontWeight: '700',
+      letterSpacing: 0.1,
+    },
     tagline: { fontSize: t(9.2), lineHeight: t(9.2) * 1.3, marginTop: 3 * v },
     bell: { marginTop: 5.6 * v },
-    bellDot: { position: 'absolute', top: -2.4 * f, right: -4 * f, width: 8.6 * f, height: 8.6 * f, borderRadius: 5 * f, backgroundColor: colors.alert },
+    bellDot: {
+      position: 'absolute',
+      top: -2.4 * f,
+      right: -4 * f,
+      width: 8.6 * f,
+      height: 8.6 * f,
+      borderRadius: 5 * f,
+      backgroundColor: colors.alert,
+    },
 
     /* profile */
     profileShadow: { borderRadius: 15 * u, boxShadow: shadow.card },
@@ -774,12 +1003,33 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
       borderColor: '#F3E6C2',
       backgroundColor: '#A79F8C',
     },
-    avatarBadge: { position: 'absolute', right: 0, bottom: 0.5 * f, width: 17.5 * f, height: 17.5 * f, alignItems: 'center', justifyContent: 'center' },
+    avatarBadge: {
+      position: 'absolute',
+      right: 0,
+      bottom: 0.5 * f,
+      width: 17.5 * f,
+      height: 17.5 * f,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     badgeLayer: { position: 'absolute' },
     // Above the divider, which a long name pushes the badge onto.
-    profileInfo: { zIndex: 1, flex: 1, marginLeft: 15.5 * u, marginRight: 6 * u, marginTop: 4 * v, gap: 3 * v },
+    profileInfo: {
+      zIndex: 1,
+      flex: 1,
+      marginLeft: 15.5 * u,
+      marginRight: 6 * u,
+      marginTop: 4 * v,
+      gap: 3 * v,
+    },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 * u, marginRight: -126 * u },
-    profileName: { color: colors.white, fontSize: t(14), lineHeight: t(14) * 1.25, fontWeight: '600', flexShrink: 1 },
+    profileName: {
+      color: colors.white,
+      fontSize: t(14),
+      lineHeight: t(14) * 1.25,
+      fontWeight: '600',
+      flexShrink: 1,
+    },
     verifiedPill: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -795,7 +1045,12 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
     profileLine: { flexDirection: 'row', alignItems: 'center' },
     profileLineIcon: { width: 15 * f, marginLeft: -0.6 * f },
     profileMeta: { color: colors.white, fontSize: t(9.4), lineHeight: t(9.4) * 1.3, flexShrink: 1 },
-    profileDivider: { width: 1, height: 35 * v, marginRight: 123 * u, backgroundColor: 'rgba(246,240,208,0.85)' },
+    profileDivider: {
+      width: 1,
+      height: 35 * v,
+      marginRight: 123 * u,
+      backgroundColor: 'rgba(246,240,208,0.85)',
+    },
 
     /* stats */
     stats: {
@@ -809,7 +1064,13 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
       boxShadow: shadow.card,
       paddingVertical: 3 * v,
     },
-    statCell: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * u },
+    statCell: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8 * u,
+    },
     statCellWide: { flex: 1.17 },
     statCellStacked: { flex: 1.15, flexDirection: 'column', gap: 0 },
     statStar: { alignSelf: 'flex-start', marginTop: 2 * f },
@@ -820,8 +1081,20 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
     statDivider: { width: 1, height: 23.5 * v, backgroundColor: colors.divider },
 
     /* specialties */
-    sectionRow: { flexDirection: 'row', alignItems: 'center', paddingLeft: 2.4 * u, paddingRight: 4.6 * u, marginBottom: 8.4 * v },
-    sectionTitle: { flex: 1, marginLeft: 6 * u, fontSize: t(11.7), lineHeight: t(11.7) * 1.3, fontWeight: '600' },
+    sectionRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingLeft: 2.4 * u,
+      paddingRight: 4.6 * u,
+      marginBottom: 8.4 * v,
+    },
+    sectionTitle: {
+      flex: 1,
+      marginLeft: 6 * u,
+      fontSize: t(11.7),
+      lineHeight: t(11.7) * 1.3,
+      fontWeight: '600',
+    },
     sectionAction: { flexDirection: 'row', alignItems: 'center', gap: 3.4 * u },
     sectionActionText: { fontSize: t(9.4), lineHeight: t(9.4) * 1.3 },
     tileRow: { flexDirection: 'row', gap: 6.6 * u, paddingHorizontal: 2 * u },
@@ -856,7 +1129,12 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
       backgroundColor: colors.pineTab,
     },
     cardTabType: { alignSelf: 'center' },
-    cardTabText: { color: colors.white, fontSize: t(10), lineHeight: t(10) * 1.3, fontWeight: '500' },
+    cardTabText: {
+      color: colors.white,
+      fontSize: t(10),
+      lineHeight: t(10) * 1.3,
+      fontWeight: '500',
+    },
     card: {
       marginTop: -11.4 * v,
       marginLeft: 1 * u,
@@ -872,12 +1150,31 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
     detailText: { flexShrink: 1, fontSize: t(9.2), lineHeight: t(9.2) * 1.3 },
 
     /* request */
-    requestCard: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 16.4 * v, paddingBottom: 7.4 * v, paddingLeft: 11 * u, paddingRight: 6.6 * u },
+    requestCard: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      paddingTop: 16.4 * v,
+      paddingBottom: 7.4 * v,
+      paddingLeft: 11 * u,
+      paddingRight: 6.6 * u,
+    },
     requestDisc: { ...disc(44 * f), backgroundColor: colors.sageDisc, marginTop: 1.6 * v },
     requestInfo: { flex: 1, marginLeft: 9.6 * u, gap: 3.4 * v },
-    requestRule: { height: 1, backgroundColor: colors.hairline, marginTop: 1.6 * v, marginBottom: 1 * v },
+    requestRule: {
+      height: 1,
+      backgroundColor: colors.hairline,
+      marginTop: 1.6 * v,
+      marginBottom: 1 * v,
+    },
     price: { color: '#183D0F', fontWeight: '700' },
-    requestDivider: { width: 1, height: 54 * v, marginTop: 1.6 * v, marginLeft: 8 * u, marginRight: 9 * u, backgroundColor: colors.divider },
+    requestDivider: {
+      width: 1,
+      height: 54 * v,
+      marginTop: 1.6 * v,
+      marginLeft: 8 * u,
+      marginRight: 9 * u,
+      backgroundColor: colors.divider,
+    },
     reviewButton: {
       minHeight: 32 * v,
       marginTop: 6.6 * v,
@@ -891,12 +1188,28 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
       boxShadow: shadow.button,
     },
     reviewButtonPressed: { backgroundColor: colors.pineDeep },
-    reviewText: { color: colors.white, fontSize: t(9.2), lineHeight: t(9.2) * 1.3, fontWeight: '500' },
+    reviewText: {
+      color: colors.white,
+      fontSize: t(9.2),
+      lineHeight: t(9.2) * 1.3,
+      fontWeight: '500',
+    },
 
     /* booking */
-    bookingCard: { paddingTop: 15.4 * v, paddingBottom: 8 * v, paddingLeft: 13 * u, paddingRight: 10 * u },
+    bookingCard: {
+      paddingTop: 15.4 * v,
+      paddingBottom: 8 * v,
+      paddingLeft: 13 * u,
+      paddingRight: 10 * u,
+    },
     bookingTop: { zIndex: 1, flexDirection: 'row', alignItems: 'flex-start' },
-    bookingAvatar: { ...disc(46 * f), borderWidth: 1.8 * f, borderColor: colors.card, backgroundColor: colors.sageDisc, marginTop: 1.4 * v },
+    bookingAvatar: {
+      ...disc(46 * f),
+      borderWidth: 1.8 * f,
+      borderColor: colors.card,
+      backgroundColor: colors.sageDisc,
+      marginTop: 1.4 * v,
+    },
     bookingInfo: { flex: 1, marginLeft: 8 * u, marginTop: 2.4 * v, gap: 3.4 * v },
     confirmedPill: {
       flexDirection: 'row',
@@ -934,19 +1247,42 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
       boxShadow: shadow.card,
       paddingVertical: 3.4 * v,
     },
-    earnToday: { width: '48.2%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 13 * u },
+    earnToday: {
+      width: '48.2%',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 13 * u,
+    },
     earnText: { flexShrink: 1 },
     earnLabel: { fontSize: t(8.4), lineHeight: t(8.4) * 1.3 },
     earnCurrency: { fontSize: t(10.6), lineHeight: t(13.6) * 1.2, fontWeight: '600' },
     earnAmount: { fontSize: t(13.6), fontWeight: '600' },
     earnDivider: { width: 1, height: 24.5 * v, backgroundColor: colors.divider },
-    earnGoal: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 25 * u, paddingRight: 16 * u },
+    earnGoal: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingLeft: 25 * u,
+      paddingRight: 16 * u,
+    },
     goalText: { flex: 1, marginLeft: 11.6 * u },
     goalLabel: { fontSize: t(7.2), lineHeight: t(7.2) * 1.25 },
     goalAmount: { fontSize: t(8.9), lineHeight: t(8.9) * 1.25, fontWeight: '600' },
-    goalTrack: { height: 4.7 * f, marginTop: 1.4 * v, borderRadius: 2.4 * f, overflow: 'hidden', backgroundColor: colors.track },
+    goalTrack: {
+      height: 4.7 * f,
+      marginTop: 1.4 * v,
+      borderRadius: 2.4 * f,
+      overflow: 'hidden',
+      backgroundColor: colors.track,
+    },
     goalFill: { height: '100%', borderRadius: 2.4 * f, backgroundColor: colors.pine },
-    goalPercent: { alignSelf: 'flex-end', marginLeft: 10 * u, fontSize: t(7.8), lineHeight: t(7.8) * 1.2 },
+    goalPercent: {
+      alignSelf: 'flex-end',
+      marginLeft: 10 * u,
+      fontSize: t(7.8),
+      lineHeight: t(7.8) * 1.2,
+    },
 
     /* quick actions */
     quickRow: { flexDirection: 'row', gap: 8 * u },
@@ -997,10 +1333,21 @@ function createStyles(u: number, v: number, f: number, insets: Insets) {
       justifyContent: 'center',
       backgroundColor: colors.badge,
     },
-    navBadgeText: { color: colors.white, fontSize: 7.8 * f, lineHeight: 10 * f, textAlign: 'center' },
+    navBadgeText: {
+      color: colors.white,
+      fontSize: 7.8 * f,
+      lineHeight: 10 * f,
+      textAlign: 'center',
+    },
     navLabel: { fontSize: t(8.5), lineHeight: t(8.5) * 1.3, marginTop: 2.8 * v },
     navLabelActive: { fontWeight: '600' },
-    navUnderline: { width: 37 * u, height: 2.8 * f, borderRadius: 1.4 * f, marginTop: 1.8 * v, backgroundColor: colors.pine },
+    navUnderline: {
+      width: 37 * u,
+      height: 2.8 * f,
+      borderRadius: 1.4 * f,
+      marginTop: 1.8 * v,
+      backgroundColor: colors.pine,
+    },
     navDivider: { width: 1, height: 33 * v, alignSelf: 'center', backgroundColor: colors.divider },
     navSupport: { paddingTop: 6.4 * v, paddingRight: 3 * u },
     navSupportLabel: { textAlign: 'center', marginTop: 1 * v, lineHeight: t(8.5) * 1.15 },

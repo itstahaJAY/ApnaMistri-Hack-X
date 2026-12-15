@@ -12,7 +12,15 @@ type IconProps = { size: number; color?: string };
 /** Room around the artwork so anti-aliased strokes are not clipped at fractional sizes. */
 const BLEED = 1;
 
-export function IconFrame({ size, box, children }: { size: number; box: string; children: ReactNode }) {
+export function IconFrame({
+  size,
+  box,
+  children,
+}: {
+  size: number;
+  box: string;
+  children: ReactNode;
+}) {
   const [x, y, w, h] = box.split(' ').map(Number);
   const width = scale(size);
   const bleed = (w / width) * BLEED;

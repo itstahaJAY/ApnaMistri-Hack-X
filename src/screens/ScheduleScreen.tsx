@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BookingTypeTag } from '../components/BookingTypeTag';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
@@ -14,7 +15,14 @@ import { InfoIcon } from '../components/icons';
 import { ChevronRightIcon, LockSolidIcon } from '../components/workerIcons';
 import { BOOKING_TYPES, bookingTypeOf } from '../data/bookingType';
 import { bySchedule, type Booking } from '../data/bookings';
-import { BOOKING_WEEK, HOURS, toMinutes, type Availability, type DayHours, type Weekday } from '../data/schedule';
+import {
+  BOOKING_WEEK,
+  HOURS,
+  toMinutes,
+  type Availability,
+  type DayHours,
+  type Weekday,
+} from '../data/schedule';
 import { colors, createStyles, radii, spacing } from '../theme';
 
 type Props = {
@@ -64,14 +72,16 @@ export function ScheduleScreen({
 
   return (
     <View style={styles.screen}>
-      <TitleHeader title="My Schedule" onBack={onBack} />
+      <TitleHeader title={t('My Schedule')} onBack={onBack} />
       <View style={styles.body}>
         <ScreenBackground />
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.note}>
             <InfoIcon size={14} color={colors.confirmedIcon} />
             <AppText style={styles.noteText}>
-              Your hours repeat every week. Confirmed bookings block their time automatically.
+              {t(
+                'Your hours repeat every week. Confirmed bookings block their time automatically.',
+              )}
             </AppText>
           </View>
 
@@ -85,17 +95,17 @@ export function ScheduleScreen({
                 <View style={styles.dayTop}>
                   <View style={styles.dayText}>
                     <AppText weight="semibold" accessibilityRole="header" style={styles.dayName}>
-                      {weekday}
+                      {t(weekday)}
                     </AppText>
                     <AppText style={styles.dayDate}>
-                      {withDots(name === 'Today' ? `Today ▪ ${date}` : date)}
+                      {withDots(name === 'Today' ? t('Today ▪ {date}', { date }) : date)}
                     </AppText>
                   </View>
-                  <AppText style={styles.state}>{working ? 'Working' : 'Day off'}</AppText>
+                  <AppText style={styles.state}>{working ? t('Working') : t('Day off')}</AppText>
                   <Switch
                     value={working}
                     onValueChange={(value) => change(weekday, { working: value })}
-                    accessibilityLabel={`Work on ${weekday}`}
+                    accessibilityLabel={t('Work on {weekday}', { weekday: t(weekday) })}
                     trackColor={{ false: colors.stepPending, true: colors.confirmedIcon }}
                     thumbColor={colors.creamEdge}
                     ios_backgroundColor={colors.stepPending}
@@ -105,15 +115,15 @@ export function ScheduleScreen({
                 {working ? (
                   <View style={styles.hours}>
                     <SelectField
-                      title={`${weekday} from`}
+                      title={t('{weekday} from', { weekday: t(weekday) })}
                       value={from}
                       options={startTimes}
                       onChange={(time) => change(weekday, { from: time })}
                       style={styles.hour}
                     />
-                    <AppText style={styles.state}>to</AppText>
+                    <AppText style={styles.state}>{t('to')}</AppText>
                     <SelectField
-                      title={`${weekday} until`}
+                      title={t('{weekday} until', { weekday: t(weekday) })}
                       value={to}
                       options={endTimes(from)}
                       onChange={(time) => change(weekday, { to: time })}
@@ -129,19 +139,19 @@ export function ScheduleScreen({
                       key={booking.id}
                       onPress={() => onOpenBooking(booking)}
                       accessibilityRole="button"
-                      accessibilityLabel={`${BOOKING_TYPES[type].name}, ${booking.time}: ${booking.customerName}, ${booking.job}`}
+                      accessibilityLabel={`${t(BOOKING_TYPES[type].name)}, ${t(booking.time)}: ${booking.customerName}, ${t(booking.job)}`}
                       style={({ pressed }) => [styles.booking, pressed && styles.pressed]}
                     >
                       <LockSolidIcon size={10} color={colors.green} />
                       <View style={styles.bookingText}>
                         <View style={styles.bookingTop}>
                           <AppText weight="semibold" style={styles.bookingTime}>
-                            {booking.time}
+                            {t(booking.time)}
                           </AppText>
                           <BookingTypeTag type={type} />
                         </View>
                         <AppText style={styles.bookingJob}>
-                          {withDots(`${booking.customerName} ▪ ${booking.job}`)}
+                          {withDots(`${booking.customerName} ▪ ${t(booking.job)}`)}
                         </AppText>
                       </View>
                       <ChevronRightIcon size={5.6} />
@@ -154,7 +164,7 @@ export function ScheduleScreen({
         </ScrollView>
         <View style={styles.saveBar}>
           <Button
-            label={saved ? 'Schedule saved' : 'Save schedule'}
+            label={saved ? t('Schedule saved') : t('Save schedule')}
             fontSize={11.8}
             onPress={() => {
               onSave(draft);

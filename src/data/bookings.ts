@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import {} from '../i18n';
 import { bookingTypeOf } from './bookingType';
 import { findRequest, type BookingRequest } from './requests';
 import { BOOKING_WEEK, fullDate, toMinutes, type TimeSlot } from './schedule';

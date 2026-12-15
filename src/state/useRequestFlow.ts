@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { t, tDay } from '../i18n';
 import type { ChatImage } from '../data/job';
 import type { AppNotification } from '../data/notifications';
 import {
@@ -32,7 +33,8 @@ export type NewNotification = Pick<
   'kind' | 'title' | 'lines' | 'action' | 'targetId'
 >;
 
-const inSentence = (slot: TimeSlot) => formatSlot(slot).replace(/^Today/, 'today');
+/** The time inside a sentence: "today, 4:00–5:00 PM". */
+const inSentence = (slot: TimeSlot) => formatSlot(slot).replace(t('Today'), t('today'));
 
 /**
  * From a new request to a confirmed booking:
@@ -62,7 +64,7 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         status: findRequest(id)?.slot ? 'priceAgreed' : 'confirmed',
         agreedPricePkr: amountPkr,
         offer: null,
-        messages: say(id, from, `Agreed, ${formatPkr(amountPkr)} works.`),
+        messages: say(id, from, t('Agreed, {price} works.', { price: formatPkr(amountPkr) })),
       });
 
     /** The customer accepted the worker's price: send a time next, or go if it is urgent. */
@@ -74,22 +76,22 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         slot
           ? {
               kind: 'priceAgreed',
-              title: `Price agreed: ${formatPkr(amountPkr)}`,
+              title: t('Price agreed: {price}', { price: formatPkr(amountPkr) }),
               lines: [
-                { text: `Now send a time to ${customerName}.`, strong: true },
+                { text: t('Now send a time to {customerName}.', { customerName }), strong: true },
                 { text: `${customerName} ▪ ${description}` },
               ],
-              action: 'Open chat',
+              action: t('Open chat'),
               targetId: id,
             }
           : {
               kind: 'bookingConfirmed',
-              title: 'Urgent booking confirmed',
+              title: t('Urgent booking confirmed'),
               lines: [
-                { text: 'Go as soon as you can.', strong: true },
+                { text: t('Go as soon as you can.'), strong: true },
                 { text: `${customerName} ▪ ${description}` },
               ],
-              action: 'View booking',
+              action: t('View booking'),
               targetId: id,
             },
       );
@@ -107,19 +109,23 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
       }
       patch(id, {
         offer: { from: 'customer', amountPkr: counter },
-        messages: say(id, 'customer', `Would ${formatPkr(counter)} work?`),
+        messages: say(id, 'customer', t('Would {price} work?', { price: formatPkr(counter) })),
       });
       notify({
         kind: 'counteroffer',
-        title: 'Customer sent a price counteroffer',
+        title: t('Customer sent a price counteroffer'),
         lines: [
           {
-            text: `${request.customerName} offered ${formatPkr(counter)} (Your offer: ${formatPkr(amountPkr)})`,
+            text: t('{customerName} offered {price} (Your offer: {price2})', {
+              customerName: request.customerName,
+              price: formatPkr(counter),
+              price2: formatPkr(amountPkr),
+            }),
             strong: true,
           },
-          { text: `${request.description} ▪ ${request.location}` },
+          { text: `${t(request.description)} ▪ ${request.location}` },
         ],
-        action: 'Open chat',
+        action: t('Open chat'),
         targetId: id,
       });
     };
@@ -137,9 +143,9 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         title,
         lines: [
           { text, strong: true },
-          { text: `${request.customerName} ▪ ${request.description}` },
+          { text: `${request.customerName} ▪ ${t(request.description)}` },
         ],
-        action: 'Open chat',
+        action: t('Open chat'),
         targetId: id,
       });
     };
@@ -161,8 +167,8 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
           patch(id, { status: 'ended', hold: null, missedReplies });
           notifyAboutTime(
             id,
-            'Request ended',
-            'The customer didn’t propose a time',
+            t('Request ended'),
+            t('The customer didn’t propose a time'),
             'requestEnded',
           );
           return;
@@ -170,10 +176,10 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         patch(id, { hold: { status: 'expired', refused }, missedReplies });
         notifyAboutTime(
           id,
-          'Customer did not propose a new time',
+          t('Customer did not propose a new time'),
           missedReplies === MAX_MISSED_REPLIES - 1
-            ? 'One more missed reply ends this request'
-            : 'Request again or contact support',
+            ? t('One more missed reply ends this request')
+            : t('Request again or contact support'),
         );
       }, NEW_TIME_LIMIT_MS);
 
@@ -184,9 +190,13 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         patch(id, {
           slot,
           hold: { status: 'proposed', refused },
-          messages: say(id, 'customer', `Could you do ${inSentence(slot)} instead?`),
+          messages: say(
+            id,
+            'customer',
+            t('Could you do {slot} instead?', { slot: inSentence(slot) }),
+          ),
         });
-        notifyAboutTime(id, 'Customer proposed a new time', formatSlot(slot));
+        notifyAboutTime(id, t('Customer proposed a new time'), formatSlot(slot));
       }, DEMO_NEW_TIME_MS);
     };
 
@@ -197,39 +207,44 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
       if (!request || session?.status !== 'priceAgreed' || session.proposal !== proposal) return;
 
       const demo = demoTimeReplies[id];
-      const ownTime =
-        session.slot !== null && formatSlot(proposal) === formatSlot(session.slot);
+      const ownTime = session.slot !== null && formatSlot(proposal) === formatSlot(session.slot);
       const demoSlots = demo?.notYet[session.notYetCount];
       if (demoSlots && !(ownTime && demo.approvesOwnTime)) {
         patch(id, {
           proposal: null,
           notYetCount: session.notYetCount + 1,
-          messages: say(id, 'customer', 'Not yet, that time doesn’t work for me.'),
+          messages: say(id, 'customer', t('Not yet, that time doesn’t work for me.')),
         });
         notifyAboutTime(
           id,
-          'Customer said “Not yet” to your time',
-          'They have to propose a new time now',
+          t('Customer said “Not yet” to your time'),
+          t('They have to propose a new time now'),
         );
         waitForNewTime(id, proposal, demoSlots);
         return;
       }
 
-      const when = proposal.day === 'Today' ? 'today' : `on ${proposal.day}`;
+      const when =
+        proposal.day === 'Today' ? t('today') : t('on {day}', { day: tDay(proposal.day) });
       patch(id, {
         status: 'confirmed',
         slot: proposal,
         proposal: null,
-        messages: say(id, 'customer', `That works for me, see you ${when}!`),
+        messages: say(id, 'customer', t('That works for me, see you {when}!', { when })),
       });
       notify({
         kind: 'scheduleAccepted',
-        title: 'Customer accepted the proposed schedule',
+        title: t('Customer accepted the proposed schedule'),
         lines: [
-          { text: `Booking scheduled for ${formatSlot(proposal)}`, strong: true },
-          { text: `${request.category} ▪ Booking #${request.jobNumber}` },
+          { text: t('Booking scheduled for {slot}', { slot: formatSlot(proposal) }), strong: true },
+          {
+            text: t('{category} ▪ Booking #{jobNumber}', {
+              category: t(request.category),
+              jobNumber: request.jobNumber,
+            }),
+          },
         ],
-        action: 'View booking',
+        action: t('View booking'),
         targetId: id,
       });
     };
@@ -243,7 +258,10 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
       showInterest: (id: string) => {
         const request = findRequest(id);
         if (!request || read(id)?.status !== 'new') return;
-        patch(id, { status: 'negotiating', messages: say(id, 'customer', request.firstMessage) });
+        patch(id, {
+          status: 'negotiating',
+          messages: say(id, 'customer', t(request.firstMessage)),
+        });
       },
       sendOffer: (id: string, amountPkr: number) => {
         const session = read(id);
@@ -255,8 +273,10 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
             id,
             'worker',
             isFirst
-              ? `Assalam o Alaikum! I can do the work. My offer is ${formatPkr(amountPkr)}.`
-              : `I can do it for ${formatPkr(amountPkr)}.`,
+              ? t('Assalam o Alaikum! I can do the work. My offer is {price}.', {
+                  price: formatPkr(amountPkr),
+                })
+              : t('I can do it for {price}.', { price: formatPkr(amountPkr) }),
           ),
         });
         later(() => customerAnswersOffer(id, isFirst), DEMO_PRICE_REPLY_MS);
@@ -272,7 +292,7 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         patch(id, {
           status: 'ended',
           offer: null,
-          messages: say(id, 'worker', 'Sorry, we can’t agree on a price.'),
+          messages: say(id, 'worker', t('Sorry, we can’t agree on a price.')),
         });
       },
       /** Sends a time to the customer. It is not confirmed until they accept it. */
@@ -285,7 +305,11 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         patch(id, {
           proposal,
           hold: null,
-          messages: say(id, 'worker', `Would ${inSentence(proposal)} work for you?`),
+          messages: say(
+            id,
+            'worker',
+            t('Would {slot} work for you?', { slot: inSentence(proposal) }),
+          ),
         });
         later(() => customerAnswersTime(id, proposal), DEMO_TIME_REPLY_MS);
       },
@@ -296,7 +320,11 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         patch(id, {
           status: 'confirmed',
           hold: null,
-          messages: say(id, 'worker', `${formatSlot(session.slot)} works for me. See you then.`),
+          messages: say(
+            id,
+            'worker',
+            t('{slot} works for me. See you then.', { slot: formatSlot(session.slot) }),
+          ),
         });
       },
       askForAnotherTime: (id: string) => {
@@ -306,7 +334,7 @@ export function useRequestFlow(notify: (notification: NewNotification) => void) 
         const demoSlots = demoTimeReplies[id]?.notYet[session.notYetCount - 1] ?? [];
         const answered = demoSlots.findIndex((slot) => formatSlot(slot) === asked);
         patch(id, {
-          messages: say(id, 'worker', 'I’m not free then. Please suggest another time.'),
+          messages: say(id, 'worker', t('I’m not free then. Please suggest another time.')),
         });
         waitForNewTime(id, session.hold.refused, demoSlots.slice(answered + 1));
       },

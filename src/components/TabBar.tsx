@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles } from '../theme';
 import type { MainTab } from './BottomTabBar';
 import { AppText } from './AppText';
@@ -62,7 +63,9 @@ export function TabBar({ active, requestCount = 0, onTabPress }: Props) {
             onPress={() => onTabPress(key)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            accessibilityLabel={count > 0 ? `${label}, ${count} new` : label}
+            accessibilityLabel={
+              count > 0 ? t('{label}, {count} new', { label: t(label), count }) : t(label)
+            }
             style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
           >
             <View style={styles.icon}>
@@ -80,7 +83,7 @@ export function TabBar({ active, requestCount = 0, onTabPress }: Props) {
               numberOfLines={1}
               style={[styles.label, lit && styles.labelLit]}
             >
-              {label}
+              {t(label)}
             </AppText>
           </Pressable>
         );

@@ -1,8 +1,9 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import { t } from '../i18n';
 import { bySchedule } from '../data/bookings';
 import { bookingTypeOf, type BookingType } from '../data/bookingType';
-import { sampleMessages, type ChatMessage, type JobStage } from '../data/job';
+import { sampleConversation, type ChatMessage, type JobStage } from '../data/job';
 import { requestPath, sampleRequests, type RequestStatus } from '../data/requests';
 import { toMinutes } from '../data/schedule';
 import { ADMIN_SUPPORT_NAME, describeQuery } from '../data/support';
@@ -70,7 +71,7 @@ export function useChats() {
       id: request.id,
       name: request.customerName,
       avatar: request.avatar,
-      subject: request.description,
+      subject: t(request.description),
       type: bookingTypeOf(request.slot !== null),
       status,
       last: session.messages.at(-1) ?? null,
@@ -95,13 +96,13 @@ export function useChats() {
   }
   for (const booking of [...bookings].sort(bySchedule)) {
     const { stage, sent } = sessionFor(booking.id);
-    const earlier = requestSessions[booking.id]?.messages ?? sampleMessages[booking.id] ?? [];
+    const earlier = requestSessions[booking.id]?.messages ?? sampleConversation(booking.id);
     chats.push({
       kind: 'customer',
       id: booking.id,
       name: booking.customerName,
       avatar: booking.avatar,
-      subject: booking.job,
+      subject: t(booking.job),
       type: bookingTypeOf(!booking.urgent),
       status: JOB_STATUS[stage],
       last: sent.at(-1) ?? earlier.at(-1) ?? null,

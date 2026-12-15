@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import { t } from '../i18n';
 import type { ChatMessage } from './job';
 import { formatSlot, type TimeSlot } from './schedule';
 
@@ -49,14 +50,15 @@ export const MAX_MISSED_REPLIES = 3;
 export const SUPPORT_AFTER_NOT_YET = 3;
 
 /** What happens after the customer answers "Not yet" to `refused`, a time the worker sent. */
-export type TimeHold = { refused: TimeSlot } & (
+export type TimeHold = { refused: TimeSlot } &
   /** The customer has until `deadline` to propose a new time. */
-  | { status: 'waiting'; deadline: number }
-  /** The worker has to answer the customer's new time, which is the session's `slot`. */
-  | { status: 'proposed' }
-  /** The customer let the time run out. */
-  | { status: 'expired' }
-);
+  (
+    | { status: 'waiting'; deadline: number }
+    /** The worker has to answer the customer's new time, which is the session's `slot`. */
+    | { status: 'proposed' }
+    /** The customer let the time run out. */
+    | { status: 'expired' }
+  );
 
 export type RequestSession = {
   status: RequestStatus;
@@ -75,7 +77,7 @@ export type RequestSession = {
   messages: ChatMessage[];
 };
 
-export const requestedTime = (slot: TimeSlot | null) => (slot ? formatSlot(slot) : 'Immediate');
+export const requestedTime = (slot: TimeSlot | null) => (slot ? formatSlot(slot) : t('Immediate'));
 
 const aliKhan = {
   customerName: 'Ali Khan',
@@ -154,9 +156,9 @@ export const sampleRequestSessions = (): Record<string, RequestSession> => {
       status: 'negotiating',
       offer: { from: 'customer', amountPkr: 2200 },
       messages: [
-        { id: 'c1', from: 'customer', text: countered.firstMessage, time: '4:02 PM' },
-        { id: 'c2', from: 'worker', text: 'I can do it for PKR 2,500.', time: '4:04 PM' },
-        { id: 'c3', from: 'customer', text: 'Would PKR 2,200 work?', time: '4:05 PM' },
+        { id: 'c1', from: 'customer', text: t(countered.firstMessage), time: '4:02 PM' },
+        { id: 'c2', from: 'worker', text: t('I can do it for PKR 2,500.'), time: '4:04 PM' },
+        { id: 'c3', from: 'customer', text: t('Would PKR 2,200 work?'), time: '4:05 PM' },
       ],
     },
   };

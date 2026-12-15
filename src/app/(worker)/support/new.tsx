@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { useLanguage } from '../../../i18n';
 import { SupportScreen } from '../../../screens/SupportScreen';
 import { SupportSentScreen } from '../../../screens/SupportSentScreen';
 import { useWorker } from '../../../state/WorkerProvider';
@@ -7,6 +8,7 @@ import { goBack, openTab } from '../../../utils/navigation';
 
 /** One route for the form and its confirmation: going back skips the sent form. */
 export default function NewSupportQueryRoute() {
+  useLanguage();
   const { supportQueries, submitQuery } = useWorker();
   const [queryId, setQueryId] = useState<string | null>(null);
   const query = supportQueries.find(({ id }) => id === queryId);

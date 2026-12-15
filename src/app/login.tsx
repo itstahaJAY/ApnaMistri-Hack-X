@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { t, useLanguage } from '../i18n';
 import { AccountStatusScreen } from '../screens/AccountStatusScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import type { Restriction } from '../services/auth';
@@ -14,6 +15,7 @@ const ERRORS = {
 
 /** Login, and the account status when the worker is not let in. */
 export default function LoginRoute() {
+  useLanguage();
   const { login, sessionEnd, clearSessionEnd } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
@@ -31,7 +33,7 @@ export default function LoginRoute() {
     const result = await login(identifier, password);
     setBusy(false);
     if (result.kind === 'restricted') setRestriction(result.restriction);
-    else if (result.kind !== 'signedIn') setError(ERRORS[result.kind]);
+    else if (result.kind !== 'signedIn') setError(t(ERRORS[result.kind]));
   };
 
   if (restriction) {
@@ -55,7 +57,9 @@ export default function LoginRoute() {
       password={password}
       onChangeIdentifier={setIdentifier}
       onChangePassword={setPassword}
-      notice={sessionEnd?.kind === 'expired' ? 'Your session has ended. Please log in again.' : null}
+      notice={
+        sessionEnd?.kind === 'expired' ? t('Your session has ended. Please log in again.') : null
+      }
       error={error}
       busy={busy}
       onSubmit={submit}

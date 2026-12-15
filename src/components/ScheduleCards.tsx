@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { t, tDay } from '../i18n';
 import { formatSlot, type TimeSlot } from '../data/schedule';
 import { colors, createStyles, radii } from '../theme';
 import { AppText } from './AppText';
@@ -24,18 +25,20 @@ export function SchedulePendingCard({ slot, conflict, onSend, onPropose }: Pendi
         <CalendarClockIcon size={18} color={colors.green} />
         <View style={styles.pendingText}>
           <AppText weight="semibold" style={styles.title}>
-            Schedule pending
+            {t('Schedule pending')}
           </AppText>
-          <AppText style={styles.text}>Customer requested {formatSlot(slot)}</AppText>
+          <AppText style={styles.text}>
+            {t('Customer requested {slot}', { slot: formatSlot(slot) })}
+          </AppText>
         </View>
       </View>
       <AppText style={styles.text}>
-        {conflict ?? 'The booking is confirmed after the customer approves the time.'}
+        {conflict ?? t('The booking is confirmed after the customer approves the time.')}
       </AppText>
       <View style={styles.actions}>
         {conflict ? null : (
           <Button
-            label="Send this time"
+            label={t('Send this time')}
             size="pill"
             fontSize={9.8}
             onPress={onSend}
@@ -43,7 +46,7 @@ export function SchedulePendingCard({ slot, conflict, onSend, onPropose }: Pendi
           />
         )}
         <Button
-          label="Propose another time"
+          label={t('Propose another time')}
           size="pill"
           variant={conflict ? 'solid' : 'outline'}
           fontSize={9.8}
@@ -62,20 +65,22 @@ export function TimeProposalCard({ slot, service }: { slot: TimeSlot; service: s
       <View style={styles.proposalTop}>
         <ClockIcon size={12.4} color={colors.avatarRing} />
         <AppText weight="semibold" style={styles.proposalTitle}>
-          Time proposal — awaiting customer
+          {t('Time proposal — awaiting customer')}
         </AppText>
         <View style={styles.badge}>
           <AppText weight="semibold" numberOfLines={1} style={styles.badgeText}>
-            Pending
+            {t('Pending')}
           </AppText>
         </View>
       </View>
       <View style={styles.proposalBody}>
         <AppText weight="semibold" style={styles.slot}>
-          {slot.day}, {slot.from} – {slot.to}
+          {tDay(slot.day)}, {slot.from} – {slot.to}
         </AppText>
         <AppText style={styles.text}>
-          Proposed by you for the {service.toLowerCase()} service. Not confirmed yet.
+          {t('Proposed by you for the {service} service. Not confirmed yet.', {
+            service: t(service),
+          })}
         </AppText>
       </View>
     </View>

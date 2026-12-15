@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles, radii, spacing } from '../theme';
 import { AppText } from './AppText';
 import { HeaderArt } from './HeaderArt';
@@ -25,7 +26,7 @@ export function TitleHeader({ title, onBack, right }: Props) {
             onPress={onBack}
             hitSlop={18}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('Go back')}
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}
           >
             <BackIcon size={7.6} />
@@ -66,7 +67,12 @@ export function HeaderLink({ label, onPress }: { label: string; onPress: () => v
 export function HeaderPill({ label }: { label: string }) {
   return (
     <View style={styles.pill}>
-      <AppText numberOfLines={1} maxFontSizeMultiplier={1.1} weight="medium" style={styles.pillLabel}>
+      <AppText
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.1}
+        weight="medium"
+        style={styles.pillLabel}
+      >
         {label}
       </AppText>
     </View>

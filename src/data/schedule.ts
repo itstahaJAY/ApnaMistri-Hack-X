@@ -1,3 +1,5 @@
+import { t, tDay } from '../i18n';
+
 /** A day and time range, e.g. { day: 'Today', from: '4:00 PM', to: '5:00 PM' }. */
 export type TimeSlot = { day: string; from: string; to: string };
 
@@ -48,13 +50,11 @@ export function toMinutes(time: string) {
 /** "Monday, 2:00–6:00 PM" or "Monday, 9:00 AM–1:00 PM" */
 export function formatSlot({ day, from, to }: TimeSlot) {
   const [start, half] = from.split(' ');
-  return `${day}, ${to.endsWith(half) ? start : from}–${to}`;
+  return `${tDay(day)}, ${to.endsWith(half) ? start : from}–${to}`;
 }
 
 export const slotsOverlap = (a: TimeSlot, b: TimeSlot) =>
-  a.day === b.day &&
-  toMinutes(a.from) < toMinutes(b.to) &&
-  toMinutes(b.from) < toMinutes(a.to);
+  a.day === b.day && toMinutes(a.from) < toMinutes(b.to) && toMinutes(b.from) < toMinutes(a.to);
 
 export type DayHours = { working: boolean; from: string; to: string };
 export type Availability = Record<Weekday, DayHours>;
@@ -83,8 +83,11 @@ export function describeAvailability(availability: Availability) {
     if (previous?.hours === hours && previous.last === WEEKDAYS[index - 1]) previous.last = day;
     else groups.push({ first: day, last: day, hours });
   });
-  if (groups.length === 0) return 'No working days';
+  if (groups.length === 0) return t('No working days');
   return groups
-    .map(({ first, last, hours }) => `${first === last ? first : `${first}–${last}`}, ${hours}`)
+    .map(
+      ({ first, last, hours }) =>
+        `${first === last ? t(first) : `${t(first)}–${t(last)}`}, ${hours}`,
+    )
     .join('; ');
 }

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { ActionCard } from '../components/ActionCard';
 import { AppText } from '../components/AppText';
 import { BookingTypeTag } from '../components/BookingTypeTag';
@@ -52,11 +53,12 @@ type Props = {
 function statusText({ status, agreedPricePkr }: RequestSession, estimatePkr: number) {
   if (status === 'ended') {
     return agreedPricePkr === null
-      ? 'Negotiation ended · No price agreed'
-      : 'Request ended · No time agreed';
+      ? t('Negotiation ended · No price agreed')
+      : t('Request ended · No time agreed');
   }
-  if (agreedPricePkr === null) return `Starting price: ${formatPkr(estimatePkr)} · Not agreed yet`;
-  return `Price agreed: ${formatPkr(agreedPricePkr)} · Schedule pending`;
+  if (agreedPricePkr === null)
+    return t('Starting price: {price} · Not agreed yet', { price: formatPkr(estimatePkr) });
+  return t('Price agreed: {price} · Schedule pending', { price: formatPkr(agreedPricePkr) });
 }
 
 /** Price, then time: both have to be agreed before the booking is confirmed. */
@@ -98,15 +100,18 @@ export function NegotiationScreen({
           >
             {request.customerName}
           </AppText>
-          <View style={styles.online} accessible accessibilityLabel="Online" />
+          <View style={styles.online} accessible accessibilityLabel={t('Online')} />
         </View>
         <AppText numberOfLines={1} style={chatHeaderText.detail}>
-          Customer · {request.category} (Job #{request.jobNumber})
+          {t('Customer · {category} (Job #{jobNumber})', {
+            category: t(request.category),
+            jobNumber: request.jobNumber,
+          })}
         </AppText>
         <View style={styles.tags}>
           <View style={styles.statusPill}>
             <AppText weight="semibold" style={styles.statusLabel}>
-              Price Negotiation
+              {t('Price Negotiation')}
             </AppText>
           </View>
           <BookingTypeTag type={bookingTypeOf(request.slot !== null)} style={styles.typeTag} />
@@ -133,7 +138,7 @@ export function NegotiationScreen({
             <View style={styles.detailRow}>
               <CalendarOutlineIcon size={12} mark="dots" />
               <AppText style={styles.detailText}>
-                {request.service} · {request.description}
+                {t(request.service)} · {t(request.description)}
               </AppText>
             </View>
           </Card>
@@ -163,7 +168,9 @@ export function NegotiationScreen({
             {negotiating && offer?.from === 'worker' ? (
               <SystemPill
                 icon={<HourglassIcon size={8.6} color={colors.textGreen} />}
-                text={`Offer sent: ${formatPkr(offer.amountPkr)} ▪ Waiting for customer`}
+                text={t('Offer sent: {price} ▪ Waiting for customer', {
+                  price: formatPkr(offer.amountPkr),
+                })}
               />
             ) : null}
             {negotiating && offer?.from !== 'worker' ? (
@@ -182,8 +189,8 @@ export function NegotiationScreen({
                 icon={<LockSolidIcon size={8.4} />}
                 text={
                   timedOut
-                    ? 'This chat is closed because no time was proposed.'
-                    : 'This chat is closed because no price was agreed.'
+                    ? t('This chat is closed because no time was proposed.')
+                    : t('This chat is closed because no price was agreed.')
                 }
               />
             ) : null}
@@ -209,9 +216,9 @@ export function NegotiationScreen({
             ) : proposal ? (
               <ActionCard
                 icon={<CalendarClockIcon size={18} color={colors.green} />}
-                title="Waiting for the customer"
-                text={`They have to approve ${formatSlot(proposal)}.`}
-                action="Change time"
+                title={t('Waiting for the customer')}
+                text={t('They have to approve {slot}.', { slot: formatSlot(proposal) })}
+                action={t('Change time')}
                 fontSize={9.6}
                 trailing={<ArrowRightIcon size={8.8} />}
                 onPress={() => setSheetOpen(true)}
@@ -230,9 +237,12 @@ export function NegotiationScreen({
           <View style={styles.pinned}>
             <ActionCard
               icon={<LockSolidIcon size={13} />}
-              title="Request ended"
-              text={`${request.customerName} missed ${session.missedReplies} replies. This doesn’t count against you.`}
-              action="Contact support"
+              title={t('Request ended')}
+              text={t(
+                '{customerName} missed {missedReplies} replies. This doesn’t count against you.',
+                { customerName: request.customerName, missedReplies: session.missedReplies },
+              )}
+              action={t('Contact support')}
               fontSize={9.6}
               onPress={onContactSupport}
             />
@@ -281,7 +291,12 @@ const styles = createStyles({
   statusLabel: { fontSize: 10.3, lineHeight: 14, color: colors.textGreen },
 
   content: { paddingTop: 17.2, paddingBottom: 10 },
-  details: { marginHorizontal: spacing.page, paddingVertical: 10.8, paddingHorizontal: 11, gap: 3.8 },
+  details: {
+    marginHorizontal: spacing.page,
+    paddingVertical: 10.8,
+    paddingHorizontal: 11,
+    gap: 3.8,
+  },
   detailRow: { minHeight: 16, flexDirection: 'row', alignItems: 'center', gap: 8.4 },
   detailText: { flexShrink: 1, fontSize: 11.1, lineHeight: 16 },
   agreed: {

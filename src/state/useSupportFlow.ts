@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 
+import { t } from '../i18n';
 import type { ChatImage } from '../data/job';
 import { describeQuery, type SupportQuery, type SupportQueryDraft } from '../data/support';
 import { useRecords, useTimers } from './hooks';
@@ -32,18 +33,21 @@ export function useSupportFlow(notify: (notification: NewNotification) => void) 
         messages: [
           createMessage(
             'admin',
-            `Hello, this is Apna Mistri Admin Support. We have accepted your query about “${query.category}”. Please share anything else we should know.`,
+            t(
+              'Hello, this is Apna Mistri Admin Support. We have accepted your query about “{category}”. Please share anything else we should know.',
+              { category: t(query.category) },
+            ),
           ),
         ],
       });
       notify({
         kind: 'supportAccepted',
-        title: 'Admin accepted your support query',
+        title: t('Admin accepted your support query'),
         lines: [
-          { text: 'You can now chat with Apna Mistri Admin Support.', strong: true },
+          { text: t('You can now chat with Apna Mistri Admin Support.'), strong: true },
           { text: describeQuery(query) },
         ],
-        action: 'Open chat',
+        action: t('Open chat'),
         targetId: id,
       });
     };
@@ -79,14 +83,14 @@ export function useSupportFlow(notify: (notification: NewNotification) => void) 
           if (!current) return;
           const reply = createMessage(
             'admin',
-            'Thank you. We have noted this and will update you in this chat.',
+            t('Thank you. We have noted this and will update you in this chat.'),
           );
           patch(id, { messages: [...current.messages, reply] });
           notify({
             kind: 'supportMessage',
-            title: 'New message from Admin Support',
+            title: t('New message from Admin Support'),
             lines: [{ text: reply.text, strong: true }, { text: describeQuery(current) }],
-            action: 'Reply',
+            action: t('Reply'),
             targetId: id,
           });
         }, DEMO_ADMIN_REPLY_MS);

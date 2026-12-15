@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
 
+import { t } from '../i18n';
 import { colors, createStyles, radii } from '../theme';
 import { AppText } from './AppText';
 import { OptionSheet } from './OptionSheet';
@@ -33,8 +34,8 @@ export function SelectField<T extends string>({
         onPress={() => setOpen(true)}
         hitSlop={large ? 0 : { top: 3, bottom: 3 }}
         accessibilityRole="button"
-        accessibilityLabel={`${title}: ${value}`}
-        accessibilityHint="Opens a list of options"
+        accessibilityLabel={`${title}: ${t(value)}`}
+        accessibilityHint={t('Opens a list of options')}
         style={({ pressed }) => [
           styles.field,
           large && styles.large,
@@ -44,7 +45,7 @@ export function SelectField<T extends string>({
       >
         {icon}
         <AppText numberOfLines={2} style={[styles.value, large && styles.valueLarge]}>
-          {value}
+          {t(value)}
         </AppText>
         <ChevronDownIcon size={large ? 11.4 : 8.8} />
       </Pressable>

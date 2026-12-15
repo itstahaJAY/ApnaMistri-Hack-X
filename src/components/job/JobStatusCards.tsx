@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Image, View } from 'react-native';
 
+import { t, tDay } from '../../i18n';
 import type { Booking } from '../../data/bookings';
 import { BOOKING_TYPES } from '../../data/bookingType';
 import type { JobSession } from '../../data/job';
@@ -35,8 +36,8 @@ export function BookingSummaryCard({
         <CheckCircleIcon size={13.4} color={colors.green} tick={colors.creamEdge} />
         <AppText weight="bold" style={styles.summaryTitle}>
           {booking.urgent
-            ? `Agreed Price: ${formatPkr(booking.agreedPricePkr)} · Confirmed`
-            : 'Scheduled booking confirmed'}
+            ? t('Agreed Price: {price} · Confirmed', { price: formatPkr(booking.agreedPricePkr) })
+            : t('Scheduled booking confirmed')}
         </AppText>
         {completed ? (
           <CheckCircleIcon size={13.4} color={colors.green} tick={colors.creamEdge} />
@@ -47,8 +48,12 @@ export function BookingSummaryCard({
       <AppText weight="medium" style={styles.summaryText}>
         {withDots(
           booking.urgent
-            ? `${BOOKING_TYPES.urgent.name} ▪ ${booking.time}`
-            : `Agreed Price: ${formatPkr(booking.agreedPricePkr)} ▪ Scheduled time: ${firstPart(booking.date)}, ${booking.time}`,
+            ? `${t(BOOKING_TYPES.urgent.name)} ▪ ${t(booking.time)}`
+            : t('Agreed Price: {price} ▪ Scheduled time: {day}, {time}', {
+                price: formatPkr(booking.agreedPricePkr),
+                day: tDay(firstPart(booking.date)),
+                time: booking.time,
+              }),
         )}
       </AppText>
       <View style={styles.summaryPlace}>
@@ -71,7 +76,7 @@ export function ArrivalMapCard({ location }: { location: string }) {
           source={require('../../../assets/worker/map.jpg')}
           style={styles.mapImage}
           resizeMode="cover"
-          accessibilityLabel={`Map of ${area}`}
+          accessibilityLabel={t('Map of {area}', { area })}
         />
         <View style={styles.mapPin}>
           <PinIcon size={14} />
@@ -82,14 +87,14 @@ export function ArrivalMapCard({ location }: { location: string }) {
         <View style={styles.mapChip}>
           <View style={styles.mapDot} />
           <AppText weight="semibold" style={styles.mapChipText}>
-            Arrived at {area}
+            {t('Arrived at {area}', { area })}
           </AppText>
         </View>
       </View>
       <View style={styles.mapFooter}>
         <PinIcon size={8} color={colors.iconGrey} />
         <AppText style={styles.mapFooterText}>
-          {withDots('You’ve reached the customer ▪ Location sharing stopped')}
+          {withDots(t('You’ve reached the customer ▪ Location sharing stopped'))}
         </AppText>
       </View>
     </View>
@@ -104,7 +109,9 @@ function useElapsed({ elapsed, runningSince }: JobSession) {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [runningSince]);
-  return elapsed + (runningSince === null ? 0 : Math.max(0, Math.floor((now - runningSince) / 1000)));
+  return (
+    elapsed + (runningSince === null ? 0 : Math.max(0, Math.floor((now - runningSince) / 1000)))
+  );
 }
 
 export function InProgressCard({
@@ -120,13 +127,13 @@ export function InProgressCard({
       <View style={styles.progressTitleRow}>
         <TimerActiveIcon size={22.4} />
         <AppText weight="semibold" accessibilityRole="header" style={styles.progressTitle}>
-          Job in progress
+          {t('Job in progress')}
         </AppText>
       </View>
       <View style={styles.progressRow}>
         <View style={styles.progressBody}>
           <AppText weight="semibold" style={styles.elapsedLabel}>
-            Elapsed:
+            {t('Elapsed:')}
           </AppText>
           <View style={styles.elapsedRow}>
             <StopwatchIcon size={17.2} color={colors.avatarRing} />
@@ -141,7 +148,7 @@ export function InProgressCard({
           </View>
         </View>
         <Button
-          label="Request job completion"
+          label={t('Request job completion')}
           size="pill"
           fontSize={10.3}
           trailing={<ArrowRightIcon size={9.4} />}
@@ -149,9 +156,14 @@ export function InProgressCard({
         />
       </View>
       <AppText style={styles.started}>
-        {withDots(`Timer started at ${session.startedAt} ▪ ${session.startedDay}`)}
+        {withDots(
+          t('Timer started at {startedAt} ▪ {startedDay}', {
+            startedAt: session.startedAt,
+            startedDay: tDay(session.startedDay),
+          }),
+        )}
       </AppText>
-      <Footer>The job is marked as completed once the customer confirms.</Footer>
+      <Footer>{t('The job is marked as completed once the customer confirms.')}</Footer>
     </View>
   );
 }
@@ -177,12 +189,12 @@ export function CompletionRequestedCard({
         <View style={styles.cornerTab}>
           <HourglassIcon size={8.6} />
           <AppText weight="semibold" style={styles.cornerTabText}>
-            Completion requested
+            {t('Completion requested')}
           </AppText>
         </View>
         <View style={styles.awaitingPill}>
           <AppText weight="semibold" numberOfLines={1} style={styles.awaitingText}>
-            Awaiting Customer
+            {t('Awaiting Customer')}
           </AppText>
           <TickIcon size={9.4} color={colors.textMuted} />
         </View>
@@ -191,16 +203,18 @@ export function CompletionRequestedCard({
         <ClipboardClockIcon size={25} color={colors.brown} solidClock={false} />
         <View style={styles.requestedBody}>
           <AppText weight="semibold" style={styles.duration}>
-            Job Duration: {formatTimer(session.elapsed)}
+            {t('Job Duration: {duration}', { duration: formatTimer(session.elapsed) })}
           </AppText>
           <AppText style={styles.recorded}>
-            Total recorded time: {formatDuration(session.elapsed)}
+            {t('Total recorded time: {duration}', { duration: formatDuration(session.elapsed) })}
           </AppText>
         </View>
       </View>
       <Footer>
-        Waiting for {customerName} to confirm completion. Once accepted, the job will be marked as
-        completed.
+        {t(
+          'Waiting for {customerName} to confirm completion. Once accepted, the job will be marked as completed.',
+          { customerName },
+        )}
       </Footer>
     </View>
   );
@@ -221,29 +235,31 @@ export function JobCompletedCard({
         </View>
         <View style={styles.completedBody}>
           <AppText weight="semibold" accessibilityRole="header" style={styles.completedTitle}>
-            Job completed
+            {t('Job completed')}
           </AppText>
           <AppText weight="semibold" style={styles.completedStrong}>
-            Duration: {formatTimer(session.elapsed)}
+            {t('Duration: {duration}', { duration: formatTimer(session.elapsed) })}
           </AppText>
           <AppText style={styles.completedText}>
-            Total recorded time: {formatDuration(session.elapsed)}
+            {t('Total recorded time: {duration}', { duration: formatDuration(session.elapsed) })}
           </AppText>
           <AppText weight="semibold" style={styles.completedStrong}>
-            Payment agreed: {formatPkr(agreedPricePkr)}
+            {t('Payment agreed: {price}', { price: formatPkr(agreedPricePkr) })}
           </AppText>
           <AppText style={styles.completedText}>
-            Customer confirmed completion at {session.completedAt}
+            {t('Customer confirmed completion at {completedAt}', {
+              completedAt: session.completedAt,
+            })}
           </AppText>
         </View>
         <View style={styles.confirmedPill}>
           <AppText weight="medium" numberOfLines={1} style={styles.confirmedText}>
-            Confirmed
+            {t('Confirmed')}
           </AppText>
           <TickIcon size={9.6} color={colors.creamText} />
         </View>
       </View>
-      <Footer>Earnings added to your wallet. Thank you for your work!</Footer>
+      <Footer>{t('Added to your earnings. Thank you for your work!')}</Footer>
     </View>
   );
 }

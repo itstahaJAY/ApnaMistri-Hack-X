@@ -93,3 +93,12 @@ Registration happens on a website, not in the app (product owner, Dec 15, 2026).
 - **Services:** workers and customers use the same seven: Plumber, Electrician, Carpenter, Painter, AC Technician, Mason, Repair & Maintenance. The list is in `TRADES` in `src/data/profile.ts`, in the registration form and in the Customer app's `src/data/categories.ts`. Change all three together, and use the same names on the server.
 
 The Admin dashboard prototype doesn't fully match yet: it says "Accepted" where the app expects `approved`, has no way to suspend a worker, and one sample support reply tells workers to re-upload their CNIC inside the app, while that now happens on the website.
+
+## 6. Language
+
+The app is in English and Roman Urdu (`src/i18n/`). The choice is saved on the phone only.
+
+- **Server values stay English:** categories, trades, statuses and support topics are sent and stored with their English names; the app translates them when it shows them.
+- **Notifications and system messages:** now the app writes them itself, in the chosen language. The server should store the language of each account, so that push notifications arrive in it.
+- **What people type** (messages, job descriptions, names, addresses, the admin's reason) is never translated. Only the sample texts have a translation.
+- **Registration page:** the app opens it with `?lang=en` or `?lang=ur`. Keep that parameter on the official website.

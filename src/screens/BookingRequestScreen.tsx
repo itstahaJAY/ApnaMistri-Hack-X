@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BookingTypeTag } from '../components/BookingTypeTag';
 import { Button } from '../components/Button';
@@ -60,9 +61,9 @@ export function BookingRequestScreen({
   return (
     <View style={styles.screen}>
       <TitleHeader
-        title="Booking Request"
+        title={t('Booking Request')}
         onBack={onBack}
-        right={request ? <HeaderPill label="New request" /> : null}
+        right={request ? <HeaderPill label={t('New request')} /> : null}
       />
       <View style={styles.body}>
         <ScreenBackground />
@@ -74,31 +75,43 @@ export function BookingRequestScreen({
                   <View style={styles.chip}>
                     <View style={styles.chipDot} />
                     <AppText weight="semibold" style={styles.chipLabel}>
-                      New request
+                      {t('New request')}
                     </AppText>
                   </View>
-                  <BookingTypeTag type={bookingTypeOf(request.slot !== null)} style={styles.typeTag} />
+                  <BookingTypeTag
+                    type={bookingTypeOf(request.slot !== null)}
+                    style={styles.typeTag}
+                  />
                 </View>
                 <AppText weight="semibold" style={styles.summaryTitle}>
                   {withDots(
-                    `Received ${request.received} ▪ ${BOOKING_TYPES[bookingTypeOf(request.slot !== null)].name}`,
+                    t('Received {received} ▪ {name}', {
+                      received: t(request.received),
+                      name: t(BOOKING_TYPES[bookingTypeOf(request.slot !== null)].name),
+                    }),
                   )}
                 </AppText>
                 <AppText style={styles.summaryNote}>
-                  {request.slot ? 'Customer requested time slot' : 'Customer needs help right away'}
+                  {request.slot
+                    ? t('Customer requested time slot')
+                    : t('Customer needs help right away')}
                 </AppText>
               </Card>
 
               <Card style={styles.facts}>
-                <Fact icon={<WrenchIcon size={15} />} label="Category" value={request.category} />
+                <Fact
+                  icon={<WrenchIcon size={15} />}
+                  label={t('Category')}
+                  value={t(request.category)}
+                />
                 <Fact
                   icon={<CalendarClockIcon size={16} />}
-                  label="Requested time"
+                  label={t('Requested time')}
                   value={requestedTime(request.slot)}
                 />
                 <Fact
                   icon={<PinOutlineIcon size={13} />}
-                  label="Location"
+                  label={t('Location')}
                   value={request.location}
                 />
               </Card>
@@ -108,34 +121,36 @@ export function BookingRequestScreen({
                   <PriceTagIcon size={16.4} />
                 </IconCircle>
                 <View style={styles.factText}>
-                  <AppText style={styles.priceNote}>ML estimated starting price</AppText>
+                  <AppText style={styles.priceNote}>{t('ML estimated starting price')}</AppText>
                   <AppText weight="semibold" style={styles.priceValue}>
                     {request.estimateMaxPkr
                       ? `${formatPkr(request.estimatePkr)} – ${formatPkr(request.estimateMaxPkr).replace('PKR ', '')}`
                       : formatPkr(request.estimatePkr)}
                   </AppText>
-                  <AppText style={styles.priceNote}>Default opening offer for negotiation</AppText>
+                  <AppText style={styles.priceNote}>
+                    {t('Default opening offer for negotiation')}
+                  </AppText>
                 </View>
               </Card>
 
               <Card style={styles.description}>
                 <AppText weight="semibold" style={styles.descriptionTitle}>
-                  Job Description
+                  {t('Job Description')}
                 </AppText>
                 <View style={styles.descriptionBox}>
-                  <AppText style={styles.descriptionText}>{request.description}</AppText>
+                  <AppText style={styles.descriptionText}>{t(request.description)}</AppText>
                 </View>
               </Card>
 
               <View style={styles.note}>
                 <InfoIcon size={14.8} color={colors.confirmedIcon} />
                 <AppText style={styles.noteText}>
-                  Showing interest starts price negotiation; it does not confirm the booking.
+                  {t('Showing interest starts price negotiation; it does not confirm the booking.')}
                 </AppText>
               </View>
 
-              <Button label="Interested" onPress={onInterested} style={styles.primary} />
-              <Button label="Not Interested" variant="outline" onPress={onNotInterested} />
+              <Button label={t('Interested')} onPress={onInterested} style={styles.primary} />
+              <Button label={t('Not Interested')} variant="outline" onPress={onNotInterested} />
             </>
           ) : (
             <Card style={styles.empty}>
@@ -144,11 +159,7 @@ export function BookingRequestScreen({
           )}
         </ScrollView>
       </View>
-      <TabBar
-        active="requests"
-        requestCount={requestCount}
-        onTabPress={onTabPress}
-      />
+      <TabBar active="requests" requestCount={requestCount} onTabPress={onTabPress} />
     </View>
   );
 }

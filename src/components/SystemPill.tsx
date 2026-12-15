@@ -12,7 +12,10 @@ export function SystemPill({ icon, text, strong = false }: Props) {
   return (
     <View style={[styles.pill, strong && styles.pillStrong]}>
       {icon}
-      <AppText weight={strong ? 'semibold' : 'regular'} style={[styles.text, strong && styles.strong]}>
+      <AppText
+        weight={strong ? 'semibold' : 'regular'}
+        style={[styles.text, strong && styles.strong]}
+      >
         {withDots(text)}
       </AppText>
     </View>

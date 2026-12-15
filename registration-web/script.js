@@ -61,8 +61,8 @@ document.querySelectorAll('[data-show]').forEach((button) => {
     const input = button.previousElementSibling;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    button.textContent = show ? 'Hide' : 'Show';
-    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    button.textContent = t(show ? 'Hide' : 'Show');
+    button.setAttribute('aria-label', t(show ? 'Hide password' : 'Show password'));
   });
 });
 
@@ -87,7 +87,7 @@ document.querySelectorAll('[data-upload]').forEach((box) => {
     } else {
       view.innerHTML = empty;
     }
-    action.textContent = url ? 'Change photo' : 'Add photo';
+    action.textContent = t(url ? 'Change photo' : 'Add photo');
   });
 });
 
@@ -111,7 +111,7 @@ const RULES = {
 function problemOf(input) {
   if (input.type === 'file') {
     const file = input.files[0];
-    if (!file) return `Add ${input.dataset.label}`;
+    if (!file) return input.dataset.missing;
     return file.type.startsWith('image/') ? '' : 'Choose an image';
   }
   // A password may contain spaces, so it is the only value that is not trimmed.
@@ -133,7 +133,7 @@ function showProblem(input, problem) {
     holder.append(error);
   }
   error.id ||= `${input.name || input.id}Error`;
-  error.textContent = problem;
+  error.textContent = t(problem);
   error.hidden = !problem;
 
   const hint = holder.querySelector('.hint')?.id;
@@ -155,6 +155,16 @@ const check = (input) => {
 };
 const isMarked = (input) => input.getAttribute('aria-invalid') === 'true';
 
+/** The line above the button, with how many fields are still wrong. */
+function showSummary(count) {
+  if (count === 0) summary.textContent = '';
+  else if (count === 1) summary.textContent = t('Please check 1 field above.');
+  else summary.textContent = t('Please check {count} fields above.').replace('{count}', count);
+}
+document.addEventListener('languagechange', () => {
+  if (summary.textContent) showSummary(inputs.filter(isMarked).length);
+});
+
 inputs.forEach((input) => {
   // Complain only after the worker has left a filled field, and stop as soon as it is right.
   input.addEventListener('change', () => {
@@ -164,7 +174,7 @@ inputs.forEach((input) => {
     if (isMarked(input) && !problemOf(input)) check(input);
     const confirm = field('confirmPassword');
     if (input.id === 'password' && confirm.value) check(confirm);
-    if (summary.textContent && !inputs.some(isMarked)) summary.textContent = '';
+    if (summary.textContent) showSummary(inputs.filter(isMarked).length);
   });
 });
 
@@ -173,10 +183,7 @@ inputs.forEach((input) => {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const wrong = inputs.filter((input) => !check(input));
-  summary.textContent =
-    wrong.length === 0
-      ? ''
-      : `Please check ${wrong.length} ${wrong.length === 1 ? 'field' : 'fields'} above.`;
+  showSummary(wrong.length);
   if (wrong.length > 0) {
     wrong[0].focus({ preventScroll: true });
     wrong[0].closest('.field, .photo-row').scrollIntoView({ block: 'center' });

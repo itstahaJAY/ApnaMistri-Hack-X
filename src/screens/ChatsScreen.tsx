@@ -1,5 +1,6 @@
 import { Image, Pressable, ScrollView, View } from 'react-native';
 
+import { t } from '../i18n';
 import { AppText } from '../components/AppText';
 import { BookingTypeTag } from '../components/BookingTypeTag';
 import { BottomTabBar, type MainTab } from '../components/BottomTabBar';
@@ -25,15 +26,17 @@ type Props = {
 function ChatCard({ chat, onOpen }: { chat: Chat; onOpen: (chat: Chat) => void }) {
   const { name, subject, last, unread, closed } = chat;
   const about =
-    chat.kind === 'support' ? 'official' : `${BOOKING_TYPES[chat.type].name}, ${chat.status}`;
+    chat.kind === 'support'
+      ? t('Official')
+      : `${t(BOOKING_TYPES[chat.type].name)}, ${t(chat.status)}`;
   const preview = last
-    ? `${last.from === 'worker' ? 'You: ' : ''}${last.image ? 'Photo' : last.text}`
-    : 'No messages yet';
+    ? `${last.from === 'worker' ? t('You: ') : ''}${last.image ? t('Photo') : last.text}`
+    : t('No messages yet');
   return (
     <Pressable
       onPress={() => onOpen(chat)}
       accessibilityRole="button"
-      accessibilityLabel={`${unread ? 'Unread. ' : ''}Chat with ${name}, ${subject}, ${about}. ${preview}`}
+      accessibilityLabel={`${unread ? t('Unread. ') : ''}${t('Chat with {name}', { name })}, ${subject}, ${about}. ${preview}`}
       style={({ pressed }) => pressed && styles.pressed}
     >
       <Card highlighted={unread} style={styles.card}>
@@ -69,7 +72,7 @@ function ChatCard({ chat, onOpen }: { chat: Chat; onOpen: (chat: Chat) => void }
             ) : (
               <View style={[styles.status, closed && styles.statusClosed]}>
                 <AppText weight="medium" numberOfLines={1} style={styles.statusText}>
-                  {chat.status}
+                  {t(chat.status)}
                 </AppText>
               </View>
             )}
@@ -91,16 +94,16 @@ export function ChatsScreen({
 }: Props) {
   const customerChats = chats.filter(({ kind }) => kind === 'customer');
   const sections = [
-    { title: 'Admin Support', items: chats.filter(({ kind }) => kind === 'support') },
-    { title: 'Active', items: customerChats.filter(({ closed }) => !closed) },
-    { title: 'Closed', items: customerChats.filter(({ closed }) => closed) },
+    { title: t('Admin Support'), items: chats.filter(({ kind }) => kind === 'support') },
+    { title: t('Active'), items: customerChats.filter(({ closed }) => !closed) },
+    { title: t('Closed'), items: customerChats.filter(({ closed }) => closed) },
   ].filter(({ items }) => items.length > 0);
 
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title="Chats"
-        subtitle="Your conversations with customers and support"
+        title={t('Chats')}
+        subtitle={t('Your conversations with customers and support')}
         notificationCount={notificationCount}
         onNotificationsPress={onNotificationsPress}
       />
@@ -120,7 +123,7 @@ export function ChatsScreen({
           {sections.length === 0 ? (
             <Card style={styles.empty}>
               <AppText style={styles.emptyText}>
-                No chats yet. A chat starts when you are interested in a request.
+                {t('No chats yet. A chat starts when you are interested in a request.')}
               </AppText>
             </Card>
           ) : null}

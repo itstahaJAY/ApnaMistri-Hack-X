@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import { colors, createStyles } from '../theme';
 import { AppText } from './AppText';
 import { TickIcon } from './workerIcons';
@@ -34,7 +35,7 @@ export function OptionSheet<T extends string>({
       onRequestClose={onClose}
     >
       <View style={styles.root}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('Close')} />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={styles.handle} />
           <AppText weight="semibold" accessibilityRole="header" style={styles.title}>
@@ -53,7 +54,7 @@ export function OptionSheet<T extends string>({
                 style={({ pressed }) => [styles.option, pressed && styles.pressed]}
               >
                 <AppText weight={option === selected ? 'semibold' : 'regular'} style={styles.label}>
-                  {option}
+                  {t(option)}
                 </AppText>
                 {option === selected ? <TickIcon size={12} /> : null}
               </Pressable>

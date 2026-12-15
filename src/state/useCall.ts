@@ -23,10 +23,7 @@ export function useCall(incoming = false) {
     if (status === 'ringing') return;
     if (status === 'connected') {
       const startedAt = Date.now();
-      const timer = setInterval(
-        () => setSeconds(Math.floor((Date.now() - startedAt) / 1000)),
-        500,
-      );
+      const timer = setInterval(() => setSeconds(Math.floor((Date.now() - startedAt) / 1000)), 500);
       return () => clearInterval(timer);
     }
     const timer = setTimeout(

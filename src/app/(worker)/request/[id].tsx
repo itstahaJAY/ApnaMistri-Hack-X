@@ -1,5 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 
+import { t, useLanguage } from '../../../i18n';
 import { findRequest, requestPath } from '../../../data/requests';
 import { BookingRequestScreen } from '../../../screens/BookingRequestScreen';
 import { useReadOnFocus } from '../../../state/useReadOnFocus';
@@ -7,6 +8,7 @@ import { useWorker } from '../../../state/WorkerProvider';
 import { goBack, openTab } from '../../../utils/navigation';
 
 export default function BookingRequestRoute() {
+  useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { requestSessions, newRequestCount, showInterest, declineRequest } = useWorker();
   useReadOnFocus(id);
@@ -22,8 +24,8 @@ export default function BookingRequestRoute() {
       request={request && status === 'new' ? request : null}
       emptyText={
         status === 'declined'
-          ? 'You declined this request. The customer has been notified.'
-          : 'This request is no longer available.'
+          ? t('You declined this request. The customer has been notified.')
+          : t('This request is no longer available.')
       }
       requestCount={newRequestCount}
       onBack={goBack}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '../i18n';
 import {
   BOOKING_WEEK,
   formatSlot,
@@ -42,7 +43,11 @@ export function ProposeTimeSheet({
   onSend,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const [choice, setChoice] = useState<TimeSlot>({ day: 'Tuesday', from: '2:00 PM', to: '6:00 PM' });
+  const [choice, setChoice] = useState<TimeSlot>({
+    day: 'Tuesday',
+    from: '2:00 PM',
+    to: '6:00 PM',
+  });
   const change = (changes: Partial<TimeSlot>) =>
     setChoice((current) => ({ ...current, ...changes }));
 
@@ -59,7 +64,7 @@ export function ProposeTimeSheet({
   const slot = chosenDay ? { day: chosenDay.name, from, to } : null;
   const problem = slot
     ? findConflict(slot)
-    : 'You have no working days. Set them in My Schedule first.';
+    : t('You have no working days. Set them in My Schedule first.');
 
   return (
     <Modal
@@ -71,7 +76,7 @@ export function ProposeTimeSheet({
       onRequestClose={onClose}
     >
       <View style={styles.root}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={t('Close')} />
         <View style={styles.sheet}>
           <View style={styles.handle} />
           <ScrollView
@@ -83,13 +88,13 @@ export function ProposeTimeSheet({
           >
             <View style={styles.titleRow}>
               <AppText weight="bold" accessibilityRole="header" style={styles.title}>
-                Propose a different time
+                {t('Propose a different time')}
               </AppText>
               <Pressable
                 onPress={onClose}
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel="Close"
+                accessibilityLabel={t('Close')}
                 style={({ pressed }) => [styles.close, pressed && styles.pressed]}
               >
                 <CloseIcon size={10.4} color={colors.textGreen} />
@@ -98,17 +103,19 @@ export function ProposeTimeSheet({
 
             <View style={styles.current}>
               <CalendarOutlineIcon size={13.6} color={colors.avatarRing} />
-              <AppText style={styles.currentText}>Current requested time: {formatSlot(currentSlot)}</AppText>
+              <AppText style={styles.currentText}>
+                {t('Current requested time: {slot}', { slot: formatSlot(currentSlot) })}
+              </AppText>
             </View>
 
             <AppText weight="semibold" style={styles.label}>
-              Select proposed alternative
+              {t('Select proposed alternative')}
             </AppText>
             {slot ? (
               <>
                 <SelectField
                   large
-                  title="Day"
+                  title={t('Day')}
                   value={slot.day}
                   options={days.map(({ name }) => name)}
                   onChange={(day) => change({ day })}
@@ -117,7 +124,7 @@ export function ProposeTimeSheet({
                 <View style={styles.times}>
                   <SelectField
                     large
-                    title="From"
+                    title={t('From')}
                     value={from}
                     options={starts}
                     onChange={(time) => change({ from: time })}
@@ -126,7 +133,7 @@ export function ProposeTimeSheet({
                   />
                   <SelectField
                     large
-                    title="To"
+                    title={t('To')}
                     value={to}
                     options={ends}
                     onChange={(time) => change({ to: time })}
@@ -142,10 +149,11 @@ export function ProposeTimeSheet({
               accessibilityLiveRegion="polite"
               style={[styles.help, problem !== null && styles.problem]}
             >
-              {problem ?? 'The customer must accept this proposal for the new time to be confirmed.'}
+              {problem ??
+                t('The customer must accept this proposal for the new time to be confirmed.')}
             </AppText>
             <Button
-              label="Send time proposal"
+              label={t('Send time proposal')}
               fontSize={14.4}
               disabled={problem !== null}
               onPress={() => {
@@ -154,7 +162,7 @@ export function ProposeTimeSheet({
               style={styles.button}
             />
             <Button
-              label="Cancel"
+              label={t('Cancel')}
               variant="outline"
               fontSize={14.2}
               onPress={onClose}
@@ -216,7 +224,13 @@ const styles = createStyles({
     backgroundColor: colors.mint,
   },
   currentText: { flexShrink: 1, fontSize: 11.6, lineHeight: 18, color: colors.textGreen },
-  label: { marginTop: 14.6, marginBottom: 7.6, fontSize: 14.1, lineHeight: 20, color: colors.textGreen },
+  label: {
+    marginTop: 14.6,
+    marginBottom: 7.6,
+    fontSize: 14.1,
+    lineHeight: 20,
+    color: colors.textGreen,
+  },
   times: { marginTop: 12.2, flexDirection: 'row', gap: 9.8 },
   time: { flex: 1 },
   help: { marginTop: 14.4, fontSize: 10.6, lineHeight: 16, color: colors.textMuted },
