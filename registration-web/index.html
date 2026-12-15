@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#194027">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Worker Registration | Apna Mistri</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <svg class="logo" viewBox="92 82 950 740" aria-hidden="true">
+      <path d="M134 432 L564 126 L1000 432" fill="none" stroke="#faefd6" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#faefd6">
+        <path d="M414 336 C450 304 500 276 547 278 C572 284 590 300 640 322 C675 342 688 370 690 402 C692 425 702 435 722 435 C735 435 742 430 753 432 Q778 440 766 466 L668 574 Q654 568 645 555 L628 532 Q619 518 600 518 L535 518 L488 462 Q482 452 490 440 L528 375 Q520 354 490 350 Q455 345 425 350 Z"/>
+        <path d="M190 606 Q190 550 245 550 Q294 550 298 608 L470 473 L530 529 L324 714 Q303 728 303 748 V774 Q300 814 262 814 H232 Q190 812 190 768 Z"/>
+        <path d="M766 540 L850 606 Q846 550 882 550 Q932 556 932 612 V768 Q930 812 888 812 H862 Q818 810 818 768 V738 Q816 722 804 712 L694 612 Z"/>
+      </g>
+      <g fill="#e0be62">
+        <rect x="491" y="643" width="64" height="63" rx="4"/><rect x="575" y="643" width="64" height="63" rx="4"/>
+        <rect x="491" y="728" width="64" height="63" rx="4"/><rect x="575" y="728" width="64" height="63" rx="4"/>
+      </g>
+    </svg>
+    <div>
+      <p class="brand">Apna Mistri</p>
+      <h1>Worker Registration</h1>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- method="post" keeps the details out of the address bar if the script can't run. -->
+  <form id="form" method="post" novalidate>
+    <p class="intro">Fill in your details. The admin team checks them before you can log in to the app. All fields are required.</p>
+
+    <section class="card" aria-labelledby="personal">
+      <h2 id="personal">Personal details</h2>
+      <div class="photo-row">
+        <label class="avatar" data-upload>
+          <input type="file" name="profilePhoto" accept="image/*" required data-label="a profile photo">
+          <span class="avatar-view" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.4 4-6.5 8-6.5s7.2 2.1 8 6.5"/></svg>
+          </span>
+          <span class="avatar-text">
+            <b>Profile photo</b>
+            <span>A clear photo of your face. You can’t change it later.</span>
+            <span class="link" data-action>Add photo</span>
+          </span>
+        </label>
+        <p class="error" hidden></p>
+      </div>
+      <div class="grid">
+        <div class="field wide">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" autocomplete="name" autocapitalize="words" maxlength="80" required aria-describedby="fullNameHint">
+          <p class="hint" id="fullNameHint">As written on your CNIC</p>
+        </div>
+        <div class="field">
+          <label for="dob">Date of birth</label>
+          <input id="dob" name="dob" type="date" autocomplete="bday" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="0300 1234567" maxlength="12" required>
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" name="city" autocomplete="address-level2" autocapitalize="words" maxlength="40" required>
+        </div>
+        <div class="field wide">
+          <label for="address">Home address</label>
+          <textarea id="address" name="address" rows="2" autocomplete="street-address" maxlength="200" required></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="work">
+      <h2 id="work">Work details</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="trade">Trade</label>
+          <select id="trade" name="trade" required>
+            <option value="">Choose your trade</option>
+            <option>Plumber</option>
+            <option>Electrician</option>
+            <option>Carpenter</option>
+            <option>Painter</option>
+            <option>AC Technician</option>
+            <option>Mason</option>
+            <option>Repair &amp; Maintenance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="experience">Years of experience</label>
+          <input id="experience" name="experience" type="number" inputmode="numeric" min="0" max="60" step="1" required>
+        </div>
+        <div class="field wide">
+          <label for="specialty">Specialty</label>
+          <input id="specialty" name="specialty" placeholder="For example: pipe repair, tap fitting" maxlength="100" required>
+        </div>
+        <div class="field wide">
+          <label for="serviceArea">Service area</label>
+          <input id="serviceArea" name="serviceArea" placeholder="For example: DHA Phase 5 and 6" maxlength="100" required>
+        </div>
+        <div class="field wide">
+          <label for="tools">Tools you have</label>
+          <textarea id="tools" name="tools" rows="2" placeholder="For example: pipe wrenches, drain auger" maxlength="200" required></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="cnic">
+      <h2 id="cnic">CNIC</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="cnicNumber">CNIC number</label>
+          <input id="cnicNumber" name="cnicNumber" inputmode="numeric" autocomplete="off" placeholder="35201-1234567-1" maxlength="15" required>
+        </div>
+        <div class="field">
+          <label for="cnicExpiry">Expiry date</label>
+          <input id="cnicExpiry" name="cnicExpiry" type="date" required>
+        </div>
+        <div class="field">
+          <label class="upload" data-upload>
+            <input type="file" name="cnicFront" accept="image/*" required data-label="a photo of the front">
+            <span class="upload-view" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.4-1.5 1.5-2.2 3-2.2s2.6.7 3 2.2M14 10h4.5M14 13.5h4.5"/></svg></span>
+            <b>CNIC front</b>
+            <span class="link" data-action>Add photo</span>
+          </label>
+          <p class="error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="upload" data-upload>
+            <input type="file" name="cnicBack" accept="image/*" required data-label="a photo of the back">
+            <span class="upload-view" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15.5h5"/></svg></span>
+            <b>CNIC back</b>
+            <span class="link" data-action>Add photo</span>
+          </label>
+          <p class="error" hidden></p>
+        </div>
+        <p class="hint wide">Take the photos in good light, with all four corners visible.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="account">
+      <h2 id="account">Login details</h2>
+      <p class="card-text">You will use these to log in to the app.</p>
+      <div class="grid">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password">
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="passwordHint">
+            <button type="button" data-show aria-label="Show password">Show</button>
+          </div>
+          <p class="hint" id="passwordHint">At least 8 characters</p>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <div class="password">
+            <input id="confirmPassword" type="password" autocomplete="new-password" required>
+            <button type="button" data-show aria-label="Show password">Show</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="submit">
+      <p class="summary" id="summary" role="alert"></p>
+      <button class="button" type="submit">Submit Registration</button>
+    </div>
+  </form>
+
+  <section class="card done" id="done" tabindex="-1" hidden>
+    <svg class="done-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="m14.5 24.5 6.5 6.5 13-13.5"/></svg>
+    <h2>Registration submitted</h2>
+    <p>The admin team will review your details and CNIC. Log in to the app to see your status.</p>
+    <a class="button" id="backToApp" href="amworker://welcome?from=registration">Back to the App</a>
+  </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

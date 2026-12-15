@@ -1,0 +1,203 @@
+'use strict';
+
+const form = document.getElementById('form');
+const done = document.getElementById('done');
+const summary = document.getElementById('summary');
+const field = (id) => document.getElementById(id);
+
+/**
+ * BACKEND(registration-portal): send `data` to the server here, which passes it on to the
+ * admin dashboard. `data` is a FormData with every field and the three photos. Until then
+ * nothing leaves this page.
+ */
+async function submitRegistration(data) {
+  void data;
+}
+
+/* ---------- typing help ---------- */
+
+const digits = (text) => text.replace(/\D/g, '');
+
+/** Puts the separators in while typing: group(13 digits, [5, 7, 1], '-') -> 35201-1234567-1 */
+function group(text, sizes, separator) {
+  const parts = [];
+  let rest = digits(text);
+  for (const size of sizes) {
+    if (!rest) break;
+    parts.push(rest.slice(0, size));
+    rest = rest.slice(size);
+  }
+  return parts.join(separator);
+}
+
+function keepFormat(input, format) {
+  input.addEventListener('input', () => {
+    // Digits before the cursor, so editing in the middle does not move it to the end.
+    const before = digits(input.value.slice(0, input.selectionStart)).length;
+    input.value = format(input.value);
+    let position = 0;
+    for (let seen = 0; seen < before && position < input.value.length; position += 1) {
+      if (/\d/.test(input.value[position])) seen += 1;
+    }
+    input.setSelectionRange(position, position);
+  });
+}
+keepFormat(field('cnicNumber'), (text) => group(text, [5, 7, 1], '-'));
+// A number pasted as +92 300 1234567 becomes 0300 1234567.
+keepFormat(field('phone'), (text) => group(digits(text).replace(/^(0092|92)/, '0'), [4, 7], ' '));
+
+const isoDate = (date) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
+const today = new Date();
+/** A CNIC is issued from the age of 18. */
+const youngest = isoDate(new Date(today.getFullYear() - 18, today.getMonth(), today.getDate()));
+field('dob').max = youngest;
+field('cnicExpiry').min = isoDate(today);
+
+document.querySelectorAll('[data-show]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const input = button.previousElementSibling;
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Hide' : 'Show';
+    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+});
+
+/* ---------- photos ---------- */
+
+document.querySelectorAll('[data-upload]').forEach((box) => {
+  const input = box.querySelector('input');
+  const view = box.querySelector('.avatar-view, .upload-view');
+  const action = box.querySelector('[data-action]');
+  const empty = view.innerHTML;
+  let url = null;
+  input.addEventListener('change', () => {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+    const file = input.files[0];
+    if (file && file.type.startsWith('image/')) {
+      url = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = url;
+      image.alt = '';
+      view.replaceChildren(image);
+    } else {
+      view.innerHTML = empty;
+    }
+    action.textContent = url ? 'Change photo' : 'Add photo';
+  });
+});
+
+/* ---------- checks ---------- */
+
+/** Rules on top of "required". Each returns what is wrong, or nothing. */
+const RULES = {
+  dob: (value) => value > youngest && 'You must be at least 18 years old',
+  phone: (value) => !/^03\d{9}$/.test(digits(value)) && 'Enter a mobile number like 0300 1234567',
+  experience: (value) =>
+    !(Number.isInteger(Number(value)) && value >= 0 && value <= 60) && 'Enter a number from 0 to 60',
+  cnicNumber: (value) => digits(value).length !== 13 && 'A CNIC number has 13 digits',
+  cnicExpiry: (value) => value < isoDate(today) && 'This CNIC has expired',
+  email: (value) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && 'Enter a valid email address',
+  username: (value) =>
+    !/^[a-z0-9._]{3,}$/i.test(value) && 'Use at least 3 letters, numbers, dots or underscores',
+  password: (value) => value.length < 8 && 'Use at least 8 characters',
+  confirmPassword: (value) => value !== field('password').value && 'The passwords do not match',
+};
+
+function problemOf(input) {
+  if (input.type === 'file') {
+    const file = input.files[0];
+    if (!file) return `Add ${input.dataset.label}`;
+    return file.type.startsWith('image/') ? '' : 'Choose an image';
+  }
+  // A password may contain spaces, so it is the only value that is not trimmed.
+  const value = input.autocomplete === 'new-password' ? input.value : input.value.trim();
+  if (!value) {
+    if (input.validity.badInput) return 'Enter a valid value';
+    return input.tagName === 'SELECT' ? 'Choose your trade' : 'This field is required';
+  }
+  return RULES[input.id]?.(value) || '';
+}
+
+function showProblem(input, problem) {
+  const holder = input.closest('.field, .photo-row');
+  let error = holder.querySelector('.error');
+  if (!error) {
+    error = document.createElement('p');
+    error.className = 'error';
+    error.hidden = true;
+    holder.append(error);
+  }
+  error.id ||= `${input.name || input.id}Error`;
+  error.textContent = problem;
+  error.hidden = !problem;
+
+  const hint = holder.querySelector('.hint')?.id;
+  const described = [problem && error.id, hint].filter(Boolean).join(' ');
+  if (described) input.setAttribute('aria-describedby', described);
+  else input.removeAttribute('aria-describedby');
+  input.setAttribute('aria-invalid', String(Boolean(problem)));
+  if (input.type === 'file') {
+    const box = input.closest('[data-upload]');
+    (box.querySelector('.avatar-view') ?? box).classList.toggle('invalid', Boolean(problem));
+  }
+}
+
+const inputs = [...form.querySelectorAll('input, select, textarea')];
+const check = (input) => {
+  const problem = problemOf(input);
+  showProblem(input, problem);
+  return !problem;
+};
+const isMarked = (input) => input.getAttribute('aria-invalid') === 'true';
+
+inputs.forEach((input) => {
+  // Complain only after the worker has left a filled field, and stop as soon as it is right.
+  input.addEventListener('change', () => {
+    if (input.value) check(input);
+  });
+  input.addEventListener('input', () => {
+    if (isMarked(input) && !problemOf(input)) check(input);
+    const confirm = field('confirmPassword');
+    if (input.id === 'password' && confirm.value) check(confirm);
+    if (summary.textContent && !inputs.some(isMarked)) summary.textContent = '';
+  });
+});
+
+/* ---------- submit ---------- */
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const wrong = inputs.filter((input) => !check(input));
+  summary.textContent =
+    wrong.length === 0
+      ? ''
+      : `Please check ${wrong.length} ${wrong.length === 1 ? 'field' : 'fields'} above.`;
+  if (wrong.length > 0) {
+    wrong[0].focus({ preventScroll: true });
+    wrong[0].closest('.field, .photo-row').scrollIntoView({ block: 'center' });
+    return;
+  }
+  await submitRegistration(new FormData(form));
+  form.hidden = true;
+  done.hidden = false;
+  window.scrollTo(0, 0);
+  done.focus({ preventScroll: true });
+});
+
+/* ---------- back to the app ---------- */
+
+/**
+ * The installed app opens with `amworker://`. Expo Go needs its own address, which the app
+ * adds to the link. It is only used when it points to the computer that serves this page.
+ */
+const returnTo = new URLSearchParams(location.search).get('returnTo');
+if (returnTo && URL.canParse(returnTo)) {
+  const { protocol } = new URL(returnTo);
+  const host = returnTo.match(/^exp:\/\/([^/:]+)/)?.[1];
+  if (protocol === 'exp:' && host === location.hostname) field('backToApp').href = returnTo;
+}
