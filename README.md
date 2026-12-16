@@ -2,7 +2,7 @@
 
 Customers use this app to find and book workers for home services, agree on a price and time, follow the job and rate the worker. Built with Expo (React Native) for Android and iOS.
 
-It is frontend only: the server and the worker's side are simulated. [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) lists everything the backend has to provide. The Worker app is a separate project and shares no files with this one.
+It is frontend only: the server and the worker's side are simulated. [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) lists everything the backend has to provide. [SIMULATIONS.md](SIMULATIONS.md) explains how each simulation behaves, with its timings and a demo order. The Worker app is a separate project and shares no files with this one.
 
 ## Run it
 
