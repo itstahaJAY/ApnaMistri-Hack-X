@@ -122,6 +122,15 @@ A second query in the same category is refused. Queries are never closed in the 
 - **Alerts:** a banner shows for 5 seconds while the app is open. There are no push notifications.
 - **After a restart** all requests, bookings, chats and support queries start again. The login, the language, the earnings and the monthly goal are kept.
 
+## Small details that can surprise you
+
+- **Earnings don't go up a second time.** Each booking counts once, and earnings survive a restart. If you complete the same booking again after a restart, nothing is added.
+- **"Today's earnings" can be 0.** The sample payments get their dates the first time the app opens on a phone. The next day, yesterday's jobs no longer count as today's.
+- **To repeat a request**, restart the app. A request that ended, was declined or was confirmed doesn't come back by itself.
+- **AM-4915 is still approved after a "Not yet"** if you then send the time Ali Khan asked for.
+- **An urgent booking has no time slot**, so it doesn't block the schedule.
+- **Typed messages are never translated.** Automatic messages are written in the language that is on when they are sent.
+
 ## Suggested order for a presentation
 
 1. Log in as `rejected` to show the reason, then as `approved`.
