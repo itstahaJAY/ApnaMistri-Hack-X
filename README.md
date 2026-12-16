@@ -2,7 +2,7 @@
 
 Workers use this app to answer job requests, agree on a price and time, do the job and follow their earnings. Built with Expo (React Native) for Android and iOS.
 
-It is frontend only: the server and the customer's side are simulated. [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) lists everything the backend has to provide. The Customer app is a separate project and shares no files with this one.
+It is frontend only: the server and the customer's side are simulated. [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) lists everything the backend has to provide. [SIMULATIONS.md](SIMULATIONS.md) explains how each simulation behaves, with its timings and a demo order. The Customer app is a separate project and shares no files with this one.
 
 ## Run it
 
