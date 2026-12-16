@@ -134,6 +134,16 @@ A second query in the same category is refused. Queries are never closed in the 
 - **Alerts:** a banner shows for 5 seconds while the app is open. There are no push notifications.
 - **After a restart** all bookings, chats, support queries and profile changes are gone. The login and the language are kept.
 
+## Small details that can surprise you
+
+- **Tariq at the end of the day:** he sends a time one hour **earlier** when one hour later would be after 10:00 PM.
+- **Tariq after a missed countdown:** he sends his time again, and once more refuses the first time you propose.
+- **The job description** needs at least 4 characters before you can search.
+- **Urgent times:** three windows of two hours, counted from the current hour.
+- **Search understands Roman Urdu**, in both languages: "nalka" finds Plumber, "bijli" Electrician, "rang" Painter, "tarkhan" Carpenter, "thanda" AC Technician, "eent" Mason, "marammat" Repair & Maintenance.
+- **"Trusted Professionals" on Home** is only a banner. It opens nothing.
+- **Typed messages are never translated.** Automatic messages are written in the language that is on when they are sent.
+
 ## Suggested order for a presentation
 
 1. Log in as `customer` and show **Find Workers** for Plumber: five workers, nearest first.
