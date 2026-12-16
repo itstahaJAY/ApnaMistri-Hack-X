@@ -2,6 +2,11 @@
 
 /** Every English text of this page in Roman Urdu. A text that is the same in both is left out. */
 const ROMAN_URDU = {
+  'Profile photo': 'Aap ki photo',
+  'You can skip this.': 'Yeh zaroori nahi.',
+  'Add photo': 'Photo lagayein',
+  'Change photo': 'Photo badlein',
+  'Choose an image': 'Koi tasveer chunein',
   'Full name': 'Pura naam',
   'Home address': 'Ghar ka address',
   'At least 8 characters': 'Kam se kam 8 huroof',

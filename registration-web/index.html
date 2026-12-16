@@ -40,6 +40,19 @@
   <!-- method="post" keeps the details out of the address bar if the script can't run. -->
   <form id="form" method="post" novalidate>
     <section class="card">
+      <div class="photo-row">
+        <label class="avatar" data-upload>
+          <input type="file" id="profilePhoto" name="profilePhoto" accept="image/*">
+          <span class="avatar-view" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.4 4-6.5 8-6.5s7.2 2.1 8 6.5"/></svg>
+          </span>
+          <span class="avatar-text">
+            <b>Profile photo</b>
+            <span>You can skip this.</span>
+            <span class="link" data-action>Add photo</span>
+          </span>
+        </label>
+      </div>
       <div class="grid">
         <div class="field">
           <label for="fullName">Full name</label>

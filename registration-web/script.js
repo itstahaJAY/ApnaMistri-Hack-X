@@ -44,6 +44,31 @@ document.querySelector('[data-show]').addEventListener('click', ({ target }) => 
   target.setAttribute('aria-label', t(show ? 'Hide password' : 'Show password'));
 });
 
+/* ---------- photo ---------- */
+
+document.querySelectorAll('[data-upload]').forEach((box) => {
+  const input = box.querySelector('input');
+  const view = box.querySelector('.avatar-view');
+  const action = box.querySelector('[data-action]');
+  const empty = view.innerHTML;
+  let url = null;
+  input.addEventListener('change', () => {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+    const file = input.files[0];
+    if (file && file.type.startsWith('image/')) {
+      url = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = url;
+      image.alt = '';
+      view.replaceChildren(image);
+    } else {
+      view.innerHTML = empty;
+    }
+    action.textContent = t(url ? 'Change photo' : 'Add photo');
+  });
+});
+
 /* ---------- checks ---------- */
 
 /** Rules on top of "required". Each returns what is wrong, or nothing. */
@@ -54,6 +79,11 @@ const RULES = {
 };
 
 function problemOf(input) {
+  // The photo is optional, but when there is one it has to be an image.
+  if (input.type === 'file') {
+    const file = input.files[0];
+    return file && !file.type.startsWith('image/') ? 'Choose an image' : '';
+  }
   // A password may contain spaces, so it is the only value that is not trimmed.
   const value = input.id === 'password' ? input.value : input.value.trim();
   if (!value) return 'This field is required';
@@ -63,7 +93,7 @@ function problemOf(input) {
 /** Shows what is wrong with a field, or clears it. Returns whether the field is right. */
 function check(input) {
   const problem = problemOf(input);
-  const holder = input.closest('.field');
+  const holder = input.closest('.field, .photo-row');
   let error = holder.querySelector('.error');
   if (!error) {
     error = document.createElement('p');
@@ -78,6 +108,10 @@ function check(input) {
   if (described.length > 0) input.setAttribute('aria-describedby', described.join(' '));
   else input.removeAttribute('aria-describedby');
   input.setAttribute('aria-invalid', String(Boolean(problem)));
+  input
+    .closest('[data-upload]')
+    ?.querySelector('.avatar-view')
+    .classList.toggle('invalid', Boolean(problem));
   return !problem;
 }
 
@@ -97,7 +131,7 @@ document.addEventListener('languagechange', () => {
 inputs.forEach((input) => {
   // Complain only after the customer has left a filled field, and stop as soon as it is right.
   input.addEventListener('change', () => {
-    if (input.value) check(input);
+    if (input.value || input.type === 'file') check(input);
     if (summary.textContent) showSummary(inputs.filter(isMarked).length);
   });
   input.addEventListener('input', () => {
@@ -114,7 +148,7 @@ form.addEventListener('submit', async (event) => {
   showSummary(wrong.length);
   if (wrong.length > 0) {
     wrong[0].focus({ preventScroll: true });
-    wrong[0].closest('.field').scrollIntoView({ block: 'center' });
+    wrong[0].closest('.field, .photo-row').scrollIntoView({ block: 'center' });
     return;
   }
   await submitRegistration(new FormData(form));

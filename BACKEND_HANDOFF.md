@@ -95,9 +95,10 @@ schedule rates" on the cards is fixed text from the design.
 
 Anyone who is not logged in sees the welcome screen: the logo and **Continue**, then **Login** and
 **Register**. Register opens a website, like in the Worker app. The form has `fullName`, `phone`,
-`address`, `email` and `password`. The server has to check everything again and refuse an email or
-phone number that is already used. The page still needs a sending state and messages for a failed or
-refused registration. A customer needs no approval and logs in with the email. The page ends with a
+`address`, `email`, `password` and an optional `profilePhoto` (image). The app shows the customer's
+initials until the server returns a photo. The server has to check everything again, limit the size
+of the photo, and refuse an email or phone number that is already used. The page still needs a
+sending state and messages for a failed or refused registration. A customer needs no approval and logs in with the email. The page ends with a
 link to `amcustomer://welcome?from=registration`; for Expo Go the app adds its own address as
 `returnTo`.
 
