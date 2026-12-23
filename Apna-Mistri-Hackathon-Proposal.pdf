@@ -1,0 +1,86 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 4312 >>
+stream
+0.969 0.949 0.902 rg 0 0 595 842 re f
+0.090 0.247 0.169 rg 0 658 595 184 re f
+0.843 0.678 0.349 rg 0 658 595 3 re f
+0.843 0.678 0.349 RG 2.6 w 34 799 m 52 815 l S
+0.843 0.678 0.349 RG 2.6 w 52 815 m 70 799 l S
+0.843 0.678 0.349 RG 2.6 w 40 799 m 40 787 l S
+0.843 0.678 0.349 RG 2.6 w 64 799 m 64 787 l S
+0.843 0.678 0.349 RG 2.6 w 40 787 m 64 787 l S
+BT /F2 15 Tf 1.000 1.000 1.000 rg 1 0 0 1 82 799 Tm (APNA MISTRI) Tj ET
+BT /F2 8 Tf 0.843 0.678 0.349 rg 1 0 0 1 82 783 Tm (HACKATHON PROPOSAL) Tj ET
+BT /F2 30 Tf 1.000 1.000 1.000 rg 1 0 0 1 34 740 Tm (AI-assisted access to) Tj ET
+BT /F2 30 Tf 1.000 1.000 1.000 rg 1 0 0 1 34 705 Tm (skilled work) Tj ET
+BT /F1 12 Tf 0.886 0.922 0.851 rg 1 0 0 1 35 679 Tm (A nonprofit livelihood and essential-services platform) Tj ET
+BT /F2 10 Tf 0.090 0.247 0.169 rg 1 0 0 1 34 629 Tm (THE NEED) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 609 Tm (Informal skilled workers face inconsistent access to jobs. Households often) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 593 Tm (struggle to find available, suitable help and understand likely costs.) Tj ET
+0.784 0.804 0.741 RG 1 w 34 577 m 561 577 l S
+BT /F2 10 Tf 0.090 0.247 0.169 rg 1 0 0 1 34 555 Tm (THE SOLUTION) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 535 Tm (Apna Mistri connects households with verified local workers through) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 519 Tm (transparent booking, negotiation and job tracking. No platform commission;) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 503 Tm (workers receive their agreed pay. Grants and partnerships fund operations.) Tj ET
+0.886 0.922 0.851 rg 34 314 527 169 re f
+0.090 0.247 0.169 rg 34 314 4 169 re f
+BT /F2 10 Tf 0.090 0.247 0.169 rg 1 0 0 1 48 462 Tm (HOW THE AI AGENT WOULD HELP) Tj ET
+BT /F2 10 Tf 0.329 0.451 0.322 rg 1 0 0 1 48 438 Tm (01) Tj ET
+BT /F2 11 Tf 0.090 0.247 0.169 rg 1 0 0 1 74 438 Tm (Understand) Tj ET
+BT /F1 10 Tf 0.125 0.216 0.169 rg 1 0 0 1 145 438 Tm (Interpret the job description and ask for missing details.) Tj ET
+BT /F2 10 Tf 0.329 0.451 0.322 rg 1 0 0 1 48 408 Tm (02) Tj ET
+BT /F2 11 Tf 0.090 0.247 0.169 rg 1 0 0 1 74 408 Tm (Estimate) Tj ET
+BT /F1 10 Tf 0.125 0.216 0.169 rg 1 0 0 1 145 408 Tm (Suggest a clearly labeled price range with a short rationale.) Tj ET
+BT /F2 10 Tf 0.329 0.451 0.322 rg 1 0 0 1 48 378 Tm (03) Tj ET
+BT /F2 11 Tf 0.090 0.247 0.169 rg 1 0 0 1 74 378 Tm (Match) Tj ET
+BT /F1 10 Tf 0.125 0.216 0.169 rg 1 0 0 1 145 378 Tm (Check skills, area and availability; explain worker suggestions.) Tj ET
+BT /F2 10 Tf 0.329 0.451 0.322 rg 1 0 0 1 48 348 Tm (04) Tj ET
+BT /F2 11 Tf 0.090 0.247 0.169 rg 1 0 0 1 74 348 Tm (Confirm) Tj ET
+BT /F1 10 Tf 0.125 0.216 0.169 rg 1 0 0 1 145 348 Tm (Customer chooses; worker accepts or negotiates.) Tj ET
+BT /F2 10 Tf 0.090 0.247 0.169 rg 1 0 0 1 34 288 Tm (RESPONSIBLE BY DESIGN) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 268 Tm (People approve bookings and prices. Admins review verification; sensitive) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 252 Tm (identity data stays limited to verification. Offer a manual path when AI is unsure.) Tj ET
+0.784 0.804 0.741 RG 1 w 34 234 m 561 234 l S
+BT /F2 10 Tf 0.090 0.247 0.169 rg 1 0 0 1 34 212 Tm (ACTIONABLE PILOT) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 192 Tm (Connect the existing customer and worker apps to a shared backend.) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 176 Tm (Pilot one city and a few trades. Add more areas using the same workflow.) Tj ET
+BT /F2 10 Tf 0.090 0.247 0.169 rg 1 0 0 1 34 145 Tm (MEASURE THE IMPACT) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 125 Tm (Track completed jobs, worker earnings, time to find help and service coverage.) Tj ET
+BT /F1 11 Tf 0.125 0.216 0.169 rg 1 0 0 1 34 109 Tm (Compare estimates with agreed prices; gather feedback from both groups.) Tj ET
+0.090 0.247 0.169 rg 34 37 527 47 re f
+BT /F2 9 Tf 0.843 0.678 0.349 rg 1 0 0 1 48 64 Tm (PROPOSED FOR THE HACKATHON) Tj ET
+BT /F1 10 Tf 1.000 1.000 1.000 rg 1 0 0 1 48 47 Tm (Frontend prototypes exist. Shared backend and AI orchestration are planned.) Tj ET
+BT /F2 8 Tf 0.314 0.380 0.337 rg 1 0 0 1 34 16 Tm (APNA MISTRI  /  SOCIAL IMPACT PROPOSAL) Tj ET
+BT /F2 8 Tf 0.314 0.380 0.337 rg 1 0 0 1 534 16 Tm (01 / 01) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4759
+%%EOF
