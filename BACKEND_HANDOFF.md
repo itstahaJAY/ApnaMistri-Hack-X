@@ -1,9 +1,12 @@
 # Customer app: what the backend needs to provide
 
-> **Done so far:** accounts (registration, login, sessions, profile, and Admin approving workers) and
-> scheduled bookings with the demo worker Usman Ahmed run through `Server/`, see `Server/README.md`.
-> The app side is in `src/services/` and `src/live/`. Everything below still holds for the rest: the
-> `later` timers only play the sample workers, sample requests and urgent bookings.
+> **Done so far:** accounts, scheduled and urgent bookings with every approved worker, chat, ratings,
+> earnings, availability, notifications and support run through `Server/`, see `Server/README.md`. The
+> app side is in `src/services/` and `src/live/`. The sample data and the demo timers are gone.
+>
+> **Still open:** the tags that are left in `src/`: `maps`, `live-location`, `calls`, `push-alerts`, `photos`, `unsaved-changes`, and sorting by distance (`nearby-workers`).
+> The AI features are not started. The rest of this file is the first plan and also describes parts
+> that are done.
 
 Every place that fakes something is marked `BACKEND(tag)` in the code.
 What is not on the server lives in memory (`src/state/CustomerProvider.tsx`) and is gone when the app restarts.
