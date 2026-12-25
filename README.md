@@ -2,7 +2,7 @@
 
 Workers use this app to answer job requests, agree on a price and time, do the job and follow their earnings. Built with Expo (React Native) for Android and iOS.
 
-Accounts and scheduled bookings with the demo worker run on the server in `Frontend/Server`. The rest is still simulated: [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) lists what the backend has yet to provide. The Customer app is a separate project and shares no files with this one.
+Accounts, bookings, chat, ratings and support run on the server in `Frontend/Server`. The map, live location, calls and push notifications are not real yet, see [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md). The Customer app is a separate project and shares no files with this one.
 
 ## Run it
 
@@ -37,8 +37,9 @@ Write every text on a screen in English inside `t('...')`, and add its Roman Urd
 | --- | --- |
 | `src/app/` | Routes (Expo Router), one file per screen |
 | `src/screens/`, `src/components/` | The screens and their parts |
-| `src/state/`, `src/data/` | App state, and the sample data with its types |
+| `src/state/`, `src/data/` | App state, and the types of the data |
 | `src/i18n/` | English and Roman Urdu |
-| `src/services/` | Calls to the server: login, session and profile |
+| `src/live/` | Keeps requests, jobs and support equal to the server |
+| `src/services/` | Calls to the server: login, session, profile and settings |
 | `registration-web/` | The worker registration website |
 | `admin-prototype/` | The first design of the Admin dashboard. The real one is in `Server/admin` |
