@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#194027">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Register | Apna Mistri</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="languages" role="group" aria-label="Language">
+      <button type="button" data-language="en" aria-pressed="true">English</button>
+      <button type="button" data-language="ur" aria-pressed="false">Roman Urdu</button>
+    </div>
+    <svg class="logo" viewBox="92 82 950 740" aria-hidden="true">
+      <path d="M134 432 L564 126 L1000 432" fill="none" stroke="#faefd6" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
+      <g fill="#faefd6">
+        <path d="M414 336 C450 304 500 276 547 278 C572 284 590 300 640 322 C675 342 688 370 690 402 C692 425 702 435 722 435 C735 435 742 430 753 432 Q778 440 766 466 L668 574 Q654 568 645 555 L628 532 Q619 518 600 518 L535 518 L488 462 Q482 452 490 440 L528 375 Q520 354 490 350 Q455 345 425 350 Z"/>
+        <path d="M190 606 Q190 550 245 550 Q294 550 298 608 L470 473 L530 529 L324 714 Q303 728 303 748 V774 Q300 814 262 814 H232 Q190 812 190 768 Z"/>
+        <path d="M766 540 L850 606 Q846 550 882 550 Q932 556 932 612 V768 Q930 812 888 812 H862 Q818 810 818 768 V738 Q816 722 804 712 L694 612 Z"/>
+      </g>
+      <g fill="#e0be62">
+        <rect x="491" y="643" width="64" height="63" rx="4"/><rect x="575" y="643" width="64" height="63" rx="4"/>
+        <rect x="491" y="728" width="64" height="63" rx="4"/><rect x="575" y="728" width="64" height="63" rx="4"/>
+      </g>
+    </svg>
+    <div>
+      <p class="brand">Apna Mistri</p>
+      <h1>Create your account</h1>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- method="post" keeps the details out of the address bar if the script can't run. -->
+  <form id="form" method="post" novalidate>
+    <section class="card">
+      <div class="photo-row">
+        <label class="avatar" data-upload>
+          <input type="file" id="profilePhoto" name="profilePhoto" accept="image/*">
+          <span class="avatar-view" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.4 4-6.5 8-6.5s7.2 2.1 8 6.5"/></svg>
+          </span>
+          <span class="avatar-text">
+            <b>Profile photo</b>
+            <span>You can skip this.</span>
+            <span class="link" data-action>Add photo</span>
+          </span>
+        </label>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" autocomplete="name" autocapitalize="words" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="0300 1234567" maxlength="12" required>
+        </div>
+        <div class="field">
+          <label for="address">Home address</label>
+          <input id="address" name="address" autocomplete="street-address" placeholder="House 12, DHA Phase 5, Lahore" maxlength="200" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" autocapitalize="none" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password">
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="passwordHint">
+            <button type="button" data-show aria-label="Show password">Show</button>
+          </div>
+          <p class="hint" id="passwordHint">At least 8 characters</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="submit">
+      <p class="summary" id="summary" role="alert"></p>
+      <button class="button" type="submit">Register</button>
+    </div>
+  </form>
+
+  <section class="card done" id="done" tabindex="-1" hidden>
+    <svg class="done-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="m14.5 24.5 6.5 6.5 13-13.5"/></svg>
+    <h2>You’re registered</h2>
+    <p>Go back to the app and log in with your email and password.</p>
+    <a class="button" id="backToApp" href="amcustomer://welcome?from=registration">Back to the App</a>
+  </section>
+</main>
+
+<script src="language.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
