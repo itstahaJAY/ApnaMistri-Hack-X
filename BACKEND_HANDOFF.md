@@ -1,5 +1,10 @@
 # Customer app: what the backend needs to provide
 
+> **Demo server:** scheduled bookings with Usman Ahmed already run through `Server/` (see
+> `Server/README.md`). The app side is in `src/live/`: `useLiveBookings.ts` sends each step and turns the
+> events of the other side into notifications. Everything below still holds for the rest: the
+> `later` timers only play the sample workers, sample requests and urgent bookings.
+
 The app is frontend only. Every place that fakes something is marked `BACKEND(tag)` in the code.
 Everything lives in memory (`src/state/CustomerProvider.tsx`) and is gone when the app restarts.
 

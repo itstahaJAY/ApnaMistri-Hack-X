@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
 
 import { useLanguage } from '../../../i18n';
 import { ReviewRequestScreen } from '../../../screens/ReviewRequestScreen';
@@ -10,11 +11,14 @@ export default function ReviewRequestRoute() {
   useLanguage();
   const { search, update } = useSearch();
   const { addBooking } = useCustomer();
+  const [sending, setSending] = useState(false);
   const { worker, category, location, slot, description } = search;
   if (!worker || !category || !slot) return <Redirect href="/book" />;
 
-  const send = () => {
-    const id = addBooking({
+  const send = async () => {
+    if (sending) return;
+    setSending(true);
+    const id = await addBooking({
       type: 'scheduled',
       status: 'waiting',
       worker,
@@ -26,6 +30,8 @@ export default function ReviewRequestRoute() {
       messages: [],
       search,
     });
+    setSending(false);
+    if (!id) return;
     // Closes the whole flow, so the request cannot be sent twice.
     router.replace(`/request-sent/${id}`);
   };

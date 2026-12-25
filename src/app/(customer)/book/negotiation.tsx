@@ -24,9 +24,9 @@ function Negotiation({ worker, category }: { worker: Worker; category: Category 
   const { messages, counterPkr, agreed, send, offer } = useNegotiation(worker);
   const { location, urgentWindow: slot, description } = search;
 
-  const confirm = (amountPkr: number) => {
+  const confirm = async (amountPkr: number) => {
     const text = t('Agreed. I confirm the booking at {price}.', { price: formatPkr(amountPkr) });
-    const id = addBooking({
+    const id = await addBooking({
       type: 'urgent',
       status: 'confirmed',
       worker,
@@ -38,6 +38,7 @@ function Negotiation({ worker, category }: { worker: Worker; category: Category 
       messages: [...messages, createMessage('customer', text)],
       search,
     });
+    if (!id) return;
     // Closes the whole flow, so Back does not return to the negotiation.
     router.replace(`/booking/${id}`);
   };

@@ -129,6 +129,16 @@ export const romanUrdu: Record<string, string> = {
   'End call': 'Call khatam karein',
   'Call {name}': '{name} ko call karein',
 
+  // Bookings on the server
+  'Not connected': 'Connection nahi hai',
+  'The server could not be reached. Check the Wi-Fi and try again.':
+    'Server se rabta nahi ho saka. Wi-Fi check karein aur dobara koshish karein.',
+  'They will send you their price.': 'Woh aap ko apni qeemat bhejein ge.',
+  '{name} could not agree on a price. You can choose another worker.':
+    '{name} ke sath qeemat tay nahi hui. Aap doosra worker chun sakte hain.',
+  'New message from {name}': '{name} ka naya message',
+  'Waiting for {name} to send a price': '{name} ki qeemat ka intezar hai',
+
   // Photos and chat
   'Send a photo': 'Photo bhejein',
   'Send message': 'Message bhejein',

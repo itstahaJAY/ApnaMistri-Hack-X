@@ -1,7 +1,8 @@
 import { createContext, use, useCallback, useState, type ReactNode } from 'react';
 
 import { t } from '../i18n';
-import type { Booking } from '../data/bookings';
+import { isForLiveWorker, useLiveBookings } from '../live/useLiveBookings';
+import type { Booking, NewBooking } from '../data/bookings';
 import type { AppNotification } from '../data/notifications';
 import { sampleProfile, type CustomerProfile } from '../data/profile';
 import { describeQuery, type SupportQuery } from '../data/support';
@@ -11,9 +12,11 @@ import { useBookingFlow, type NewNotification, type Notify } from './useBookingF
 import { useJobFlow } from './useJobFlow';
 import { useSupportFlow, type NotifySupport } from './useSupportFlow';
 
-type CustomerState = ReturnType<typeof useBookingFlow> &
+type CustomerState = Omit<ReturnType<typeof useBookingFlow>, 'addBooking'> &
   Omit<ReturnType<typeof useJobFlow>, 'beginJob'> &
   ReturnType<typeof useSupportFlow> & {
+    /** Saves a booking and returns its ID, or null when the server could not be reached. */
+    addBooking: (booking: NewBooking) => Promise<string | null>;
     profile: CustomerProfile;
     saveProfile: (profile: CustomerProfile) => void;
     /** Newest first. */
@@ -30,6 +33,10 @@ type CustomerState = ReturnType<typeof useBookingFlow> &
     alert: AppNotification | null;
     dismissAlert: () => void;
   };
+
+/** The ID of a booking holds the moment it was made, see `nextId`. */
+const madeAt = ({ id }: Booking) => Number(id.split('-')[1]);
+const newestFirst = (a: Booking, b: Booking) => madeAt(b) - madeAt(a);
 
 const CustomerContext = createContext<CustomerState | null>(null);
 
@@ -78,19 +85,53 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   const { beginJob, ...job } = useJobFlow(store, notify);
   const flow = useBookingFlow(store, notify, beginJob);
 
+  // Bookings with the worker who uses the Worker app live on the server. The others are played by
+  // the demo timers in `useBookingFlow` and `useJobFlow`.
+  const live = useLiveBookings(notify, profile.name);
+  const either =
+    <Rest extends unknown[]>(
+      real: (id: string, ...rest: Rest) => void,
+      demo: (id: string, ...rest: Rest) => void,
+    ) =>
+    (id: string, ...rest: Rest) =>
+      (live.isLive(id) ? real : demo)(id, ...rest);
+  const removeBooking = either(live.actions.removeBooking, flow.removeBooking);
+  const addBooking = async (booking: NewBooking) => {
+    if (!isForLiveWorker(booking)) {
+      const { replaces } = booking.search;
+      if (replaces) removeBooking(replaces);
+      return flow.addBooking(booking);
+    }
+    const id = await live.actions.addBooking(booking);
+    if (id && booking.search.replaces) removeBooking(booking.search.replaces);
+    return id;
+  };
+  const bookings = [...live.bookings, ...store.records].sort(newestFirst);
+
   const supportStore = useRecords<SupportQuery>();
   const support = useSupportFlow(supportStore, notifySupport);
 
-  const targets = new Set([...store.records, ...supportStore.records].map(({ id }) => id));
+  const targets = new Set([...bookings, ...supportStore.records].map(({ id }) => id));
   const notifications = received.filter(({ targetId }) => targets.has(targetId));
   const unread = notifications.filter((item) => item.unread);
 
   return (
     <CustomerContext
       value={{
-        bookings: store.records,
-        ...flow,
-        ...job,
+        bookings,
+        addBooking,
+        removeBooking,
+        acceptOffer: either(live.actions.acceptOffer, flow.acceptOffer),
+        sendOffer: either(live.actions.sendOffer, flow.sendOffer),
+        endNegotiation: either(live.actions.endNegotiation, flow.endNegotiation),
+        acceptTime: either(live.actions.acceptTime, flow.acceptTime),
+        refuseTime: either(live.actions.refuseTime, flow.refuseTime),
+        proposeTime: either(live.actions.proposeTime, flow.proposeTime),
+        sendMessage: either(live.actions.sendMessage, flow.sendMessage),
+        confirmStart: either(live.actions.confirmStart, job.confirmStart),
+        refuseStart: either(live.actions.refuseStart, job.refuseStart),
+        confirmCompletion: either(live.actions.confirmCompletion, job.confirmCompletion),
+        rateWorker: either(live.actions.rateWorker, job.rateWorker),
         profile,
         saveProfile,
         supportQueries: supportStore.records,

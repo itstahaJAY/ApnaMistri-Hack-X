@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import type { ChatImage } from '../data/job';
 
 /** Photos only, one at a time, compressed for sending. */
-const OPTIONS: ImagePickerOptions = { mediaTypes: 'images', quality: 0.7 };
+const OPTIONS: ImagePickerOptions = { mediaTypes: 'images', quality: 0.5, base64: true };
 
 async function pick(from: 'camera' | 'gallery', onChosen: (image: ChatImage) => void) {
   try {
@@ -27,8 +27,8 @@ async function pick(from: 'camera' | 'gallery', onChosen: (image: ChatImage) => 
     const launch = from === 'camera' ? launchCameraAsync : launchImageLibraryAsync;
     const { assets } = await launch(OPTIONS);
     if (!assets?.length) return;
-    const { uri, width, height } = assets[0];
-    onChosen({ uri, width, height });
+    const { uri, width, height, base64 } = assets[0];
+    onChosen({ uri, width, height, base64: base64 ?? undefined });
   } catch {
     Alert.alert(t('Photo not added'), t('The photo could not be opened. Please try again.'));
   }
