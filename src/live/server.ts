@@ -120,10 +120,13 @@ async function change(path: string, body: unknown, timeout?: number) {
   });
   if (status === 200) return data;
   if (status === 409 && data.state) return data.state;
-  throw new Error(data.error ?? `The server answered ${status}`);
+  throw new ServerRefused(data.error ?? `The server answered ${status}`);
 }
 
 export const sendBooking = (booking: object) => change('/bookings', booking);
+
+/** The server was reached, but said no. */
+export class ServerRefused extends Error {}
 
 export const sendQuery = (query: { id: string; category: string; details: string }) =>
   change('/support', query);

@@ -138,6 +138,9 @@ export const romanUrdu: Record<string, string> = {
 
   // Bookings on the server
   'Not connected': 'Connection nahi hai',
+  'That did not work': 'Ye nahi ho saka',
+  'The server did not accept this. Reload the app and try again.':
+    'Server ne ye qabool nahi kiya. App reload kar ke dobara koshish karein.',
   'The server could not be reached. Check the Wi-Fi and try again.':
     'Server se rabta nahi ho saka. Wi-Fi check karein aur dobara koshish karein.',
   '{minutes}m ago': '{minutes} min pehle',

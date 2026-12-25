@@ -6,6 +6,7 @@ import {
   loadState,
   sendStep,
   type LiveBooking,
+  ServerRefused,
   type LiveEvent,
   type LiveQuery,
   type LiveStep,
@@ -43,8 +44,15 @@ function onThisClock(booking: LiveBooking, shift: number): LiveBooking {
   };
 }
 
-function reportOffline(error: unknown) {
+function reportFailure(error: unknown) {
   console.warn('Server:', error);
+  if (error instanceof ServerRefused) {
+    Alert.alert(
+      t('That did not work'),
+      t('The server did not accept this. Reload the app and try again.'),
+    );
+    return;
+  }
   Alert.alert(
     t('Not connected'),
     t('The server could not be reached. Check the Wi-Fi and try again.'),
@@ -125,7 +133,7 @@ export function useLiveSync(role: Role, onEvent: OnEvent) {
           return true;
         },
         (error: unknown) => {
-          reportOffline(error);
+          reportFailure(error);
           return false;
         },
       );
