@@ -66,6 +66,17 @@ const ROMAN_URDU = {
   'Add a photo of the back': 'Pichli taraf ki photo lagayein',
   'Choose an image': 'Koi tasveer chunein',
   'Enter a valid value': 'Sahi maloomat likhein',
+  'Sending…': 'Bheja ja raha hai…',
+  'Could not send the form. Check your internet and try again.':
+    'Form nahi bheja ja saka. Internet check karein aur dobara koshish karein.',
+  'Too many attempts. Please wait a few minutes and try again.':
+    'Bohat zyada koshishein. Chand minute baad dobara koshish karein.',
+  'This is already registered': 'Yeh pehle se register hai',
+  'This is too long': 'Yeh bohat lamba hai',
+  'Choose a JPG, PNG or WebP photo': 'JPG, PNG ya WebP photo chunein',
+  'This photo is too large': 'Yeh photo bohat bari hai',
+  'Correcting a rejected registration? Use the same password as the first time.':
+    'Radd hui registration theek kar rahe hain? Wohi password likhein jo pehli dafa likha tha.',
 };
 const ENGLISH = Object.fromEntries(Object.entries(ROMAN_URDU).map(([en, ur]) => [ur, en]));
 

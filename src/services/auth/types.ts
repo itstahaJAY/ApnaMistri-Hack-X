@@ -1,3 +1,5 @@
+import type { WorkerProfile } from '../../data/profile';
+
 /** Set by Admin. Only an approved worker can use the app. */
 export type AccountStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
 
@@ -16,12 +18,13 @@ export type Session = {
 };
 
 export type LoginResult =
-  | { kind: 'signedIn'; session: Session }
+  | { kind: 'signedIn'; session: Session; profile: WorkerProfile }
   | { kind: 'restricted'; restriction: Restriction }
-  | { kind: 'invalidCredentials' };
+  | { kind: 'invalidCredentials' }
+  | { kind: 'tooManyAttempts' };
 
 export type RenewResult =
-  | { kind: 'signedIn'; session: Session }
+  | { kind: 'signedIn'; session: Session; profile: WorkerProfile }
   | { kind: 'restricted'; restriction: Restriction }
   | { kind: 'expired' };
 

@@ -10,10 +10,11 @@ import {
 } from '../data/requests';
 import { dayFromDate, formatSlot, slotWithDate, type TimeSlot } from '../data/schedule';
 import { t } from '../i18n';
+import { photoUrl } from '../services/api';
 import { useToday } from '../state/hooks';
 import type { NewNotification } from '../state/useRequestFlow';
 import { formatClock, formatPkr, formatWeekday } from '../utils/format';
-import { photoUrl, type LiveBooking, type LiveEvent, type LiveMessage } from './server';
+import type { LiveBooking, LiveEvent, LiveMessage } from './server';
 import { useLiveSync } from './useLiveSync';
 
 /** Name of the work in the job details, by category. */

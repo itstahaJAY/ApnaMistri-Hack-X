@@ -33,7 +33,15 @@ import {
   ResizeHandleIcon,
   WrenchIcon,
 } from '../components/workerIcons';
-import { ABOUT_LIMIT, EXPERIENCE_YEARS, TRADES, type WorkerProfile } from '../data/profile';
+import {
+  ABOUT_LIMIT,
+  avatarOf,
+  EXPERIENCE_YEARS,
+  MAX_SKILLS,
+  ratingOf,
+  TRADES,
+  type WorkerProfile,
+} from '../data/profile';
 import { colors, createStyles, fonts, radii, scale, spacing } from '../theme';
 
 type Props = {
@@ -72,10 +80,11 @@ export function EditProfileScreen({
   requestCount,
   onTabPress,
 }: Props) {
-  // BACKEND(unsaved-changes): leaving drops the draft without a warning; a blank name can be saved.
+  // BACKEND(unsaved-changes): leaving drops the draft without a warning.
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(profile);
   const shown = editing ? draft : profile;
+  const incomplete = draft.name.trim() === '' || draft.serviceArea.trim() === '';
   /** Text of the skill being added, or null when the field is closed. */
   const [newSkill, setNewSkill] = useState<string | null>(null);
   const [askLogout, setAskLogout] = useState(false);
@@ -123,7 +132,7 @@ export function EditProfileScreen({
         >
           <Card style={styles.identity}>
             {/* The photo is set at registration and cannot be changed here. */}
-            <Image source={profile.avatar} style={styles.avatar} accessible={false} />
+            <Image source={avatarOf(profile)} style={styles.avatar} accessible={false} />
 
             <View style={styles.identityBody}>
               <View style={styles.identityTop}>
@@ -137,6 +146,7 @@ export function EditProfileScreen({
                           onChangeText={(name) => update({ name })}
                           accessibilityLabel={t('Name')}
                           autoCapitalize="words"
+                          maxLength={60}
                           maxFontSizeMultiplier={1.3}
                           style={[styles.input, styles.nameInput]}
                         />
@@ -177,7 +187,7 @@ export function EditProfileScreen({
 
               <View style={styles.stats}>
                 <AppText weight="semibold" style={styles.statsText}>
-                  {profile.rating.toFixed(1)}
+                  {t(ratingOf(profile))}
                 </AppText>
                 <StarIcon size={10.4} />
                 <AppText weight="semibold" style={[styles.statsText, styles.statsRest]}>
@@ -219,7 +229,7 @@ export function EditProfileScreen({
                   ) : null}
                 </View>
               ))}
-              {!editing ? null : newSkill === null ? (
+              {!editing || draft.skills.length >= MAX_SKILLS ? null : newSkill === null ? (
                 <Pressable
                   onPress={() => setNewSkill('')}
                   hitSlop={6}
@@ -286,6 +296,7 @@ export function EditProfileScreen({
                     value={draft.serviceArea}
                     onChangeText={(serviceArea) => update({ serviceArea })}
                     accessibilityLabel={t('Service area')}
+                    maxLength={100}
                     maxFontSizeMultiplier={1.3}
                     style={[styles.input, styles.areaInput]}
                   />
@@ -378,6 +389,7 @@ export function EditProfileScreen({
               <Button
                 label={t('Save changes')}
                 fontSize={11.8}
+                disabled={incomplete}
                 onPress={saveChanges}
                 style={styles.saveButton}
               />
@@ -441,7 +453,7 @@ const styles = createStyles({
     paddingHorizontal: 9.4,
     paddingBottom: 8.4,
   },
-  avatar: { width: 52.6, height: 52.6, borderRadius: 26.3 },
+  avatar: { width: 52.6, height: 52.6, borderRadius: 26.3, backgroundColor: colors.mint },
   identityBody: { flex: 1, marginLeft: 9 },
   identityTop: { flexDirection: 'row', gap: 6 },
   identityFields: { flex: 1, gap: 6.1 },

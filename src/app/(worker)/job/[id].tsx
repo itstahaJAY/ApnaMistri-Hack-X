@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 
 import { t, tDay, useLanguage } from '../../../i18n';
 import { isJobStage, sampleConversation } from '../../../data/job';
+import { avatarOf } from '../../../data/profile';
 import { JobChatScreen } from '../../../screens/JobChatScreen';
 import { useReadOnFocus } from '../../../state/useReadOnFocus';
 import { useWorker } from '../../../state/WorkerProvider';
@@ -27,7 +28,7 @@ export default function JobRoute() {
     <JobChatScreen
       booking={booking}
       session={worker.sessionFor(booking.id)}
-      workerAvatar={worker.profile.avatar}
+      workerAvatar={avatarOf(worker.profile)}
       // A booking made in the app keeps its whole negotiation.
       messages={worker.requestSessions[booking.id]?.messages ?? sampleConversation(booking.id)}
       onBack={goBack}

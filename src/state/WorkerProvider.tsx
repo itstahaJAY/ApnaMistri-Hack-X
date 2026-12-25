@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useMemo, useState } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { t } from '../i18n';
@@ -13,7 +13,7 @@ import {
 import type { Earnings } from '../data/earnings';
 import type { JobSession } from '../data/job';
 import { isSupportKind, sampleNotifications, type AppNotification } from '../data/notifications';
-import { sampleProfile, type WorkerProfile } from '../data/profile';
+import type { WorkerProfile } from '../data/profile';
 import { sampleRequests, type BookingRequest, type RequestSession } from '../data/requests';
 import {
   formatSlot,
@@ -23,6 +23,7 @@ import {
   type TimeSlot,
 } from '../data/schedule';
 import type { SupportQuery } from '../data/support';
+import { useAuth } from './AuthProvider';
 import { nextId } from './messages';
 import { useEarnings } from './useEarnings';
 import { DEFAULT_SESSION, useJobFlow } from './useJobFlow';
@@ -75,13 +76,13 @@ type WorkerState = RequestActions &
 const WorkerContext = createContext<WorkerState | null>(null);
 
 /**
- * BACKEND(storage): everything here is kept in memory and resets when the app reloads,
- * except the payments and the monthly goal (`useEarnings`).
+ * The profile and the live bookings are on the server. BACKEND(storage): the rest is kept in memory
+ * and resets when the app reloads, except the payments and the monthly goal (`useEarnings`).
  */
 export function WorkerProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState(sampleNotifications);
   const [alertId, setAlertId] = useState<string | null>(null);
-  const [profile, setProfile] = useState(sampleProfile);
+  const { profile, saveProfile, refreshProfile } = useAuth();
   const [availability, setAvailability] = useState(sampleAvailability);
 
   const notify = useCallback((item: NewNotification) => {
@@ -112,6 +113,11 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
   const demoRequests = useRequestFlow(notify);
   const demoJobs = useJobFlow(notify, recordPayment);
   const live = useLiveRequests(notify, recordPayment);
+  // The server counts a job when the customer confirms it.
+  const completed = Object.values(live.jobs).filter(({ stage }) => stage === 'completed').length;
+  useEffect(() => {
+    if (completed > 0) refreshProfile();
+  }, [completed, refreshProfile]);
   const requests = useMemo(() => [...live.requests, ...sampleRequests], [live.requests]);
   const requestSessions = useMemo(
     () => ({ ...demoRequests.requestSessions, ...live.sessions }),
@@ -219,8 +225,8 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
         .length,
       ...requestActions,
 
-      profile: { ...profile, jobCount: earnings.lifetimeJobs },
-      saveProfile: setProfile,
+      profile,
+      saveProfile,
       availability,
       saveAvailability: setAvailability,
 
@@ -242,6 +248,7 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
       isLive,
       requestActions,
       profile,
+      saveProfile,
       availability,
       schedule,
       earnings,

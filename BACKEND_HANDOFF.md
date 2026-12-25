@@ -1,8 +1,8 @@
 # Apna Mistri: Backend Handoff (Worker app)
 
-> **Demo server:** scheduled bookings with Usman Ahmed already run through `Server/` (see
-> `Server/README.md`). The app side is in `src/live/`: `useLiveRequests.ts` sends each step and turns the
-> events of the other side into notifications. Everything below still holds for the rest: the
+> **Done so far:** accounts (registration, login, sessions, profile, and Admin approving workers) and
+> scheduled bookings with the demo worker Usman Ahmed run through `Server/`, see `Server/README.md`.
+> The app side is in `src/services/` and `src/live/`. Everything below still holds for the rest: the
 > `later` timers only play the sample workers, sample requests and urgent bookings.
 
 The Worker app is frontend only. Everything that needs a server, or the customer's phone, is simulated so the screens can be used and reviewed. This file lists what the backend has to replace or add.
@@ -25,7 +25,7 @@ The server has to keep both apps in the same step.
 
 | Tag | What the app does now | What the backend has to do | Where |
 | --- | --- | --- | --- |
-| `sample-data` | Requests, bookings, notifications, profile and schedule are fixed examples | Return them from the API in the same shapes (the types are in the same files) | `src/data/*.ts` |
+| `sample-data` | Requests, bookings, notifications and schedule are fixed examples. The profile is real, but the rating stays as it was in the database | Return them from the API in the same shapes (the types are in the same files) | `src/data/*.ts` |
 | `storage` | All changes live in memory and reset on reload, except the payments and the monthly goal (see `earnings`) | Save and load the worker's state | `src/state/WorkerProvider.tsx` |
 | `price-reply` | The customer answers the first offer after 2.5 s with about 92% of it, then accepts the next one | Send the worker's offer; deliver the customer's counteroffer or acceptance | `src/state/useRequestFlow.ts` |
 | `time-reply` | The customer answers a time after 3.5 s; new times come from a fixed script | Deliver approval, "Not yet" and new times; run the 2-minute deadline on the server; end the request after 3 missed deadlines | `src/state/useRequestFlow.ts`, `demoTimeReplies` in `src/data/requests.ts` |
@@ -35,8 +35,8 @@ The server has to keep both apps in the same step.
 | `photos` | A photo sent in a chat is picked for real, but stays on this phone and is gone after a reload | Upload the file, send its URL in the message (`image` in `ChatMessage`) and show it to the other side. Check the type and size on the server: images only | `src/utils/chooseImage.ts`, `src/components/ChatComposer.tsx` |
 | `calls` | The phone icon in a job chat opens a call screen where the customer "answers" after about 4 s. No one is called and there is no sound. The customer also calls the worker once, 8 s after "Ready to Depart", and the call rings until it is answered or declined | Connect a calling service: ring the other side both ways, report answered, declined, missed and ended calls (close the ringing screen when the caller gives up), carry the sound, and apply mute and speaker. Refuse calls once the job is completed. Ask for the microphone permission (it is turned off in `app.json` for now) | `src/state/useCall.ts`, `src/state/useIncomingCalls.ts`. `src/screens/CallScreen.tsx` is made for both apps |
 | `earnings` | Today, month, lifetime and the job count are calculated from the agreed prices of completed jobs: sample data plus the jobs completed in the app. They are saved on this phone only, like the monthly goal | Return the worker's completed jobs with their agreed price and completion time, and the totals of older jobs (`sampleEarlierTotals`). Save the monthly goal with the account. The worker can change the goal, never the earnings. **No payment tracking:** the customer pays the worker directly when the job is done, so there is no paid or unpaid status (product owner, Dec 15, 2026) | `src/data/earnings.ts`, `src/state/useEarnings.ts`, `src/state/useJobFlow.ts` |
-| `auth` | A mock server checks made-up accounts (`demoAccounts.ts`), approves the pending one by itself after 20 s and accepts made-up tokens | Implement `AuthApi` (login, renew, logout) against the real server and export it from `src/services/auth/index.ts`, then delete the `mock` folder. Section 5 has the rules | `src/services/auth/` |
-| `registration-portal` | "Register as a Worker" opens the registration page in `registration-web` from the development computer (`npm run registration`). The form checks the details on the page, but Submit sends nothing | Send the form in `submitRegistration` (`registration-web/script.js`) to the server, host the page over HTTPS and set `EXPO_PUBLIC_REGISTRATION_URL`. See section 5 | `registration-web/`, `src/utils/openRegistration.ts` |
+| `auth` | **Done.** `src/services/auth/serverAuthApi.ts` logs in, renews and logs out on the server | Section 5 has the rules | `src/services/auth/`, `Server/accounts.mjs` |
+| `registration-portal` | **Done.** The server shows the page in `registration-web` and saves the form. Admin reviews it at `/admin/` | Show it over HTTPS before real people send their CNIC | `registration-web/`, `src/utils/openRegistration.ts`, `Server/registration.mjs` |
 | `live-location` | A drawn map plays a 90-second trip | Share the phone's GPS position from "Ready to Depart" until "I've Arrived" | `src/components/job/EnRouteMapCard.tsx` |
 | `support` | A support query is "received" after 0.9 s with a made-up reference ID. Queries are kept until the app reloads | Save the category and details for the Admin dashboard and return the reference ID (`referenceId: null` hides it). Refuse a second query in the same category. Add an error message for a failed send | `src/state/useSupportFlow.ts`, types in `src/data/support.ts` |
 | `support-accept` | Admin accepts every query 15 s after it was received | Accept a query only when an admin does so in the dashboard, then open its chat and notify the worker | `src/state/useSupportFlow.ts` |
@@ -94,10 +94,10 @@ Registration happens on a website, not in the app (product owner, Dec 15, 2026).
 - **Logged out:** only after `expired` or `restricted`, or when the worker taps Log out. When the server can't be reached the worker stays logged in, so calls need a timeout and must fail, not answer `expired`.
 - **Saved data:** payments and the monthly goal are saved on the phone without a worker ID (`src/state/useEarnings.ts`). Keep them per worker once there are real accounts.
 - **Back to the app:** the website should end with a link to `amworker://welcome?from=registration`. This works in an installed build. For Expo Go, the app adds its own address to the link as `returnTo`.
-- **Registration form:** `registration-web/index.html` is plain HTML, CSS and JavaScript. `submitRegistration` gets a `FormData` with `profilePhoto`, `fullName`, `dob`, `phone`, `city`, `address`, `trade`, `experience`, `specialty`, `serviceArea`, `tools`, `cnicNumber`, `cnicExpiry`, `cnicFront`, `cnicBack`, `email`, `username` and `password`. The server has to check everything again, limit the size of the photos, and refuse a username, email, phone number or CNIC that is already used. The page still needs a sending state and messages for a failed or refused submission.
+- **Registration form:** `registration-web/index.html` is plain HTML, CSS and JavaScript. `submitRegistration` gets a `FormData` with `profilePhoto`, `fullName`, `dob`, `phone`, `city`, `address`, `trade`, `experience`, `specialty`, `serviceArea`, `tools`, `cnicNumber`, `cnicExpiry`, `cnicFront`, `cnicBack`, `email`, `username` and `password`. The server checks everything again, limits the size of the photos, and refuses a username, email, phone number or CNIC that is already used. A rejected worker sends the form again with the same password, which replaces the first one.
 - **Services:** workers and customers use the same seven: Plumber, Electrician, Carpenter, Painter, AC Technician, Mason, Repair & Maintenance. The list is in `TRADES` in `src/data/profile.ts`, in the registration form and in the Customer app's `src/data/categories.ts`. Change all three together, and use the same names on the server.
 
-The Admin dashboard prototype doesn't fully match yet: it says "Accepted" where the app expects `approved`, has no way to suspend a worker, and one sample support reply tells workers to re-upload their CNIC inside the app, while that now happens on the website.
+The dashboard in `Server/admin` approves, rejects, suspends and lets workers back in. `admin-prototype` was its first design and still shows the parts that are not built: support chats and the overview.
 
 ## 6. Language
 

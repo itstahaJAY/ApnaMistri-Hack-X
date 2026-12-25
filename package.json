@@ -32,8 +32,7 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "lint": "expo lint",
-    "registration": "node registration-web/serve.mjs"
+    "lint": "expo lint"
   },
   "private": true
 }

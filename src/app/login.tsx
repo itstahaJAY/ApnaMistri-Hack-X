@@ -10,6 +10,7 @@ import { openRegistration } from '../utils/openRegistration';
 
 const ERRORS = {
   invalidCredentials: 'Wrong email, username or password. Please try again.',
+  tooManyAttempts: 'Too many attempts. Please wait a few minutes and try again.',
   offline: 'Could not connect. Check your internet and try again.',
 };
 

@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { t, tDay, useLanguage } from '../../i18n';
 import type { Booking } from '../../data/bookings';
 import { bookingTypeOf } from '../../data/bookingType';
+import { avatarOf, ratingOf } from '../../data/profile';
 import type { BookingRequest } from '../../data/requests';
 import WorkerHomeScreen, {
   sampleWorkerHome,
@@ -73,9 +74,9 @@ export default function HomeRoute() {
           worker: {
             ...sampleWorkerHome.worker,
             name: profile.name,
-            avatar: profile.avatar,
+            avatar: avatarOf(profile),
             verified: profile.verified,
-            rating: profile.rating.toFixed(1),
+            rating: t(ratingOf(profile)),
             jobs: profile.jobCount,
           },
           hasUnreadNotifications: unreadCount > 0,

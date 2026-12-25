@@ -5,13 +5,51 @@ const done = document.getElementById('done');
 const summary = document.getElementById('summary');
 const field = (id) => document.getElementById(id);
 
+/** Phone photos are far larger than needed, and slow to send on mobile data. */
+const MAX_PHOTO_SIDE = 1600;
+
+/** The photo as a smaller JPG. One that this browser can't open is left for the server to refuse. */
+async function shrinkPhoto(file) {
+  try {
+    const picture = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(picture.width, picture.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const smaller = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return smaller ?? file;
+  } catch {
+    return file;
+  }
+}
+
 /**
- * BACKEND(registration-portal): send `data` to the server here, which passes it on to the
- * admin dashboard. `data` is a FormData with every field and the three photos. Until then
- * nothing leaves this page.
+ * Sends the form to the server that shows this page. Resolves to what is wrong with it by field,
+ * or to null when the registration is saved. Rejects with a text to show when it could not be sent.
  */
 async function submitRegistration(data) {
-  void data;
+  for (const [name, value] of [...data]) {
+    if (value instanceof File && value.size > 0) {
+      data.set(name, await shrinkPhoto(value), 'photo.jpg');
+    }
+  }
+  data.set('language', language);
+  let response;
+  let answer;
+  try {
+    response = await fetch(location.pathname, { method: 'POST', body: data });
+    answer = await response.json();
+  } catch {
+    throw new Error('Could not send the form. Check your internet and try again.');
+  }
+  if (response.ok) return null;
+  if (response.status === 422) return answer.problems;
+  throw new Error(
+    response.status === 429
+      ? 'Too many attempts. Please wait a few minutes and try again.'
+      : 'Could not send the form. Check your internet and try again.',
+  );
 }
 
 /* ---------- typing help ---------- */
@@ -180,16 +218,46 @@ inputs.forEach((input) => {
 
 /* ---------- submit ---------- */
 
+/** The button is off while the form is sent, so that a second tap does not send it twice. */
+const button = form.querySelector('[type="submit"]');
+const buttonText = button.textContent;
+function setSending(sending) {
+  button.disabled = sending;
+  button.textContent = t(sending ? 'Sending…' : ENGLISH[buttonText] ?? buttonText);
+}
+
+function goToFirst(wrong) {
+  wrong[0].focus({ preventScroll: true });
+  wrong[0].closest('.field, .photo-row').scrollIntoView({ block: 'center' });
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const wrong = inputs.filter((input) => !check(input));
   showSummary(wrong.length);
-  if (wrong.length > 0) {
-    wrong[0].focus({ preventScroll: true });
-    wrong[0].closest('.field, .photo-row').scrollIntoView({ block: 'center' });
+  if (wrong.length > 0) return goToFirst(wrong);
+
+  setSending(true);
+  try {
+    const problems = await submitRegistration(new FormData(form));
+    if (problems) {
+      const refused = inputs.filter(({ name }) => problems[name]);
+      refused.forEach((input) => showProblem(input, problems[input.name]));
+      showSummary(refused.length);
+      if (Object.values(problems).includes('This is already registered')) {
+        summary.textContent = t(
+          'Correcting a rejected registration? Use the same password as the first time.',
+        );
+      }
+      if (refused.length > 0) goToFirst(refused);
+      return;
+    }
+  } catch (error) {
+    summary.textContent = t(error.message);
     return;
+  } finally {
+    setSending(false);
   }
-  await submitRegistration(new FormData(form));
   form.hidden = true;
   done.hidden = false;
   window.scrollTo(0, 0);

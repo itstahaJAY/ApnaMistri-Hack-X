@@ -30,7 +30,7 @@ const CONTENT: Record<Restriction['status'], { icon: ReactNode; title: string; t
   rejected: {
     icon: <CloseIcon size={24} color={colors.dangerText} />,
     title: 'Your application was not approved',
-    text: 'You can correct your details on the registration website and send them again.',
+    text: 'Send the form on the registration website again with the right details and the same password.',
   },
   suspended: {
     icon: <BlockIcon size={30} color={colors.dangerText} />,

@@ -20,6 +20,8 @@ export const romanUrdu: Record<string, string> = {
     'Aap ka session khatam ho gaya hai. Dobara login karein.',
   'Wrong email, username or password. Please try again.':
     'Email, username ya password ghalat hai. Dobara koshish karein.',
+  'Too many attempts. Please wait a few minutes and try again.':
+    'Bohat zyada koshishein. Chand minute baad dobara koshish karein.',
   'Could not connect. Check your internet and try again.':
     'Connect nahi ho saka. Internet check karke dobara koshish karein.',
   'Opens the registration website in your browser':
@@ -33,8 +35,8 @@ export const romanUrdu: Record<string, string> = {
   'The admin team is checking your details and CNIC. You can use the app once you are approved.':
     'Admin team aap ki maloomat aur CNIC check kar rahi hai. Manzoori ke baad aap app istemal kar sakte hain.',
   'Your application was not approved': 'Aap ki application manzoor nahi hui',
-  'You can correct your details on the registration website and send them again.':
-    'Aap website par apni maloomat theek karke dobara bhej sakte hain.',
+  'Send the form on the registration website again with the right details and the same password.':
+    'Website par form sahi maloomat aur usi password ke sath dobara bhejein.',
   'Your account is suspended': 'Aap ka account band kar diya gaya hai',
   'You can’t use the app or take jobs while your account is suspended.':
     'Jab tak account band hai, aap app istemal nahi kar sakte aur kaam nahi le sakte.',
@@ -53,6 +55,10 @@ export const romanUrdu: Record<string, string> = {
   Continue: 'Jari rakhein',
   Save: 'Save karein',
   'Save changes': 'Changes save karein',
+  'Changes not saved': 'Changes save nahi huin',
+  'Your changes could not be saved. Check your internet and try again.':
+    'Aap ki changes save nahi ho sakin. Internet check karke dobara koshish karein.',
+  New: 'Naya',
   'Go back': 'Wapas jayein',
   Today: 'Aaj',
   today: 'aaj',
