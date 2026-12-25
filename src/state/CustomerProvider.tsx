@@ -1,23 +1,16 @@
 import { createContext, use, useCallback, useState, type ReactNode } from 'react';
 
-import { t } from '../i18n';
-import { isForLiveWorker, useLiveBookings } from '../live/useLiveBookings';
+import { useLiveBookings, type AddNotification } from '../live/useLiveBookings';
 import type { Booking, NewBooking } from '../data/bookings';
 import type { AppNotification } from '../data/notifications';
 import type { CustomerProfile } from '../data/profile';
-import { describeQuery, type SupportQuery } from '../data/support';
+import type { SupportQuery } from '../data/support';
 import { useAuth } from './AuthProvider';
-import { useRecords } from './hooks';
 import { nextId } from './messages';
-import { useBookingFlow, type NewNotification, type Notify } from './useBookingFlow';
-import { useJobFlow } from './useJobFlow';
-import { useSupportFlow, type NotifySupport } from './useSupportFlow';
 
-type CustomerState = Omit<ReturnType<typeof useBookingFlow>, 'addBooking'> &
-  Omit<ReturnType<typeof useJobFlow>, 'beginJob'> &
-  ReturnType<typeof useSupportFlow> & {
-    /** Saves a booking and returns its ID, or null when the server could not be reached. */
-    addBooking: (booking: NewBooking) => Promise<string | null>;
+type Live = ReturnType<typeof useLiveBookings>;
+type CustomerState = Live['actions'] &
+  Omit<Live['support'], 'queries'> & {
     profile: CustomerProfile;
     saveProfile: (profile: CustomerProfile) => void;
     /** Newest first. */
@@ -41,34 +34,18 @@ const newestFirst = (a: Booking, b: Booking) => madeAt(b) - madeAt(a);
 
 const CustomerContext = createContext<CustomerState | null>(null);
 
-/**
- * The customer's profile, bookings, support queries and notifications. The profile and the live
- * bookings are on the server. BACKEND(storage): the rest lives in memory; load it from the server.
- */
+/** The customer's profile, bookings, support queries and notifications, all from the server. */
 export function CustomerProvider({ children }: { children: ReactNode }) {
   const [received, setReceived] = useState<AppNotification[]>([]);
   const { profile, saveProfile } = useAuth();
   const [alertId, setAlertId] = useState<string | null>(null);
 
-  const add = useCallback(
-    (item: NewNotification & Pick<AppNotification, 'targetId' | 'bookingType' | 'about'>) => {
-      const added = { ...item, id: nextId('notification'), sentAt: Date.now(), unread: true };
-      setReceived((items) => [added, ...items]);
-      // BACKEND(push-alerts): the banner only works while the app is open.
-      setAlertId(added.id);
-    },
-    [],
-  );
-  const notify: Notify = useCallback(
-    ({ id, type, worker, category }, item) =>
-      add({ ...item, targetId: id, bookingType: type, about: `${worker.name} · ${t(category)}` }),
-    [add],
-  );
-  const notifySupport: NotifySupport = useCallback(
-    (query, item) =>
-      add({ ...item, targetId: query.id, bookingType: null, about: describeQuery(query) }),
-    [add],
-  );
+  const add: AddNotification = useCallback((item, isNews) => {
+    const added = { ...item, id: nextId('notification'), unread: isNews };
+    setReceived((items) => [added, ...items]);
+    // BACKEND(push-alerts): the banner only works while the app is open.
+    if (isNews) setAlertId(added.id);
+  }, []);
   const dismissAlert = useCallback(() => setAlertId(null), []);
   const markTargetRead = useCallback(
     (targetId: string) =>
@@ -82,60 +59,29 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const store = useRecords<Booking>();
-  const { beginJob, ...job } = useJobFlow(store, notify);
-  const flow = useBookingFlow(store, notify, beginJob);
-
-  // Bookings with the worker who uses the Worker app live on the server. The others are played by
-  // the demo timers in `useBookingFlow` and `useJobFlow`.
-  const live = useLiveBookings(notify);
-  const either =
-    <Rest extends unknown[]>(
-      real: (id: string, ...rest: Rest) => void,
-      demo: (id: string, ...rest: Rest) => void,
-    ) =>
-    (id: string, ...rest: Rest) =>
-      (live.isLive(id) ? real : demo)(id, ...rest);
-  const removeBooking = either(live.actions.removeBooking, flow.removeBooking);
+  const live = useLiveBookings(add);
+  const { queries, ...support } = live.support;
   const addBooking = async (booking: NewBooking) => {
-    if (!isForLiveWorker(booking)) {
-      const { replaces } = booking.search;
-      if (replaces) removeBooking(replaces);
-      return flow.addBooking(booking);
-    }
     const id = await live.actions.addBooking(booking);
-    if (id && booking.search.replaces) removeBooking(booking.search.replaces);
+    // The new request takes the place of the one that did not work out.
+    if (id && booking.search.replaces) live.actions.removeBooking(booking.search.replaces);
     return id;
   };
-  const bookings = [...live.bookings, ...store.records].sort(newestFirst);
+  const bookings = [...live.bookings].sort(newestFirst);
 
-  const supportStore = useRecords<SupportQuery>();
-  const support = useSupportFlow(supportStore, notifySupport);
-
-  const targets = new Set([...bookings, ...supportStore.records].map(({ id }) => id));
+  const targets = new Set([...bookings, ...queries].map(({ id }) => id));
   const notifications = received.filter(({ targetId }) => targets.has(targetId));
   const unread = notifications.filter((item) => item.unread);
 
   return (
     <CustomerContext
       value={{
-        bookings,
+        ...live.actions,
         addBooking,
-        removeBooking,
-        acceptOffer: either(live.actions.acceptOffer, flow.acceptOffer),
-        sendOffer: either(live.actions.sendOffer, flow.sendOffer),
-        endNegotiation: either(live.actions.endNegotiation, flow.endNegotiation),
-        acceptTime: either(live.actions.acceptTime, flow.acceptTime),
-        refuseTime: either(live.actions.refuseTime, flow.refuseTime),
-        proposeTime: either(live.actions.proposeTime, flow.proposeTime),
-        sendMessage: either(live.actions.sendMessage, flow.sendMessage),
-        confirmStart: either(live.actions.confirmStart, job.confirmStart),
-        refuseStart: either(live.actions.refuseStart, job.refuseStart),
-        confirmCompletion: either(live.actions.confirmCompletion, job.confirmCompletion),
-        rateWorker: either(live.actions.rateWorker, job.rateWorker),
+        bookings,
         profile,
         saveProfile,
-        supportQueries: supportStore.records,
+        supportQueries: queries,
         ...support,
         notifications,
         unreadCount: unread.length,

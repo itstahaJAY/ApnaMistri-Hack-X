@@ -13,7 +13,7 @@ export type Search = {
   date: Date;
   scheduledWindow: TimeSlot;
   description: string;
-  /** Workers who made an offer for an urgent job and were not rejected. */
+  /** Workers who are online for an urgent job and were not rejected. */
   offers: Worker[];
   worker: Worker | null;
   /** The free slot picked on the worker's profile. */

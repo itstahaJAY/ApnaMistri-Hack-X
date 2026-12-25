@@ -9,9 +9,9 @@ import { FlowHeader } from '../components/FlowHeader';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { WorkerSummary } from '../components/WorkerSummary';
 import type { Category } from '../data/categories';
-import { firstName, type Worker } from '../data/workers';
+import { firstName, ratingOf, type Worker } from '../data/workers';
 import { colors, createStyles, radii, scale, spacing } from '../theme';
-import { hourSlots, type TimeSlot } from '../utils/bookingTimes';
+import { freeSlots, type TimeSlot } from '../utils/bookingTimes';
 
 type Props = {
   worker: Worker;
@@ -42,7 +42,9 @@ export function WorkerProfileScreen({
       <ScreenBackground />
       <FlowHeader
         title={t('Worker profile')}
-        subtitle={t('{category} · Verified professional', { category: t(category) })}
+        subtitle={t('{category} · Verified professional', {
+          category: t(category),
+        })}
         onBack={onBack}
       />
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -61,7 +63,7 @@ export function WorkerProfileScreen({
             })}
           </AppText>
           <View style={styles.slots}>
-            {hourSlots(searchWindow).map((slot) => {
+            {freeSlots(worker, searchWindow).map((slot) => {
               const active = slot.from === selected?.from;
               return (
                 <Pressable
@@ -94,13 +96,15 @@ export function WorkerProfileScreen({
           </AppText>
           <AppText style={styles.text}>
             {t(
-              'A verified {category} with {jobs} completed jobs and {yearsExperience}+ years of experience. Customers rate {name} {rating} out of 5.',
+              worker.rating === null
+                ? 'A verified {category} with {yearsExperience} years of experience. {name} is new on Apna Mistri.'
+                : 'A verified {category} with {jobs} completed jobs and {yearsExperience}+ years of experience. Customers rate {name} {rating} out of 5.',
               {
                 category: t(category),
                 jobs: worker.jobs,
                 yearsExperience: worker.yearsExperience,
                 name,
-                rating: worker.rating.toFixed(1),
+                rating: ratingOf(worker),
               },
             )}
           </AppText>
@@ -124,7 +128,12 @@ const styles = createStyles({
   content: { paddingVertical: 10, paddingHorizontal: spacing.page, gap: 9 },
   card: { padding: 12, borderRadius: radii.card },
   title: { fontSize: 13, lineHeight: 17.6, color: colors.textGreen },
-  text: { marginTop: 3, fontSize: 11, lineHeight: 15.8, color: colors.textMuted },
+  text: {
+    marginTop: 3,
+    fontSize: 11,
+    lineHeight: 15.8,
+    color: colors.textMuted,
+  },
   slots: { marginTop: 9, flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   slot: {
     width: '48.4%',

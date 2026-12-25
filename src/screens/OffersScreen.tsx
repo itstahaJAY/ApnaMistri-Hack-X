@@ -19,14 +19,16 @@ import { formatPkr } from '../utils/format';
 type Props = {
   search: Search;
   onBack: () => void;
-  onAccept: (worker: Worker) => void;
-  /** The customer rejected this offer and wants to see the others. */
+  /** A request is on its way. */
+  sending: boolean;
+  onRequest: (worker: Worker) => void;
+  /** The customer does not want this worker and looks at the others. */
   onReject: (worker: Worker) => void;
   onCancel: () => void;
 };
 
-/** Urgent search: workers nearby answer with their price. */
-export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: Props) {
+/** Urgent search: workers who are online, with their usual price. */
+export function OffersScreen({ search, sending, onBack, onRequest, onReject, onCancel }: Props) {
   const insets = useSafeAreaInsets();
   /** The search is paused while this is set. */
   const [rejected, setRejected] = useState<Worker | null>(null);
@@ -35,11 +37,17 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
     <View style={styles.screen}>
       <ScreenBackground />
       <FlowHeader
-        title={t('Searching for Mistri…')}
-        subtitle={t('Active search · {category} near you', { category: t(search.category ?? '') })}
+        title={t('Workers online now')}
+        subtitle={t('{category} · Ready for an urgent job', {
+          category: t(search.category ?? ''),
+        })}
         onBack={onBack}
       />
-      <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, scale(14)) }}>
+      <ScrollView
+        contentContainerStyle={{
+          paddingBottom: Math.max(insets.bottom, scale(14)),
+        }}
+      >
         <View style={styles.map}>
           <MapArtwork />
           <View style={styles.ring} />
@@ -78,19 +86,24 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
                 </AppText>
                 <View style={styles.actions}>
                   <Button
-                    label={t('Accept')}
+                    label={t('Request')}
                     size="small"
                     hitSlop={2}
-                    accessibilityLabel={t('Accept the offer of {name}', { name: worker.name })}
-                    onPress={() => onAccept(worker)}
+                    accessibilityLabel={t('Send the request to {name}', {
+                      name: worker.name,
+                    })}
+                    disabled={sending}
+                    onPress={() => onRequest(worker)}
                     style={styles.action}
                   />
                   <Button
-                    label={t('Reject')}
+                    label={t('Skip')}
                     size="small"
                     hitSlop={2}
                     variant="outline"
-                    accessibilityLabel={t('Reject the offer of {name}', { name: worker.name })}
+                    accessibilityLabel={t('Take {name} off the list', {
+                      name: worker.name,
+                    })}
                     onPress={() => setRejected(worker)}
                     style={styles.action}
                   />
@@ -107,10 +120,10 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
           <MdIcon name="pause" size={21} color={colors.brown} />
         </View>
         <AppText weight="bold" accessibilityRole="header" style={styles.pauseTitle}>
-          {t('Offer rejected, search paused')}
+          {t('Take this worker off the list?')}
         </AppText>
         <AppText style={styles.pauseText}>
-          {t('New offers wait until you continue. The other offers stay open.')}
+          {t('You can still send your request to the others.')}
         </AppText>
         <Button
           label={t('Continue searching')}
@@ -137,7 +150,12 @@ export function OffersScreen({ search, onBack, onAccept, onReject, onCancel }: P
 
 const styles = createStyles({
   screen: { flex: 1 },
-  map: { height: 168, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  map: {
+    height: 168,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
   ring: {
     position: 'absolute',
     width: 148,
@@ -181,7 +199,12 @@ const styles = createStyles({
   details: { flex: 1, marginHorizontal: 8, alignItems: 'flex-start' },
   name: { fontSize: 12, lineHeight: 16, color: colors.textGreen },
   rating: { flexDirection: 'row', alignItems: 'center', gap: 2.4 },
-  jobs: { flexShrink: 1, fontSize: 9.6, lineHeight: 13.4, color: colors.textMuted },
+  jobs: {
+    flexShrink: 1,
+    fontSize: 9.6,
+    lineHeight: 13.4,
+    color: colors.textMuted,
+  },
   tag: {
     maxWidth: '100%',
     marginTop: 2,

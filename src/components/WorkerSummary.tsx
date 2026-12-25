@@ -54,7 +54,7 @@ export function WorkerSummary({ worker, category, experience, tags, closed }: Pr
         </View>
         {tags ? (
           <View style={styles.tags}>
-            <Tag label={worker.rating >= 4.8 ? t('Top Rated') : t('Trusted')} />
+            <Tag label={(worker.rating ?? 0) >= 4.8 ? t('Top Rated') : t('Trusted')} />
             <Tag label={t(findCategory(category)?.specialty ?? category)} />
           </View>
         ) : null}

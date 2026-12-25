@@ -14,14 +14,17 @@ import { SearchDetails } from '../components/SearchDetails';
 import { WorkerSummary } from '../components/WorkerSummary';
 import type { Category } from '../data/categories';
 import type { Worker } from '../data/workers';
+import type { WorkersResult } from '../state/useWorkers';
 import type { Search } from '../data/search';
 import { createStyles, colors, radii, scale, spacing } from '../theme';
-import { hourSlots } from '../utils/bookingTimes';
+import { freeSlots } from '../utils/bookingTimes';
 import { formatPkr } from '../utils/format';
 
 type Props = {
   search: Search;
   category: Category;
+  /** The workers are only known once they are `found`. */
+  status: WorkersResult['status'];
   workers: Worker[];
   /** The worker who just declined. A sheet tells the customer first. */
   declinedBy: Worker | null;
@@ -35,6 +38,7 @@ type Props = {
 export function WorkersScreen({
   search,
   category,
+  status,
   workers,
   declinedBy,
   onDismissDeclined,
@@ -43,7 +47,6 @@ export function WorkersScreen({
   onViewProfile,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const firstSlot = hourSlots(search.scheduledWindow)[0];
   const closedReason = (worker: Worker) =>
     search.closed.find(({ workerId }) => workerId === worker.id)?.reason;
   const left = workers.filter((worker) => !closedReason(worker)).length;
@@ -53,7 +56,9 @@ export function WorkersScreen({
       <ScreenBackground />
       <FlowHeader
         title={t('Available workers')}
-        subtitle={t('{category} · Free during your selected time', { category: t(category) })}
+        subtitle={t('{category} · Free during your selected time', {
+          category: t(category),
+        })}
         onBack={onBack}
       />
       <ScrollView
@@ -64,21 +69,26 @@ export function WorkersScreen({
       >
         <SearchDetails search={search} onEdit={onEdit} />
         <AppText weight="semibold" style={styles.count}>
-          {left === 0
-            ? t('No other worker is free then. Edit the search to try another time.')
-            : t(
-                left < workers.length
-                  ? left === 1
-                    ? '1 worker left for your schedule'
-                    : '{left} workers left for your schedule'
-                  : left === 1
-                    ? '1 worker available for your schedule'
-                    : '{left} workers available for your schedule',
-                { left },
-              )}
+          {status === 'loading'
+            ? t('Searching…')
+            : status === 'failed'
+              ? t('The server could not be reached. Check the Wi-Fi and try again.')
+              : left === 0
+                ? t('No other worker is free then. Edit the search to try another time.')
+                : t(
+                    left < workers.length
+                      ? left === 1
+                        ? '1 worker left for your schedule'
+                        : '{left} workers left for your schedule'
+                      : left === 1
+                        ? '1 worker available for your schedule'
+                        : '{left} workers available for your schedule',
+                    { left },
+                  )}
         </AppText>
         {workers.map((worker) => {
           const reason = closedReason(worker);
+          const [firstSlot] = freeSlots(worker, search.scheduledWindow);
           return (
             <Card key={worker.id} style={[styles.card, reason && styles.cardClosed]}>
               <WorkerSummary
@@ -87,7 +97,7 @@ export function WorkersScreen({
                 category={category}
                 closed={reason && (reason === 'declined' ? t('Declined') : t('Request ended'))}
               />
-              {reason ? (
+              {reason || !firstSlot ? (
                 <AppText style={styles.closedText}>{t('Not available for this request')}</AppText>
               ) : (
                 <>
@@ -110,7 +120,9 @@ export function WorkersScreen({
                     </AppText>
                     <Button
                       label={t('View profile')}
-                      accessibilityLabel={t('View the profile of {name}', { name: worker.name })}
+                      accessibilityLabel={t('View the profile of {name}', {
+                        name: worker.name,
+                      })}
                       trailing={<MdIcon name="arrow-right" size={14} color={colors.creamText} />}
                       onPress={() => onViewProfile(worker)}
                       style={styles.button}
@@ -157,10 +169,20 @@ export function WorkersScreen({
 const styles = createStyles({
   screen: { flex: 1 },
   content: { paddingTop: 10, paddingHorizontal: spacing.page },
-  count: { marginVertical: 9, fontSize: 11.4, lineHeight: 15.6, color: colors.textGreen },
+  count: {
+    marginVertical: 9,
+    fontSize: 11.4,
+    lineHeight: 15.6,
+    color: colors.textGreen,
+  },
   card: { marginBottom: 9, padding: 10, borderRadius: radii.card },
   cardClosed: { opacity: 0.75 },
-  closedText: { marginTop: 8, fontSize: 10.6, lineHeight: 14.8, color: colors.textMuted },
+  closedText: {
+    marginTop: 8,
+    fontSize: 10.6,
+    lineHeight: 14.8,
+    color: colors.textMuted,
+  },
   slot: {
     marginTop: 8,
     paddingBottom: 4,

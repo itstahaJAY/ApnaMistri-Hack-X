@@ -1,4 +1,5 @@
 import { call } from '../services/api';
+import type { ServerWorker } from '../services/workers';
 
 /** A photo takes longer to send. */
 const PHOTO_TIMEOUT_MS = 30_000;
@@ -9,25 +10,40 @@ export type LiveSlot = { day: string; from: string; to: string };
 /** A chat message as the server keeps it. */
 export type LiveMessage = {
   id: string;
-  from: 'worker' | 'customer' | 'system';
+  from: 'worker' | 'customer' | 'admin' | 'system';
   text: string;
   note?: string;
   image?: { path: string; width: number; height: number };
   sentAt: number;
   /** Stage of the job when it was sent, or null before the booking was confirmed. */
   stage: LiveJobStage | null;
+  /** The first message of Admin. Each app writes it in its own language. */
+  greeting?: boolean;
 };
 
 export type LiveJobStage =
   'confirmed' | 'departed' | 'arrived' | 'inProgress' | 'completionRequested' | 'completed';
 
-/** A scheduled booking as the server keeps it. The rules are in Server/bookings.mjs. */
+/** A support query as the server keeps it. */
+export type LiveQuery = {
+  id: string;
+  referenceId: string;
+  category: string;
+  details: string;
+  status: 'submitted' | 'accepted';
+  submittedAt: number;
+  messages: LiveMessage[];
+};
+
+/** A booking as the server keeps it. The rules are in Server/bookings.mjs. */
 export type LiveBooking = {
   id: string;
+  type: 'scheduled' | 'urgent';
   jobNumber: string;
   createdAt: number;
   customerName: string;
   workerId: string;
+  worker: ServerWorker;
   category: string;
   location: string;
   description: string;
@@ -61,8 +77,10 @@ export type LiveBooking = {
 /** Something one side did. The other side turns it into a notification. */
 export type LiveEvent = {
   seq: number;
+  /** The booking or support query. */
   bookingId: string;
-  by: Role | 'system';
+  by: Role | 'admin' | 'system';
+  at: number;
   type: string;
   data: {
     amountPkr?: number;
@@ -81,12 +99,13 @@ export type Snapshot = {
   /** The clock of the server. The clock of the phone can be off. */
   now: number;
   bookings: LiveBooking[];
+  support: LiveQuery[];
   events: LiveEvent[];
 };
 
 export type LivePhoto = { base64: string; width: number; height: number };
 
-/** Every booking of this account, or null when nothing changed since `seen`. */
+/** Every booking and support query of this account, or null when nothing changed since `seen`. */
 export async function loadState(seen: { epoch: string; version: number } | null) {
   const since = seen ? `?epoch=${seen.epoch}&version=${seen.version}` : '';
   const { status, data } = await call<Snapshot | { unchanged: true }>(`/state${since}`);
@@ -106,6 +125,16 @@ async function change(path: string, body: unknown, timeout?: number) {
 }
 
 export const sendBooking = (booking: object) => change('/bookings', booking);
+
+export const sendQuery = (query: { id: string; category: string; details: string }) =>
+  change('/support', query);
+
+export const sendSupportMessage = (id: string, message: { text: string; image?: LivePhoto }) =>
+  change(
+    `/support/${encodeURIComponent(id)}/messages`,
+    message,
+    message.image ? PHOTO_TIMEOUT_MS : undefined,
+  );
 
 export type LiveStep = {
   type: string;

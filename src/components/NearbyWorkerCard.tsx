@@ -2,19 +2,24 @@ import { Image, View } from 'react-native';
 
 import { t } from '../i18n';
 import type { Category } from '../data/categories';
-import type { NearbyWorker } from '../data/workers';
+import { ratingOf, type NearbyWorker } from '../data/workers';
 import { colors, createStyles, radii } from '../theme';
 import { formatFree } from '../utils/bookingTimes';
+import { formatPkr } from '../utils/format';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Card } from './Card';
 import { MdIcon } from './MdIcon';
 
-type Props = { item: NearbyWorker; category: Category; onViewProfile: () => void };
+type Props = {
+  item: NearbyWorker;
+  category: Category;
+  onViewProfile: () => void;
+};
 
 /** A worker in the results of "Find workers". */
 export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
-  const { worker, area, distanceKm, free } = item;
+  const { worker, free } = item;
   return (
     <Card style={styles.card}>
       <View style={styles.row}>
@@ -33,7 +38,7 @@ export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
             <MdIcon name="star" size={14} color={colors.gold} />
             <AppText style={styles.text}>
               <AppText weight="bold" style={styles.rating}>
-                {worker.rating.toFixed(1)}
+                {ratingOf(worker)}
               </AppText>{' '}
               {t('({jobs} jobs)', { jobs: worker.jobs })}
             </AppText>
@@ -43,7 +48,7 @@ export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
             <AppText style={styles.text}>
               {t(category)}
               {'  |  '}
-              {area}
+              {worker.area}
             </AppText>
           </View>
           <View style={styles.free}>
@@ -59,14 +64,16 @@ export function NearbyWorkerCard({ item, category, onViewProfile }: Props) {
       </View>
       <View style={styles.foot}>
         <View style={styles.footTexts}>
-          <AppText style={styles.rate}>{t('Rate: Standard schedule rates')}</AppText>
+          <AppText style={styles.rate}>{t('Estimated price')}</AppText>
           <AppText weight="semibold" style={styles.distance}>
-            {t('{distance} km away', { distance: distanceKm.toFixed(1) })}
+            {formatPkr(worker.offerPkr)}
           </AppText>
         </View>
         <Button
           label={t('View profile')}
-          accessibilityLabel={t('View the profile of {name}', { name: worker.name })}
+          accessibilityLabel={t('View the profile of {name}', {
+            name: worker.name,
+          })}
           trailing={<MdIcon name="arrow-right" size={14} color={colors.creamText} />}
           onPress={onViewProfile}
           style={styles.button}
@@ -82,7 +89,13 @@ const styles = createStyles({
   photo: { width: 64, height: 66, borderRadius: 19 },
   details: { flex: 1, marginLeft: 10, gap: 2.4 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  name: { flexShrink: 1, marginRight: 2, fontSize: 13.4, lineHeight: 18, color: colors.textGreen },
+  name: {
+    flexShrink: 1,
+    marginRight: 2,
+    fontSize: 13.4,
+    lineHeight: 18,
+    color: colors.textGreen,
+  },
   verified: { fontSize: 10.2, lineHeight: 14, color: colors.confirmedIcon },
   rating: { fontSize: 11.8, lineHeight: 15.6 },
   text: { flexShrink: 1, fontSize: 10.6, lineHeight: 15, color: colors.text },
@@ -98,7 +111,12 @@ const styles = createStyles({
     borderRadius: radii.card,
     backgroundColor: colors.mint,
   },
-  freeText: { flexShrink: 1, fontSize: 9.8, lineHeight: 13.6, color: colors.textGreen },
+  freeText: {
+    flexShrink: 1,
+    fontSize: 9.8,
+    lineHeight: 13.6,
+    color: colors.textGreen,
+  },
   foot: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
   footTexts: { flex: 1 },
   rate: { fontSize: 10, lineHeight: 14, color: colors.textMuted },

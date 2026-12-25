@@ -20,14 +20,11 @@ export default function ReviewRequestRoute() {
     setSending(true);
     const id = await addBooking({
       type: 'scheduled',
-      status: 'waiting',
       worker,
       category,
       location,
       slot,
-      description: description.trim(),
-      agreedPricePkr: null,
-      messages: [],
+      description: description.trim() || category,
       search,
     });
     setSending(false);

@@ -1,3 +1,4 @@
+import type { Worker } from '../data/workers';
 import { t, tDay } from '../i18n';
 
 /** A day and time range, e.g. { day: 'Tuesday, Dec 16', from: '4:00 PM', to: '5:00 PM' }. */
@@ -80,8 +81,8 @@ export function urgentWindows(now: Date): TimeSlot[] {
   });
 }
 
-/** The one-hour slots inside a search window. BACKEND(availability): only the worker's free ones. */
-export function hourSlots({ day, from, to }: TimeSlot): TimeSlot[] {
+/** The one-hour slots inside a search window. */
+function hourSlots({ day, from, to }: TimeSlot): TimeSlot[] {
   const slots: TimeSlot[] = [];
   for (let at = toMinutes(from); at + HOUR <= toMinutes(to); at += HOUR) {
     slots.push({ day, from: toTime(at), to: toTime(at + HOUR) });
@@ -89,10 +90,44 @@ export function hourSlots({ day, from, to }: TimeSlot): TimeSlot[] {
   return slots;
 }
 
+/** The one-hour slots inside a search window when the worker works and is not booked. */
+export function freeSlots({ availability, busy }: Worker, searchWindow: TimeSlot) {
+  const hours = availability[searchWindow.day.split(',')[0]];
+  if (!hours?.working) return [];
+  return hourSlots(searchWindow).filter(
+    ({ day, from, to }) =>
+      toMinutes(from) >= toMinutes(hours.from) &&
+      toMinutes(to) <= toMinutes(hours.to) &&
+      !busy.some(
+        (taken) =>
+          taken.day === day &&
+          toMinutes(taken.from) < toMinutes(to) &&
+          toMinutes(from) < toMinutes(taken.to),
+      ),
+  );
+}
+
+/** The next day the worker has a free hour, with the working hours that are left. */
+export function nextFree(worker: Worker, now: Date): TimeSlot | null {
+  for (const date of bookableDays(now)) {
+    const hours = worker.availability[WEEKDAYS[date.getDay()]];
+    const [start] = startTimes(date, now);
+    if (!hours?.working || !start) continue;
+    const from = toTime(Math.max(toMinutes(hours.from), toMinutes(start)));
+    const free = { day: formatDay(date), from, to: hours.to };
+    if (freeSlots(worker, free).length > 0) return free;
+  }
+  return null;
+}
+
 /** The same slot an hour later, or an hour earlier at the end of the day. */
 export function hourLater({ day, from, to }: TimeSlot): TimeSlot {
   const change = toMinutes(to) + HOUR <= CLOSES ? HOUR : -HOUR;
-  return { day, from: toTime(toMinutes(from) + change), to: toTime(toMinutes(to) + change) };
+  return {
+    day,
+    from: toTime(toMinutes(from) + change),
+    to: toTime(toMinutes(to) + change),
+  };
 }
 
 /** The bookable date a slot is on, or tomorrow when it has passed. */

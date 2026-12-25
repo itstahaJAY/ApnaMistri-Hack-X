@@ -55,15 +55,6 @@ export type Job = {
   rating: number | null;
 };
 
-export const newJob = (): Job => ({
-  stage: 'confirmed',
-  departedAt: null,
-  startRequested: false,
-  startedAt: null,
-  finishedAt: null,
-  rating: null,
-});
-
 /** Seconds the job has taken, up to `now` while it is still running. */
 export const jobSeconds = ({ startedAt, finishedAt }: Job, now = 0) =>
   startedAt === null ? 0 : Math.max(0, Math.floor(((finishedAt ?? now) - startedAt) / 1000));

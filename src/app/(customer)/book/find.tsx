@@ -19,8 +19,7 @@ export default function FindWorkersRoute() {
   const { search, update } = useSearch();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
-  // BACKEND(nearby-workers): send the phone's position once there is a real map.
-  const { result, retry } = useNearbyWorkers(category, search.location);
+  const { result, retry } = useNearbyWorkers(category);
 
   return (
     <FindWorkersScreen

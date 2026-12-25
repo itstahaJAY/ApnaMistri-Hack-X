@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, ScrollView, View, type ScrollViewInstance } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { t } from '../i18n';
-import type { NewBooking } from '../data/bookings';
+import type { Booking } from '../data/bookings';
 import type { ChatImage } from '../data/job';
 import { firstName, ratingText } from '../data/workers';
 import { createStyles, spacing } from '../theme';
@@ -19,7 +19,7 @@ import { TickIcon } from './workerIcons';
 
 type Props = {
   booking: Pick<
-    NewBooking,
+    Booking,
     'type' | 'worker' | 'category' | 'location' | 'slot' | 'description' | 'messages'
   >;
   /** Taller header, for the talk before a booking is confirmed. */

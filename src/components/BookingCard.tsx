@@ -1,6 +1,7 @@
 import { Image, View } from 'react-native';
 
 import { t } from '../i18n';
+import { ratingOf } from '../data/workers';
 import { hasChat, isClosed, type Booking } from '../data/bookings';
 import { colors, createStyles, radii } from '../theme';
 import { formatSlot } from '../utils/bookingTimes';
@@ -37,7 +38,7 @@ export function BookingCard({ booking, onOpenChat, onChooseAnother, onRemove }: 
           </AppText>
           <View style={styles.rating}>
             <AppText numberOfLines={1} style={styles.category}>
-              {t(category)} · {worker.rating.toFixed(1)}
+              {t(category)} · {ratingOf(worker)}
             </AppText>
             <MdIcon name="star" size={11} color={colors.gold} />
           </View>

@@ -7,6 +7,7 @@ import {
   sendStep,
   type LiveBooking,
   type LiveEvent,
+  type LiveQuery,
   type LiveStep,
   type Role,
   type Snapshot,
@@ -28,7 +29,10 @@ function onThisClock(booking: LiveBooking, shift: number): LiveBooking {
     ...booking,
     createdAt: move(booking.createdAt),
     hold: hold?.status === 'waiting' ? { ...hold, deadline: move(hold.deadline) } : hold,
-    messages: booking.messages.map((message) => ({ ...message, sentAt: move(message.sentAt) })),
+    messages: booking.messages.map((message) => ({
+      ...message,
+      sentAt: move(message.sentAt),
+    })),
     job: {
       ...job,
       departedAt: move(job.departedAt),
@@ -47,18 +51,26 @@ function reportOffline(error: unknown) {
   );
 }
 
+/** `isNews` is false for what happened before the app was opened. */
+export type OnEvent = (
+  event: LiveEvent,
+  about: { booking: LiveBooking } | { query: LiveQuery },
+  isNews: boolean,
+) => void;
+
 /**
- * Keeps the bookings of this side equal to the ones on the server, and calls `onEvent` for each
- * thing the other side did. `onEvent` must not change between renders.
+ * Keeps the bookings and support queries of this side equal to the ones on the server, and calls
+ * `onEvent` for each thing the other side did. `onEvent` must not change between renders.
  */
-export function useLiveSync(role: Role, onEvent: (event: LiveEvent, booking: LiveBooking) => void) {
+export function useLiveSync(role: Role, onEvent: OnEvent) {
   const [bookings, setBookings] = useState<LiveBooking[]>([]);
+  const [support, setSupport] = useState<LiveQuery[]>([]);
   const latest = useRef(bookings);
   const seen = useRef<{ epoch: string; version: number; seq: number } | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const apply = useCallback(
-    ({ epoch, version, events, now, bookings: received }: Snapshot) => {
+    ({ epoch, version, events, now, bookings: received, support: queries }: Snapshot) => {
       const before = seen.current?.epoch === epoch ? seen.current : null;
       // An answer can arrive after a newer one.
       if (before && version <= before.version) return;
@@ -67,16 +79,18 @@ export function useLiveSync(role: Role, onEvent: (event: LiveEvent, booking: Liv
       const shift = Date.now() - now;
       latest.current = received.map((booking) => onThisClock(booking, shift));
       setBookings(latest.current);
+      setSupport(queries);
 
       const last = new Map(events.map(({ bookingId, seq }) => [bookingId, seq]));
       for (const event of events) {
+        if (event.by === role || (before && event.seq <= before.seq)) continue;
         const booking = latest.current.find(({ id }) => id === event.bookingId);
-        if (!booking || event.by === role) continue;
+        const query = queries.find(({ id }) => id === event.bookingId);
         // When the app just opened, only what still waits for an answer is news.
-        const isNews = before
-          ? event.seq > before.seq
-          : !isOver(booking) && last.get(booking.id) === event.seq;
-        if (isNews) onEvent(event, booking);
+        const isLast = last.get(event.bookingId) === event.seq;
+        const shown = { ...event, at: event.at + shift };
+        if (booking) onEvent(shown, { booking }, before !== null || (isLast && !isOver(booking)));
+        else if (query) onEvent(shown, { query }, before !== null || isLast);
       }
     },
     [onEvent, role],
@@ -129,5 +143,5 @@ export function useLiveSync(role: Role, onEvent: (event: LiveEvent, booking: Liv
   /** The latest version of a booking, or undefined when the server does not have it. */
   const read = useCallback((id: string) => latest.current.find((item) => item.id === id), []);
 
-  return { bookings, read, save, step };
+  return { bookings, support, read, save, step };
 }

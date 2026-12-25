@@ -605,4 +605,21 @@ export const romanUrdu: Record<string, string> = {
     'Kaam, qeemat ya account ke baare mein Apna Mistri team se poochein.',
   'You have raised 1 query.': 'Aap ne 1 sawal bheja hai.',
   'You have raised {supportQueries} queries.': 'Aap ne {supportQueries} sawal bheje hain.',
+  New: 'Naya',
+  'Workers online now': 'Abhi online mistri',
+  '{category} · Ready for an urgent job': '{category} · Fori kaam ke liye tayyar',
+  Request: 'Bulayen',
+  Skip: 'Chhorein',
+  'Send the request to {name}': '{name} ko request bhejein',
+  'Take {name} off the list': '{name} ko list se hatayen',
+  'Take this worker off the list?': 'Is mistri ko list se hatayen?',
+  'You can still send your request to the others.':
+    'Aap baqi mistriyon ko request bhej sakte hain.',
+  'Searching…': 'Talash jari hai…',
+  'Your booking is confirmed. {name} comes as soon as possible.':
+    'Aap ki booking pakki ho gayi. {name} jald se jald aayenge.',
+  '{name} did not answer in time. You can choose another worker.':
+    '{name} ne waqt par jawab nahi diya. Aap koi aur mistri chun sakte hain.',
+  'A verified {category} with {yearsExperience} years of experience. {name} is new on Apna Mistri.':
+    'Tasdeeq shuda {category}, {yearsExperience} saal ka tajurba. {name} Apna Mistri par naye hain.',
 };

@@ -7,55 +7,33 @@ export type Worker = {
   id: string;
   name: string;
   avatar: ImageSourcePropType;
-  rating: number;
+  /** Where the worker works, e.g. "Raiwind, Lahore". */
+  area: string;
+  /** Null until a customer has rated a job. */
+  rating: number | null;
   jobs: number;
   yearsExperience: number;
-  /** Opening offer for an urgent job, and the estimate of a scheduled one. */
+  /** The usual price. The worker names their own once they are interested. */
   offerPkr: number;
+  /** Ready for urgent jobs. */
+  online: boolean;
+  /** Working hours by weekday, e.g. "Monday". */
+  availability: Record<string, { working: boolean; from: string; to: string }>;
+  /** Times that are booked already. */
+  busy: TimeSlot[];
 };
 
-/** A worker found by service, as the server sends it. */
+/** A worker found by service. */
 export type NearbyWorker = {
   worker: Worker;
-  /** Where the worker is based, e.g. "Raiwind, Lahore". */
-  area: string;
-  distanceKm: number;
   /** The next hours the worker is free. */
   free: TimeSlot;
 };
 
-/** BACKEND(sample-data): replace with the workers the server finds for a search. */
-export const sampleWorkers: Worker[] = [
-  {
-    id: 'usman-ahmed',
-    name: 'Usman Ahmed',
-    avatar: require('../../assets/customer/usman-ahmed.png'),
-    rating: 4.9,
-    jobs: 856,
-    yearsExperience: 8,
-    offerPkr: 2500,
-  },
-  {
-    id: 'tariq-mahmood',
-    name: 'Tariq Mahmood',
-    avatar: require('../../assets/customer/tariq-mahmood.png'),
-    rating: 4.8,
-    jobs: 418,
-    yearsExperience: 6,
-    offerPkr: 2200,
-  },
-  {
-    id: 'bilal-hussain',
-    name: 'Bilal Hussain',
-    avatar: require('../../assets/customer/bilal-hussain.png'),
-    rating: 4.7,
-    jobs: 198,
-    yearsExperience: 5,
-    offerPkr: 2800,
-  },
-];
-
 export const firstName = (worker: Worker) => worker.name.split(' ')[0];
 
+/** "4.9", or "New" for a worker nobody has rated. */
+export const ratingOf = ({ rating }: Worker) => rating?.toFixed(1) ?? t('New');
+
 export const ratingText = (worker: Worker) =>
-  t('{rating} ({jobs} jobs)', { rating: worker.rating.toFixed(1), jobs: worker.jobs });
+  t('{rating} ({jobs} jobs)', { rating: ratingOf(worker), jobs: worker.jobs });

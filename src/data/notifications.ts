@@ -21,3 +21,5 @@ export type AppNotification = {
   /** Until the customer opens what it is about. */
   unread: boolean;
 };
+
+export type NewNotification = Pick<AppNotification, 'icon' | 'title' | 'text'>;

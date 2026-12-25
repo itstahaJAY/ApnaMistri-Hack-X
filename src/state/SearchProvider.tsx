@@ -4,7 +4,7 @@ import type { Booking } from '../data/bookings';
 import type { BookingType } from '../data/bookingType';
 import type { Category } from '../data/categories';
 import type { Search } from '../data/search';
-import { sampleWorkers, type Worker } from '../data/workers';
+import type { Worker } from '../data/workers';
 import { bookableDays, formatDay, formatSlot, urgentWindows } from '../utils/bookingTimes';
 
 type SearchState = {
@@ -38,9 +38,13 @@ export function SearchProvider({ type, category, address, resumed, children }: P
       location: address,
       urgentWindow: urgentWindows(now)[0],
       date: tomorrow,
-      scheduledWindow: { day: formatDay(tomorrow), from: '10:00 AM', to: '12:00 PM' },
+      scheduledWindow: {
+        day: formatDay(tomorrow),
+        from: '10:00 AM',
+        to: '12:00 PM',
+      },
       description: '',
-      offers: sampleWorkers,
+      offers: [],
       worker: null,
       slot: null,
       closed: [],
@@ -79,7 +83,10 @@ export const resumeSearch = ({ id, search, worker, description, status }: Bookin
   description,
   closed: [
     ...search.closed,
-    { workerId: worker.id, reason: status === 'declined' ? 'declined' : 'ended' },
+    {
+      workerId: worker.id,
+      reason: status === 'declined' ? 'declined' : 'ended',
+    },
   ],
   worker: null,
   slot: null,

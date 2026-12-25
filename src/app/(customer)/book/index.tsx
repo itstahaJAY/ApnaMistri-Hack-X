@@ -1,23 +1,24 @@
 import { router } from 'expo-router';
 
 import { useLanguage } from '../../../i18n';
-import { sampleWorkers } from '../../../data/workers';
 import { SetupScreen } from '../../../screens/SetupScreen';
 import { useCustomer } from '../../../state/CustomerProvider';
 import { useSearch } from '../../../state/SearchProvider';
 import { goBack } from '../../../utils/navigation';
+import { findUrgentWorkers } from '../../../utils/urgentWorkers';
 
 export default function SetupRoute() {
   useLanguage();
   const { search, update } = useSearch();
   const { profile } = useCustomer();
 
-  const startSearch = () => {
+  const startSearch = async () => {
     const description = search.description.trim();
     if (search.type === 'urgent') {
-      // BACKEND(matching): offers arrive one by one while workers respond.
-      update({ description, offers: sampleWorkers });
-      router.push('/book/offers');
+      const offers = await findUrgentWorkers(search.category);
+      if (!offers) return;
+      update({ description, offers });
+      router.push(offers.length > 0 ? '/book/offers' : '/book/no-workers');
     } else {
       update({ description, slot: null });
       router.push('/book/workers');

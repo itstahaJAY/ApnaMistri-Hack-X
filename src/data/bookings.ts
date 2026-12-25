@@ -16,7 +16,7 @@ import type { Worker } from './workers';
  * `declined`: the worker is not interested.
  * `ended`: no price was agreed, or the customer did not propose a time.
  *
- * An urgent booking is only saved once it is `confirmed`.
+ * An urgent booking has no time to agree on: it is `confirmed` with the price.
  */
 export type BookingStatus =
   'waiting' | 'negotiating' | 'timePending' | 'confirmed' | 'declined' | 'ended';
@@ -37,24 +37,23 @@ export type TimeHold = { refused: TimeSlot; attempt: number } &
     | { status: 'expired' }
   );
 
-/** What the app keeps when a request is sent or an urgent booking is confirmed. */
+/** What the app sends to the worker. */
 export type NewBooking = {
   type: BookingType;
-  status: 'waiting' | 'confirmed';
   worker: Worker;
   category: Category;
   location: string;
   /** The time the customer wants: exactly the one they picked, or one they proposed later. */
   slot: TimeSlot;
   description: string;
-  /** Null until a price is agreed. */
-  agreedPricePkr: number | null;
-  messages: ChatMessage[];
   /** The search it came from, so the customer can go back and choose another worker. */
   search: Search;
 };
 
-export type Booking = Omit<NewBooking, 'status'> & {
+export type Booking = NewBooking & {
+  messages: ChatMessage[];
+  /** Null until a price is agreed. */
+  agreedPricePkr: number | null;
   id: string;
   status: BookingStatus;
   /** The latest price. The other side has to answer it. */
@@ -82,24 +81,3 @@ export const isClosed = ({ status }: Booking) => status === 'declined' || status
 
 /** The conversation with the worker has started. */
 export const hasChat = ({ status }: Booking) => status !== 'waiting' && status !== 'declined';
-
-/**
- * BACKEND(worker-reply), demo only: how each sample worker answers a scheduled request. Between
- * them they show every path.
- */
-export const demoReplies: Record<
-  string,
-  {
-    declines?: boolean;
-    /** Answers the first counteroffer with a price in between, instead of agreeing. */
-    countersOnce?: boolean;
-    /** Sends another time than the customer asked for. */
-    movesTime?: boolean;
-    /** Is not free at the first time the customer proposes. */
-    refusesFirstTime?: boolean;
-  }
-> = {
-  'usman-ahmed': {},
-  'tariq-mahmood': { countersOnce: true, movesTime: true, refusesFirstTime: true },
-  'bilal-hussain': { declines: true },
-};
