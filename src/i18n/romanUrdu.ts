@@ -148,7 +148,8 @@ export const romanUrdu: Record<string, string> = {
   'Customer is not ready yet': 'Customer abhi tayyar nahi hai',
   'Wait a little, then ask to start again.':
     'Thora intezar karein, phir kaam shuru karne ka dobara poochein.',
-  '{customerName} gave you {rating} of 5 stars': '{customerName} ne aap ko 5 mein se {rating} stars diye',
+  '{customerName} gave you {rating} of 5 stars':
+    '{customerName} ne aap ko 5 mein se {rating} stars diye',
 
   // Photos and chat
   'Send a photo': 'Photo bhejein',
@@ -567,4 +568,7 @@ export const romanUrdu: Record<string, string> = {
     'Mere kitchen sink ke neeche ka pipe phat gaya hai. Kya aap abhi aa sakte hain?',
   'Can you repair a dripping tap on Wednesday?':
     'Kya aap Budh ko tapakta hua nalka theek kar sakte hain?',
+  'Active Jobs': 'Jari kaam',
+  'You did not answer in time.': 'Aap ne waqt par jawab nahi diya.',
+  'Urgent booking confirmed': 'Fori booking pakki ho gayi',
 };

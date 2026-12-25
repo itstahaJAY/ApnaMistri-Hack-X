@@ -28,38 +28,6 @@ export const parseGoal = (text: string) =>
 
 const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
 
-/** BACKEND(sample-data): totals of the jobs done before the payments listed below. */
-export const sampleEarlierTotals = { jobs: 847, earnedPkr: 2_058_400 };
-
-export const SAMPLE_MONTHLY_GOAL_PKR = 40000;
-
-/**
- * BACKEND(sample-data): replace with the API response. The dates follow the first day the
- * app is opened, so today and this month have something to show.
- */
-export function samplePayments(now: number): Payment[] {
-  const payment = (bookingId: string, daysAgo: number, amountPkr: number): Payment => {
-    const day = new Date(now);
-    day.setDate(day.getDate() - daysAgo);
-    return {
-      bookingId,
-      amountPkr,
-      completedAt: daysAgo === 0 ? startOfDay(now) : day.setHours(17, 0, 0, 0),
-    };
-  };
-  return [
-    payment('am-4781', 11, 3600),
-    payment('am-4795', 9, 4200),
-    payment('am-4812', 7, 2500),
-    payment('am-4826', 5, 3500),
-    payment('am-4839', 3, 2800),
-    payment('am-4845', 2, 2200),
-    payment('am-4851', 1, 3000),
-    payment('am-4863', 0, 2700),
-    payment('am-4866', 0, 2500),
-  ];
-}
-
 const sum = (payments: Payment[]) =>
   payments.reduce((total, { amountPkr }) => total + amountPkr, 0);
 
@@ -86,7 +54,7 @@ export function calculateEarnings(
     monthPkr,
     monthlyGoalPkr,
     goalPercent: Math.min(100, Math.floor((monthPkr * 100) / monthlyGoalPkr)),
-    lifetimeJobs: sampleEarlierTotals.jobs + payments.length,
-    lifetimePkr: sampleEarlierTotals.earnedPkr + sum(payments),
+    lifetimeJobs: payments.length,
+    lifetimePkr: sum(payments),
   };
 }

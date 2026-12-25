@@ -1,16 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { bookingTypeOf } from './bookingType';
-import { findRequest, type BookingRequest } from './requests';
-import {
-  dayFromDate,
-  daysUntil,
-  fullDate,
-  lastWeekday,
-  nextWeekday,
-  toMinutes,
-  type TimeSlot,
-} from './schedule';
+import type { BookingRequest } from './requests';
+import { dayFromDate, daysUntil, fullDate, toMinutes, type TimeSlot } from './schedule';
 
 export type BookingPeriod = 'present' | 'upcoming' | 'past';
 
@@ -34,64 +25,6 @@ export type Booking = {
   /** Urgent booking: it has no time slot. */
   urgent?: boolean;
 };
-
-/** BACKEND(sample-data): replace with the API response. */
-export const sampleBookings: Booking[] = [
-  {
-    id: 'ali-khan',
-    customerName: 'Ali Khan',
-    avatar: require('../../assets/bookings/ali-khan.jpg'),
-    chatAvatar: require('../../assets/worker/ali-khan-chat.jpg'),
-    rating: 4.9,
-    customerSince: 2024,
-    service: 'Plumbing',
-    job: 'Leaking kitchen tap and pipe repair',
-    date: nextWeekday('Monday'),
-    time: '2:00 PM – 6:00 PM',
-    location: 'DHA Phase 5, Lahore',
-    agreedPricePkr: 2500,
-    autoBlocked: true,
-  },
-  {
-    id: 'zainab-bibi',
-    customerName: 'Zainab Bibi',
-    avatar: require('../../assets/bookings/zainab-bibi.jpg'),
-    service: 'Plumbing',
-    job: 'Water pump replacement',
-    date: nextWeekday('Tuesday'),
-    time: '10:00 AM – 1:00 PM',
-    location: 'DHA Phase 6, Lahore',
-    agreedPricePkr: 3200,
-    autoBlocked: true,
-  },
-  {
-    id: 'kamran-malik',
-    customerName: 'Kamran Malik',
-    avatar: require('../../assets/bookings/kamran-malik.jpg'),
-    service: 'Plumbing',
-    job: 'Bathroom fittings',
-    date: nextWeekday('Thursday'),
-    time: '3:00 PM – 5:00 PM',
-    location: 'Model Town, Lahore',
-    agreedPricePkr: 1800,
-    autoBlocked: true,
-  },
-  {
-    id: 'am-4812',
-    customerName: 'Ali Khan',
-    avatar: require('../../assets/bookings/ali-khan.jpg'),
-    chatAvatar: require('../../assets/worker/ali-khan-chat.jpg'),
-    rating: 4.9,
-    customerSince: 2024,
-    service: 'Plumbing',
-    job: 'Tap installation',
-    date: lastWeekday('Monday'),
-    time: '2:00 PM – 6:00 PM',
-    location: 'DHA Phase 5, Lahore',
-    agreedPricePkr: 2500,
-    autoBlocked: false,
-  },
-];
 
 /** The slot a booking blocks in the schedule, or null for an urgent one. */
 export function bookingSlot({ date, time, urgent }: Booking): TimeSlot | null {
@@ -134,10 +67,3 @@ export const bookingFromRequest = (
   autoBlocked: slot !== null,
   urgent: slot === null,
 });
-
-/** Type of a request or booking. It stays the same when a request becomes a booking. */
-export function findBookingType(id: string) {
-  const request = findRequest(id);
-  if (request) return bookingTypeOf(request.slot !== null);
-  return bookingTypeOf(!sampleBookings.find((booking) => booking.id === id)?.urgent);
-}

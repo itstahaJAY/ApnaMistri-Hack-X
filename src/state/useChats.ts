@@ -3,7 +3,7 @@ import type { ImageSourcePropType } from 'react-native';
 import { t } from '../i18n';
 import { bySchedule } from '../data/bookings';
 import { bookingTypeOf, type BookingType } from '../data/bookingType';
-import { sampleConversation, type ChatMessage, type JobStage } from '../data/job';
+import type { ChatMessage, JobStage } from '../data/job';
 import { requestPath, type RequestStatus } from '../data/requests';
 import { toMinutes } from '../data/schedule';
 import { ADMIN_SUPPORT_NAME, describeQuery } from '../data/support';
@@ -31,7 +31,10 @@ type CustomerChat = ChatSummary & {
 };
 
 /** With Apna Mistri Admin, about one accepted support query. */
-type SupportChat = ChatSummary & { kind: 'support'; path: `/support/${string}` };
+type SupportChat = ChatSummary & {
+  kind: 'support';
+  path: `/support/${string}`;
+};
 
 export type Chat = CustomerChat | SupportChat;
 
@@ -57,7 +60,8 @@ const clock = ({ last }: Chat) => (last ? toMinutes(last.time) : -1);
 
 /** Every conversation, the latest first: with customers, and with Admin Support. */
 export function useChats() {
-  const { bookings, notifications, requests, requestSessions, sessionFor, supportQueries } = useWorker();
+  const { bookings, notifications, requests, requestSessions, sessionFor, supportQueries } =
+    useWorker();
   const isUnread = (id: string) =>
     notifications.some((item) => item.unread && item.targetId === id);
 
@@ -96,7 +100,7 @@ export function useChats() {
   }
   for (const booking of [...bookings].sort(bySchedule)) {
     const { stage, sent } = sessionFor(booking.id);
-    const earlier = requestSessions[booking.id]?.messages ?? sampleConversation(booking.id);
+    const earlier = requestSessions[booking.id]?.messages ?? [];
     chats.push({
       kind: 'customer',
       id: booking.id,

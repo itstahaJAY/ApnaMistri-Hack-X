@@ -2,7 +2,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState }
 import type { ReactNode } from 'react';
 import { Alert, AppState } from 'react-native';
 
-import { NO_PROFILE, type WorkerProfile } from '../data/profile';
+import { NO_PROFILE, type WorkerProfile, type WorkerSettings } from '../data/profile';
 import { t } from '../i18n';
 import { setAccessToken, setRenewSession } from '../services/api';
 import { authApi, type Restriction, type Session } from '../services/auth';
@@ -12,7 +12,7 @@ import {
   saveProfile as keepProfile,
   saveSession,
 } from '../services/auth/sessionStore';
-import { syncProfile } from '../services/profile';
+import { saveSettings, syncProfile } from '../services/profile';
 
 /** The session is renewed this long before its access token stops working. */
 const RENEW_BEFORE_MS = 60 * 1000;
@@ -41,6 +41,8 @@ type AuthState = {
   profile: WorkerProfile;
   /** Shows the changes at once, and takes them back with a message when they cannot be saved. */
   saveProfile: (profile: WorkerProfile) => void;
+  /** The same for one of the settings. */
+  changeSettings: (changed: Partial<WorkerSettings>) => void;
   /** Loads the profile again. */
   refreshProfile: () => void;
 };
@@ -116,7 +118,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (saved) {
         latest.current = saved.session;
         setAccessToken(saved.session.accessToken);
-        setProfile(saved.profile);
+        // An older version of the app saved less.
+        setProfile({ ...NO_PROFILE, ...saved.profile });
         await renew(saved.session);
         if (!active) return;
         setSession(latest.current);
@@ -172,11 +175,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       () => {},
     );
   }, [showProfile]);
-  const saveProfile = useCallback(
-    async (changed: WorkerProfile) => {
+  const keep = useCallback(
+    async (changed: WorkerProfile, send: () => Promise<WorkerProfile>) => {
       setProfile(changed);
       try {
-        const saved = await syncProfile(changed);
+        const saved = await send();
         if (latest.current) showProfile(saved);
       } catch {
         if (!latest.current) return;
@@ -189,6 +192,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [profile, showProfile],
   );
+  const saveProfile = useCallback(
+    (changed: WorkerProfile) => void keep(changed, () => syncProfile(changed)),
+    [keep],
+  );
+  const changeSettings = useCallback(
+    (changed: Partial<WorkerSettings>) =>
+      void keep({ ...profile, ...changed }, () => saveSettings(changed)),
+    [keep, profile],
+  );
 
   const value = useMemo<AuthState>(
     () => ({
@@ -200,6 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       profile,
       saveProfile,
+      changeSettings,
       refreshProfile,
     }),
     [
@@ -211,6 +224,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       profile,
       saveProfile,
+      changeSettings,
       refreshProfile,
     ],
   );

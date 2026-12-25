@@ -35,5 +35,8 @@ export type SupportQuery = SupportQueryDraft & {
 };
 
 /** "Payment & earnings ▪ SUP-12345" */
-export const describeQuery = ({ category, referenceId }: SupportQuery) =>
+export const describeQuery = ({
+  category,
+  referenceId,
+}: Pick<SupportQuery, 'category' | 'referenceId'>) =>
   referenceId ? `${t(category)} ▪ ${referenceId}` : t(category);

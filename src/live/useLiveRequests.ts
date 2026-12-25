@@ -1,27 +1,30 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import type { Payment } from '../data/earnings';
-import type { ChatImage, ChatMessage, JobSession } from '../data/job';
-import {
-  aliKhan,
-  type BookingRequest,
-  type RequestSession,
-  type TimeHold,
-} from '../data/requests';
+import type { ChatImage, JobSession } from '../data/job';
+import type { AppNotification } from '../data/notifications';
+import type { BookingRequest, RequestSession, TimeHold } from '../data/requests';
 import { dayFromDate, formatSlot, slotWithDate, type TimeSlot } from '../data/schedule';
 import { t } from '../i18n';
 import { photoUrl } from '../services/api';
 import { useToday } from '../state/hooks';
-import type { NewNotification } from '../state/useRequestFlow';
 import { formatClock, formatPkr, formatWeekday } from '../utils/format';
-import type { LiveBooking, LiveEvent, LiveMessage } from './server';
-import { useLiveSync } from './useLiveSync';
+import { describeQuery, type SupportCategory } from '../data/support';
+import type { LiveBooking, LiveEvent, LiveMessage, LiveQuery } from './server';
+import { toMessage } from './messages';
+import { useLiveSupport } from './useLiveSupport';
+import { useLiveSync, type OnEvent } from './useLiveSync';
 
 /** Name of the work in the job details, by category. */
 const SERVICES: Record<string, string> = { Plumber: 'Plumbing' };
 
+type NewNotification = Pick<AppNotification, 'kind' | 'title' | 'lines' | 'action' | 'targetId'>;
+
 /** The server sends real dates: "Thursday, Dec 25" is "Today" or "Thursday" in this app. */
-const toSlot = (slot: TimeSlot): TimeSlot => ({ ...slot, day: dayFromDate(slot.day) });
+const toSlot = (slot: TimeSlot): TimeSlot => ({
+  ...slot,
+  day: dayFromDate(slot.day),
+});
 
 function receivedAgo(createdAt: number) {
   const minutes = Math.floor((Date.now() - createdAt) / 60_000);
@@ -32,14 +35,16 @@ function receivedAgo(createdAt: number) {
 }
 
 const toRequest = (live: LiveBooking): BookingRequest => ({
-  // BACKEND(profile-photos): every live customer has the photo of the demo customer.
-  ...aliKhan,
+  // Without a photo the circle stays empty.
+  avatar: {
+    uri: live.customerPhoto ? photoUrl(live.customerPhoto) : undefined,
+  },
   id: live.id,
   jobNumber: live.jobNumber,
   received: receivedAgo(live.createdAt),
   category: live.category,
   service: SERVICES[live.category] ?? live.category,
-  slot: toSlot(live.requestedSlot),
+  slot: live.type === 'urgent' ? null : toSlot(live.requestedSlot),
   location: live.location,
   estimatePkr: live.estimatePkr,
   description: live.description,
@@ -48,26 +53,14 @@ const toRequest = (live: LiveBooking): BookingRequest => ({
 });
 
 const toMessages = (messages: LiveMessage[]) =>
-  messages.flatMap(({ from, stage, image, ...message }): ChatMessage[] =>
-    // This app writes its own notes about the job.
-    from === 'system'
-      ? []
-      : [
-          {
-            ...message,
-            from,
-            stage: stage ?? undefined,
-            image: image && { ...image, uri: photoUrl(image.path) },
-            time: formatClock(message.sentAt),
-          },
-        ],
-  );
+  // This app writes its own notes about the job.
+  messages.filter(({ from }) => from !== 'system').map(toMessage);
 
 const toSession = (live: LiveBooking): RequestSession => ({
   status: live.status,
   offer: live.offer,
   agreedPricePkr: live.agreedPricePkr,
-  slot: toSlot(live.slot),
+  slot: live.type === 'urgent' ? null : toSlot(live.slot),
   proposal: live.proposal && toSlot(live.proposal),
   hold: live.hold && ({ ...live.hold, refused: toSlot(live.hold.refused) } as TimeHold),
   notYetCount: live.notYetCount,
@@ -103,6 +96,19 @@ function describe({ type, data }: LiveEvent, live: LiveBooking): NewNotification
 
   switch (type) {
     case 'requested':
+      if (live.type === 'urgent') {
+        return {
+          kind: 'urgentRequest',
+          title: t('New urgent booking request'),
+          lines: [
+            strong(`${t(live.category)} ▪ ${t('Immediate')}`),
+            { text: live.location, pin: true },
+            about,
+          ],
+          action: t('View request'),
+          targetId,
+        };
+      }
       return {
         kind: 'scheduledRequest',
         title: t('New scheduled booking request'),
@@ -130,7 +136,23 @@ function describe({ type, data }: LiveEvent, live: LiveBooking): NewNotification
         ],
         ...openChat,
       };
+    case 'expired':
+      return {
+        kind: 'requestEnded',
+        title: t('Request ended'),
+        lines: [strong(t('You did not answer in time.')), about],
+        ...openChat,
+      };
     case 'acceptOffer':
+      if (live.type === 'urgent') {
+        return {
+          kind: 'bookingConfirmed',
+          title: t('Urgent booking confirmed'),
+          lines: [strong(t('Go as soon as you can.')), about],
+          action: t('View booking'),
+          targetId,
+        };
+      }
       return {
         kind: 'priceAgreed',
         title: t('Price agreed: {price}', { price }),
@@ -150,7 +172,9 @@ function describe({ type, data }: LiveEvent, live: LiveBooking): NewNotification
         title: t('Customer accepted the proposed schedule'),
         lines: [
           strong(
-            t('Booking scheduled for {slot}', { slot: formatSlot(toSlot(data.slot ?? live.slot)) }),
+            t('Booking scheduled for {slot}', {
+              slot: formatSlot(toSlot(data.slot ?? live.slot)),
+            }),
           ),
           about,
         ],
@@ -228,32 +252,59 @@ function describe({ type, data }: LiveEvent, live: LiveBooking): NewNotification
   }
 }
 
-/**
- * The requests and jobs that come from the Customer app through the server. They sit next to the
- * sample ones, which the demo timers in `useRequestFlow` and `useJobFlow` play.
- */
-export function useLiveRequests(
-  notify: (notification: NewNotification) => void,
-  recordPayment: (payment: Payment) => void,
-) {
-  const onEvent = useCallback(
-    (event: LiveEvent, live: LiveBooking) => {
-      const item = describe(event, live);
-      if (item) notify(item);
-    },
-    [notify],
-  );
-  const { bookings, read, step } = useLiveSync('worker', onEvent);
-  const today = useToday();
-
-  // The customer pays the worker directly, so a confirmed job counts as earned.
-  useEffect(() => {
-    for (const { id, agreedPricePkr, job } of bookings) {
-      if (job.completedAt !== null && agreedPricePkr !== null) {
-        recordPayment({ bookingId: id, amountPkr: agreedPricePkr, completedAt: job.completedAt });
+/** What Admin did with a support query. */
+function describeSupport({ type, data }: LiveEvent, query: LiveQuery): NewNotification {
+  const about = {
+    text: describeQuery({
+      category: query.category as SupportCategory,
+      referenceId: query.referenceId,
+    }),
+  };
+  return type === 'supportAccepted'
+    ? {
+        kind: 'supportAccepted',
+        title: t('Admin accepted your support query'),
+        lines: [
+          {
+            text: t('You can now chat with Apna Mistri Admin Support.'),
+            strong: true,
+          },
+          about,
+        ],
+        action: t('Open chat'),
+        targetId: query.id,
       }
-    }
-  }, [bookings, recordPayment]);
+    : {
+        kind: 'supportMessage',
+        title: t('New message from Admin Support'),
+        lines: [{ text: data.text ?? '', strong: true }, about],
+        action: t('Reply'),
+        targetId: query.id,
+      };
+}
+
+/** `sentAt` and `isNews` tell the news from what happened before the app was opened. */
+export type AddNotification = (
+  item: NewNotification & Pick<AppNotification, 'bookingType'>,
+  sentAt: number,
+  isNews: boolean,
+) => void;
+
+/** The requests, jobs and support queries of the worker. The server keeps them. */
+export function useLiveRequests(add: AddNotification) {
+  const onEvent: OnEvent = useCallback(
+    (event, about, isNews) => {
+      if ('query' in about) {
+        add({ ...describeSupport(event, about.query), bookingType: null }, event.at, isNews);
+        return;
+      }
+      const item = describe(event, about.booking);
+      if (item) add({ ...item, bookingType: about.booking.type }, event.at, isNews);
+    },
+    [add],
+  );
+  const { bookings, support, read, save, step } = useLiveSync('worker', onEvent);
+  const today = useToday();
 
   const actions = useMemo(() => {
     const offered = (id: string) => formatPkr(read(id)?.offer?.amountPkr ?? 0);
@@ -267,7 +318,9 @@ export function useLiveRequests(
           amountPkr,
           text: read(id)?.offer
             ? t('I can do it for {price}.', { price })
-            : t('Assalam o Alaikum! I can do the work. My offer is {price}.', { price }),
+            : t('Assalam o Alaikum! I can do the work. My offer is {price}.', {
+                price,
+              }),
         });
       },
       acceptOffer: (id: string) =>
@@ -276,7 +329,10 @@ export function useLiveRequests(
           text: t('Agreed, {price} works.', { price: offered(id) }),
         }),
       endNegotiation: (id: string) =>
-        step(id, { type: 'endNegotiation', text: t('Sorry, we can’t agree on a price.') }),
+        step(id, {
+          type: 'endNegotiation',
+          text: t('Sorry, we can’t agree on a price.'),
+        }),
       proposeTime: (id: string, slot: TimeSlot) => {
         const dated = slotWithDate(slot);
         step(id, {
@@ -290,7 +346,9 @@ export function useLiveRequests(
         if (!slot) return;
         step(id, {
           type: 'acceptNewTime',
-          text: t('{slot} works for me. See you then.', { slot: formatSlot(slot) }),
+          text: t('{slot} works for me. See you then.', {
+            slot: formatSlot(slot),
+          }),
         });
       },
       askForAnotherTime: (id: string) =>
@@ -315,7 +373,10 @@ export function useLiveRequests(
       arrive: (id: string) => step(id, { type: 'arrive', text: t('I’m here.') }),
       requestStart: (id: string) => step(id, { type: 'requestStart' }),
       requestCompletion: (id: string) =>
-        step(id, { type: 'requestCompletion', text: t('The work is done. Please have a look.') }),
+        step(id, {
+          type: 'requestCompletion',
+          text: t('The work is done. Please have a look.'),
+        }),
     };
   }, [read, step]);
 
@@ -326,10 +387,21 @@ export function useLiveRequests(
       requests: bookings.map(toRequest),
       sessions: Object.fromEntries(bookings.map((live) => [live.id, toSession(live)])),
       jobs: Object.fromEntries(bookings.map((live) => [live.id, toJob(live)])),
+      // The customer pays the worker directly, so a confirmed job counts as earned.
+      payments: bookings.flatMap(({ id, agreedPricePkr, job }): Payment[] =>
+        job.completedAt === null || agreedPricePkr === null
+          ? []
+          : [
+              {
+                bookingId: id,
+                amountPkr: agreedPricePkr,
+                completedAt: job.completedAt,
+              },
+            ],
+      ),
     }),
     [bookings, today],
   );
-  const isLive = useCallback((id: string) => read(id) !== undefined, [read]);
 
-  return { ...mapped, isLive, actions };
+  return { ...mapped, actions, support: useLiveSupport(support, save) };
 }

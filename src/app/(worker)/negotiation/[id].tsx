@@ -31,7 +31,7 @@ export default function NegotiationRoute() {
       availability={worker.availability}
       findConflict={(slot) => worker.findConflict(slot, id)}
       onBack={goBack}
-      onSend={(text, image) => worker.sendRequestMessage(id, text, image)}
+      onSend={(text, image) => worker.sendMessage(id, text, image)}
       onAcceptOffer={() => worker.acceptOffer(id)}
       onSendOffer={(amountPkr) => worker.sendOffer(id, amountPkr)}
       onCannotAgree={() =>

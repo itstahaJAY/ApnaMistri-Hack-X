@@ -2,41 +2,24 @@ import { createContext, use, useCallback, useEffect, useMemo, useState } from 'r
 import type { ReactNode } from 'react';
 
 import { t } from '../i18n';
-import { useLiveRequests } from '../live/useLiveRequests';
-import {
-  bookingFromRequest,
-  bookingSlot,
-  findBookingType,
-  sampleBookings,
-  type Booking,
-} from '../data/bookings';
-import type { Earnings } from '../data/earnings';
-import type { JobSession } from '../data/job';
-import { isSupportKind, sampleNotifications, type AppNotification } from '../data/notifications';
+import { useLiveRequests, type AddNotification } from '../live/useLiveRequests';
+import { bookingFromRequest, bookingSlot, type Booking } from '../data/bookings';
+import { calculateEarnings, type Earnings } from '../data/earnings';
+import { NEW_JOB, type JobSession } from '../data/job';
+import type { AppNotification } from '../data/notifications';
 import type { WorkerProfile } from '../data/profile';
-import { sampleRequests, type BookingRequest, type RequestSession } from '../data/requests';
-import {
-  formatSlot,
-  sampleAvailability,
-  slotsOverlap,
-  type Availability,
-  type TimeSlot,
-} from '../data/schedule';
+import type { BookingRequest, RequestSession } from '../data/requests';
+import { formatSlot, slotsOverlap, type Availability, type TimeSlot } from '../data/schedule';
 import type { SupportQuery } from '../data/support';
+import { formatClock, formatWeekday } from '../utils/format';
 import { useAuth } from './AuthProvider';
+import { useToday } from './hooks';
 import { nextId } from './messages';
-import { useEarnings } from './useEarnings';
-import { DEFAULT_SESSION, useJobFlow } from './useJobFlow';
-import { useRequestFlow, type NewNotification } from './useRequestFlow';
-import { useSupportFlow } from './useSupportFlow';
 
-type RequestActions = ReturnType<typeof useRequestFlow>['requestActions'];
-type JobActions = ReturnType<typeof useJobFlow>['jobActions'];
-type SupportActions = ReturnType<typeof useSupportFlow>['supportActions'];
+type Live = ReturnType<typeof useLiveRequests>;
 
-type WorkerState = RequestActions &
-  JobActions &
-  SupportActions & {
+type WorkerState = Live['actions'] &
+  Omit<Live['support'], 'queries'> & {
     notifications: AppNotification[];
     unreadCount: number;
     markRead: (id: string) => void;
@@ -47,16 +30,16 @@ type WorkerState = RequestActions &
     alert: AppNotification | null;
     dismissAlert: () => void;
 
-    /** Every request, the ones from the Customer app first. `requestSessions` has one for each. */
+    /** Every request, the newest first. `requestSessions` has one for each. */
     requests: BookingRequest[];
     requestSessions: Record<string, RequestSession>;
-    /** The request or booking comes from the Customer app, not from the sample data. */
-    isLive: (id: string) => boolean;
     /** Requests the worker has not answered. */
     newRequestCount: number;
 
     profile: WorkerProfile;
     saveProfile: (profile: WorkerProfile) => void;
+    /** Customers with an urgent job see the worker. */
+    setOnline: (online: boolean) => void;
     availability: Availability;
     saveAvailability: (availability: Availability) => void;
     /** Why the worker is not free at `slot`, or null. `requestId` is the request being planned. */
@@ -75,28 +58,28 @@ type WorkerState = RequestActions &
 
 const WorkerContext = createContext<WorkerState | null>(null);
 
-/**
- * The profile and the live bookings are on the server. BACKEND(storage): the rest is kept in memory
- * and resets when the app reloads, except the payments and the monthly goal (`useEarnings`).
- */
+/** Everything about the worker who is logged in. All of it comes from the server. */
 export function WorkerProvider({ children }: { children: ReactNode }) {
-  const [notifications, setNotifications] = useState(sampleNotifications);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [alertId, setAlertId] = useState<string | null>(null);
-  const { profile, saveProfile, refreshProfile } = useAuth();
-  const [availability, setAvailability] = useState(sampleAvailability);
+  const { profile, saveProfile, changeSettings, refreshProfile } = useAuth();
+  const { availability, monthlyGoalPkr } = profile;
+  const today = useToday();
 
-  const notify = useCallback((item: NewNotification) => {
+  const add: AddNotification = useCallback((item, sentAt, isNews) => {
+    const isToday = new Date(sentAt).toDateString() === new Date().toDateString();
     const added: AppNotification = {
       ...item,
       id: nextId('notification'),
-      bookingType: isSupportKind(item.kind) ? null : findBookingType(item.targetId),
-      section: 'today',
-      time: 'Just now',
-      unread: true,
+      section: isToday ? 'today' : 'earlier',
+      time: isNews
+        ? 'Just now'
+        : `${isToday ? '' : `${t(formatWeekday(sentAt))}, `}${formatClock(sentAt)}`,
+      unread: isNews,
     };
     setNotifications((items) => [added, ...items]);
     // BACKEND(push-alerts): the banner only works while the app is open.
-    setAlertId(added.id);
+    if (isNews) setAlertId(added.id);
   }, []);
   const dismissAlert = useCallback(() => setAlertId(null), []);
   const markTargetRead = useCallback(
@@ -109,74 +92,33 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const { earnings, recordPayment, setMonthlyGoal } = useEarnings();
-  const demoRequests = useRequestFlow(notify);
-  const demoJobs = useJobFlow(notify, recordPayment);
-  const live = useLiveRequests(notify, recordPayment);
-  // The server counts a job when the customer confirms it.
-  const completed = Object.values(live.jobs).filter(({ stage }) => stage === 'completed').length;
+  const {
+    requests,
+    sessions: requestSessions,
+    jobs,
+    payments,
+    actions,
+    support,
+  } = useLiveRequests(add);
+  const earnings = useMemo(
+    () => calculateEarnings(payments, monthlyGoalPkr, today),
+    [monthlyGoalPkr, payments, today],
+  );
+  // The server counts the jobs and works out the rating.
+  const completed = payments.length;
   useEffect(() => {
     if (completed > 0) refreshProfile();
   }, [completed, refreshProfile]);
-  const requests = useMemo(() => [...live.requests, ...sampleRequests], [live.requests]);
-  const requestSessions = useMemo(
-    () => ({ ...demoRequests.requestSessions, ...live.sessions }),
-    [demoRequests.requestSessions, live.sessions],
-  );
-  const jobs = useMemo(() => ({ ...demoJobs.jobs, ...live.jobs }), [demoJobs.jobs, live.jobs]);
-  const { queries, supportActions } = useSupportFlow(notify);
-
-  const { isLive, actions: liveActions } = live;
-  const { requestActions: demoRequest } = demoRequests;
-  const { jobActions: demoJob } = demoJobs;
-  /** A step in a request from the Customer app goes to the server, any other to the demo. */
-  const requestActions = useMemo((): RequestActions & JobActions => {
-    const either =
-      <Rest extends unknown[]>(
-        real: (id: string, ...rest: Rest) => void,
-        demo: (id: string, ...rest: Rest) => void,
-      ) =>
-      (id: string, ...rest: Rest) =>
-        (isLive(id) ? real : demo)(id, ...rest);
-    return {
-      declineRequest: either(liveActions.declineRequest, demoRequest.declineRequest),
-      showInterest: either(liveActions.showInterest, demoRequest.showInterest),
-      sendOffer: either(liveActions.sendOffer, demoRequest.sendOffer),
-      acceptOffer: either(liveActions.acceptOffer, demoRequest.acceptOffer),
-      endNegotiation: either(liveActions.endNegotiation, demoRequest.endNegotiation),
-      proposeTime: either(liveActions.proposeTime, demoRequest.proposeTime),
-      acceptNewTime: either(liveActions.acceptNewTime, demoRequest.acceptNewTime),
-      askForAnotherTime: either(liveActions.askForAnotherTime, demoRequest.askForAnotherTime),
-      sendRequestMessage: either(liveActions.sendMessage, demoRequest.sendRequestMessage),
-      // The stage of a live job is on the server, so it cannot be opened at another one.
-      openStage: (id, stage) => {
-        if (!isLive(id)) demoJob.openStage(id, stage);
-      },
-      depart: either(liveActions.depart, demoJob.depart),
-      arrive: either(liveActions.arrive, demoJob.arrive),
-      sendJobMessage: either(liveActions.sendMessage, demoJob.sendJobMessage),
-      requestStart: (booking) =>
-        isLive(booking.id) ? liveActions.requestStart(booking.id) : demoJob.requestStart(booking),
-      requestCompletion: (booking) =>
-        isLive(booking.id)
-          ? liveActions.requestCompletion(booking.id)
-          : demoJob.requestCompletion(booking),
-    };
-  }, [demoJob, demoRequest, isLive, liveActions]);
 
   const schedule = useMemo(() => {
-    const sessionFor = (id: string) => jobs[id] ?? DEFAULT_SESSION;
-    const bookings = [
-      ...sampleBookings,
-      ...requests.flatMap((request) => {
-        const { status, slot, agreedPricePkr } = requestSessions[request.id];
-        return status === 'confirmed' && agreedPricePkr !== null
-          ? [bookingFromRequest(request, slot, agreedPricePkr)]
-          : [];
-      }),
-    ];
+    const sessionFor = (id: string) => jobs[id] ?? NEW_JOB;
+    const bookings = requests.flatMap((request) => {
+      const { status, slot, agreedPricePkr } = requestSessions[request.id];
+      return status === 'confirmed' && agreedPricePkr !== null
+        ? [bookingFromRequest(request, slot, agreedPricePkr)]
+        : [];
+    });
 
-    // BACKEND(working-hours): this only checks bookings and proposals, not the working hours.
     const findConflict = (slot: TimeSlot, requestId: string) => {
       for (const booking of bookings) {
         const taken = bookingSlot(booking);
@@ -220,23 +162,24 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
 
       requests,
       requestSessions,
-      isLive,
       newRequestCount: Object.values(requestSessions).filter(({ status }) => status === 'new')
         .length,
-      ...requestActions,
+      ...actions,
 
       profile,
       saveProfile,
+      setOnline: (online) => changeSettings({ online }),
       availability,
-      saveAvailability: setAvailability,
+      saveAvailability: (next) => changeSettings({ availability: next }),
 
       ...schedule,
 
       earnings,
-      setMonthlyGoal,
+      setMonthlyGoal: (goalPkr) => changeSettings({ monthlyGoalPkr: goalPkr }),
 
-      supportQueries: Object.values(queries).reverse(),
-      ...supportActions,
+      supportQueries: support.queries,
+      submitQuery: support.submitQuery,
+      sendSupportMessage: support.sendSupportMessage,
     }),
     [
       notifications,
@@ -245,16 +188,14 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
       markTargetRead,
       requests,
       requestSessions,
-      isLive,
-      requestActions,
+      actions,
       profile,
       saveProfile,
+      changeSettings,
       availability,
       schedule,
       earnings,
-      setMonthlyGoal,
-      queries,
-      supportActions,
+      support,
     ],
   );
 

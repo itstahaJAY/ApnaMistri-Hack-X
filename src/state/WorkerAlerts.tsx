@@ -1,7 +1,6 @@
 import { usePathname } from 'expo-router';
 
 import { AlertBanner } from '../components/AlertBanner';
-import { useIncomingCalls } from './useIncomingCalls';
 import { useOpenNotification } from './useOpenNotification';
 import { useWorker } from './WorkerProvider';
 
@@ -13,7 +12,6 @@ export function WorkerAlerts() {
   const { alert, dismissAlert } = useWorker();
   const open = useOpenNotification();
   const pathname = usePathname();
-  useIncomingCalls();
 
   if (!alert || pathname.startsWith('/call/') || pathname.endsWith(`/${alert.targetId}`))
     return null;

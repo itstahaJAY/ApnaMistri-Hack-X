@@ -7,7 +7,6 @@ import { bookingTypeOf } from '../../data/bookingType';
 import { avatarOf, ratingOf } from '../../data/profile';
 import type { BookingRequest } from '../../data/requests';
 import WorkerHomeScreen, {
-  sampleWorkerHome,
   type GlyphName,
   type WorkerHomeData,
 } from '../../screens/WorkerHomeScreen';
@@ -55,11 +54,11 @@ const toBookingCard = ({
 export default function HomeRoute() {
   useLanguage();
   const focused = useIsFocused();
-  const { profile, earnings, requests, requestSessions, newRequestCount, unreadCount } = useWorker();
-  const { upcoming } = useBookingPeriods();
+  const { profile, earnings, requests, requestSessions, newRequestCount, unreadCount, setOnline } =
+    useWorker();
+  const { present, upcoming } = useBookingPeriods();
   const request = requests.find(({ id }) => requestSessions[id].status === 'new');
-  // BACKEND(current-job): a job that has started is no longer in `upcoming`.
-  const booking = upcoming.at(0);
+  const booking = present.at(0) ?? upcoming.at(0);
   const openProfile = () => router.navigate('/edit-profile');
 
   return (
@@ -68,16 +67,14 @@ export default function HomeRoute() {
       {focused ? <StatusBar style="dark" /> : null}
       <WorkerHomeScreen
         data={{
-          // BACKEND(home-stats): the location and completion rate are sample values.
-          // BACKEND(online-status): pass `initiallyOnline` and `onToggleOnline` to connect the switch.
-          ...sampleWorkerHome,
           worker: {
-            ...sampleWorkerHome.worker,
             name: profile.name,
             avatar: avatarOf(profile),
             verified: profile.verified,
             rating: t(ratingOf(profile)),
             jobs: profile.jobCount,
+            location: profile.serviceArea,
+            activeJobs: upcoming.length + present.length,
           },
           hasUnreadNotifications: unreadCount > 0,
           specialties: profile.skills.slice(0, MAX_SPECIALTIES).map((skill) => ({
@@ -94,6 +91,8 @@ export default function HomeRoute() {
           },
           pendingRequests: newRequestCount,
         }}
+        online={profile.online}
+        onToggleOnline={setOnline}
         onOpenNotifications={() => router.navigate('/notifications')}
         onOpenProfile={openProfile}
         onManageSkills={openProfile}

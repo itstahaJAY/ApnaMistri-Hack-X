@@ -26,11 +26,19 @@ const weekdayOf = (date: Date) => WEEKDAYS[(date.getDay() + 6) % 7];
 const shortDate = (date: Date) => `${MONTHS[date.getMonth()]} ${date.getDate()}`;
 
 /** The seven days that can be booked: today, as "Today", and the six days after it. */
-export const bookingWeek = (): { name: string; weekday: Weekday; date: string }[] =>
+export const bookingWeek = (): {
+  name: string;
+  weekday: Weekday;
+  date: string;
+}[] =>
   Array.from({ length: 7 }, (_, index) => {
     const date = dayAfterToday(index);
     const weekday = weekdayOf(date);
-    return { name: index === 0 ? 'Today' : weekday, weekday, date: shortDate(date) };
+    return {
+      name: index === 0 ? 'Today' : weekday,
+      weekday,
+      date: shortDate(date),
+    };
   });
 
 /** "Today, Dec 13". A day that already has its date stays as it is. */
@@ -44,12 +52,6 @@ export const fullDate = (day: string) => {
 export function nextWeekday(weekday: Weekday) {
   const ahead = [1, 2, 3, 4, 5, 6, 7].map(dayAfterToday);
   return `${weekday}, ${shortDate(ahead.find((date) => weekdayOf(date) === weekday) ?? ahead[6])}`;
-}
-
-/** The last such day before today. */
-export function lastWeekday(weekday: Weekday) {
-  const past = [-1, -2, -3, -4, -5, -6, -7].map(dayAfterToday);
-  return `${weekday}, ${shortDate(past.find((date) => weekdayOf(date) === weekday) ?? past[6])}`;
 }
 
 /** "Saturday, Dec 13" -> "Today", "Monday, Dec 15" -> "Monday". Other weeks keep their date. */
@@ -100,8 +102,8 @@ export type Availability = Record<Weekday, DayHours>;
 
 const WORK_DAY: DayHours = { working: true, from: '9:00 AM', to: '7:00 PM' };
 
-/** BACKEND(sample-data): replace with the API response. */
-export const sampleAvailability: Availability = {
+/** Until the worker has changed them. The server has the same. */
+export const DEFAULT_AVAILABILITY: Availability = {
   Monday: WORK_DAY,
   Tuesday: WORK_DAY,
   Wednesday: WORK_DAY,

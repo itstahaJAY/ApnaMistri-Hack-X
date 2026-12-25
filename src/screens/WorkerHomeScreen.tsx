@@ -29,7 +29,6 @@ const art = {
   backdrop: require('../../assets/worker-home/worker_backdrop.jpg'),
   headerFlag: require('../../assets/worker-home/worker_header_flag.png'),
   profileScaffold: require('../../assets/worker-home/worker_profile_scaffold.jpg'),
-  avatar: require('../../assets/worker-home/worker_ali_raza.jpg'),
 };
 
 /** Single-colour glyphs, tinted at render time. `w`/`h` are design units. */
@@ -128,7 +127,8 @@ export type WorkerHomeData = {
     rating: string;
     jobs: number;
     location: string;
-    completionRate: number;
+    /** Confirmed and not finished yet. */
+    activeJobs: number;
   };
   hasUnreadNotifications: boolean;
   specialties: { id: string; label: string; icon: GlyphName }[];
@@ -146,41 +146,6 @@ export type WorkerHomeData = {
 };
 
 /** Sample content from the design. Pass `data` to replace it. */
-export const sampleWorkerHome: WorkerHomeData = {
-  worker: {
-    name: 'Ali Raza',
-    avatar: art.avatar,
-    verified: true,
-    rating: '4.8',
-    jobs: 248,
-    location: 'Lahore, Pakistan',
-    completionRate: 98,
-  },
-  hasUnreadNotifications: true,
-  specialties: [
-    { id: 'pipe-repair', label: 'Pipe Repair', icon: 'pipeElbow' },
-    { id: 'tap-fitting', label: 'Tap Fitting', icon: 'faucet' },
-    { id: 'drainage', label: 'Drainage', icon: 'drain' },
-    { id: 'water-pumps', label: 'Water Pumps', icon: 'pump' },
-  ],
-  request: {
-    type: 'scheduled',
-    title: 'Plumbing Repair',
-    icon: 'pipeRun',
-    time: 'Tuesday, 10:00 AM – 12:00 PM',
-    location: 'DHA Phase 5, Lahore',
-    startingPrice: 2500,
-  },
-  booking: {
-    type: 'scheduled',
-    customer: 'Usman Ahmed',
-    time: 'Tue, 16 Dec • 2:00 PM – 4:00 PM',
-    note: 'Auto-blocked in My Schedule.',
-  },
-  earnings: { today: 5200, monthlyGoal: 40000, goalProgress: 0.62 },
-  pendingRequests: 1,
-};
-
 const tabs: { id: WorkerTab; label: string; icon: GlyphName }[] = [
   { id: 'home', label: 'Home', icon: 'navHome' },
   { id: 'bookings', label: 'Bookings', icon: 'navCalendar' },
@@ -233,10 +198,10 @@ function useScreen(): Metrics {
 /* -------------------------------------------------------------------------- */
 
 export type WorkerHomeScreenProps = {
-  data?: WorkerHomeData;
+  data: WorkerHomeData;
   /** Overrides the device safe area. Needs a `SafeAreaProvider` above the screen either way. */
   insets?: Insets;
-  initiallyOnline?: boolean;
+  online: boolean;
   onToggleOnline?: (online: boolean) => void;
   onOpenNotifications?: () => void;
   onOpenProfile?: () => void;
@@ -251,9 +216,9 @@ export type WorkerHomeScreenProps = {
 };
 
 export default function WorkerHomeScreen({
-  data = sampleWorkerHome,
+  data,
   insets,
-  initiallyOnline = false,
+  online,
   onToggleOnline,
   onOpenNotifications,
   onOpenProfile,
@@ -268,7 +233,6 @@ export default function WorkerHomeScreen({
 }: WorkerHomeScreenProps) {
   const metrics = useMetrics(insets);
   const { styles } = metrics;
-  const [online, setOnline] = React.useState(initiallyOnline);
 
   /** `next` is the asked status. It stays the same while the pop-up fades out. */
   const [ask, setAsk] = React.useState({ visible: false, next: true });
@@ -276,7 +240,6 @@ export default function WorkerHomeScreen({
   const closeAsk = () => setAsk((current) => ({ ...current, visible: false }));
   const changeStatus = () => {
     closeAsk();
-    setOnline(ask.next);
     onToggleOnline?.(ask.next);
   };
 
@@ -643,10 +606,10 @@ function StatsStrip({ worker }: { worker: WorkerHomeData['worker'] }) {
       <View style={[styles.statCell, styles.statCellStacked]} accessible>
         <View style={styles.statInline}>
           <Glyph name="bars" scale={0.66} />
-          <Text style={styles.statValue}>{worker.completionRate}%</Text>
+          <Text style={styles.statValue}>{worker.activeJobs}</Text>
         </View>
         <Text numberOfLines={1} style={styles.statLabel}>
-          {t('Completion Rate')}
+          {t('Active Jobs')}
         </Text>
       </View>
     </View>

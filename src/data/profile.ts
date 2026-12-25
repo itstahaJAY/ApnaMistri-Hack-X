@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 import { photoUrl } from '../services/api';
+import { DEFAULT_AVAILABILITY, type Availability } from './schedule';
 
 export type WorkerProfile = {
   name: string;
@@ -15,6 +16,14 @@ export type WorkerProfile = {
   yearsExperience: number;
   serviceArea: string;
   about: string;
+} & WorkerSettings;
+
+/** What the worker switches in the app, apart from the profile form. */
+export type WorkerSettings = {
+  /** Shown to customers with an urgent job. */
+  online: boolean;
+  availability: Availability;
+  monthlyGoalPkr: number;
 };
 
 /** The server has the same limits. */
@@ -46,6 +55,9 @@ export const NO_PROFILE: WorkerProfile = {
   yearsExperience: 0,
   serviceArea: '',
   about: '',
+  online: false,
+  availability: DEFAULT_AVAILABILITY,
+  monthlyGoalPkr: 40000,
 };
 
 /** Without a photo the circle stays empty. */
