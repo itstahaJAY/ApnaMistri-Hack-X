@@ -1,0 +1,23 @@
+{
+  "name": "apna-mistri-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "fresh": "node server.mjs --fresh",
+    "create-admin": "node create-admin.mjs",
+    "test": "node --test",
+    "test:pg": "node pg-check.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite-socket": "^0.3.5"
+  }
+}
