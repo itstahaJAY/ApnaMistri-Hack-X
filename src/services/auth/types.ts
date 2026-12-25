@@ -1,3 +1,5 @@
+import type { CustomerProfile } from '../../data/profile';
+
 export type Session = {
   accessToken: string;
   refreshToken: string;
@@ -5,9 +7,14 @@ export type Session = {
   expiresAt: number;
 };
 
-export type LoginResult = { kind: 'signedIn'; session: Session } | { kind: 'invalidCredentials' };
+export type LoginResult =
+  | { kind: 'signedIn'; session: Session; profile: CustomerProfile }
+  | { kind: 'invalidCredentials' }
+  | { kind: 'tooManyAttempts' };
 
-export type RenewResult = { kind: 'signedIn'; session: Session } | { kind: 'expired' };
+export type RenewResult =
+  | { kind: 'signedIn'; session: Session; profile: CustomerProfile }
+  | { kind: 'expired' };
 
 /**
  * What the app needs from the authentication backend. The server decides every result. Each call

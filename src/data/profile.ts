@@ -1,14 +1,12 @@
 export type CustomerProfile = {
   name: string;
+  /** The path of the photo on the server, or null: the photo is optional at registration. */
+  photo: string | null;
   /** Set at registration. Only Admin can change it. */
   phone: string;
   /** Every new booking starts with it. */
   address: string;
 };
 
-/** BACKEND(sample-data): what the customer entered at registration. */
-export const sampleProfile: CustomerProfile = {
-  name: 'Ali Khan',
-  phone: '+92 300 1234567',
-  address: 'DHA Phase 5, Lahore',
-};
+/** Before anyone has logged in. */
+export const NO_PROFILE: CustomerProfile = { name: '', photo: null, phone: '', address: '' };

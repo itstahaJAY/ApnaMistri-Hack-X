@@ -4,8 +4,9 @@ import { t } from '../i18n';
 import { isForLiveWorker, useLiveBookings } from '../live/useLiveBookings';
 import type { Booking, NewBooking } from '../data/bookings';
 import type { AppNotification } from '../data/notifications';
-import { sampleProfile, type CustomerProfile } from '../data/profile';
+import type { CustomerProfile } from '../data/profile';
 import { describeQuery, type SupportQuery } from '../data/support';
+import { useAuth } from './AuthProvider';
 import { useRecords } from './hooks';
 import { nextId } from './messages';
 import { useBookingFlow, type NewNotification, type Notify } from './useBookingFlow';
@@ -41,12 +42,12 @@ const newestFirst = (a: Booking, b: Booking) => madeAt(b) - madeAt(a);
 const CustomerContext = createContext<CustomerState | null>(null);
 
 /**
- * The customer's profile, bookings, support queries and notifications. BACKEND(storage): they live
- * in memory; load them from the server.
+ * The customer's profile, bookings, support queries and notifications. The profile and the live
+ * bookings are on the server. BACKEND(storage): the rest lives in memory; load it from the server.
  */
 export function CustomerProvider({ children }: { children: ReactNode }) {
   const [received, setReceived] = useState<AppNotification[]>([]);
-  const [profile, saveProfile] = useState(sampleProfile);
+  const { profile, saveProfile } = useAuth();
   const [alertId, setAlertId] = useState<string | null>(null);
 
   const add = useCallback(
@@ -87,7 +88,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
 
   // Bookings with the worker who uses the Worker app live on the server. The others are played by
   // the demo timers in `useBookingFlow` and `useJobFlow`.
-  const live = useLiveBookings(notify, profile.name);
+  const live = useLiveBookings(notify);
   const either =
     <Rest extends unknown[]>(
       real: (id: string, ...rest: Rest) => void,

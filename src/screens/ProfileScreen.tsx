@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { t } from '../i18n';
 import { AppText } from '../components/AppText';
@@ -14,6 +14,7 @@ import { ScreenBackground } from '../components/ScreenBackground';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ChevronRightIcon, LockIcon, PencilIcon } from '../components/workerIcons';
 import type { CustomerProfile } from '../data/profile';
+import { photoUrl } from '../services/api';
 import { colors, createStyles, fonts, radii, spacing } from '../theme';
 
 type Props = {
@@ -116,6 +117,14 @@ export function ProfileScreen({
               <AppText weight="bold" maxFontSizeMultiplier={1} style={styles.initials}>
                 {initials(profile.name)}
               </AppText>
+              {/* Over the initials, which stay when the photo cannot be loaded. */}
+              {profile.photo ? (
+                <Image
+                  source={{ uri: photoUrl(profile.photo) }}
+                  style={styles.photo}
+                  accessible={false}
+                />
+              ) : null}
             </View>
             <View style={styles.identityTexts}>
               {draft ? (
@@ -294,7 +303,9 @@ const styles = createStyles({
     borderColor: colors.avatarRing,
     borderRadius: 27,
     backgroundColor: colors.mint,
+    overflow: 'hidden',
   },
+  photo: { position: 'absolute', width: '100%', height: '100%' },
   initials: { fontSize: 19, lineHeight: 25, color: colors.textGreen },
   identityTexts: { flex: 1 },
   name: { fontSize: 16, lineHeight: 22, color: colors.textGreen },

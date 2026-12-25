@@ -2,7 +2,7 @@
 
 Customers use this app to find and book workers for home services, agree on a price and time, follow the job and rate the worker. Built with Expo (React Native) for Android and iOS.
 
-It is frontend only: the server and the worker's side are simulated. [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) lists everything the backend has to provide. The Worker app is a separate project and shares no files with this one.
+Accounts and scheduled bookings with the demo worker run on the server in `Frontend/Server`. The rest is still simulated: [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) lists what the backend has yet to provide. The Worker app is a separate project and shares no files with this one.
 
 ## Run it
 
@@ -15,13 +15,13 @@ npx expo start
 
 Scan the QR code with Expo Go. If the Worker app is already running, Expo offers another port.
 
-**Register** in the app opens the registration page from this computer, so start that too:
+The app needs the server for login. Start it first, from the `Frontend` folder:
 
 ```
-npm run registration
+npm --prefix Server start
 ```
 
-It runs on port 8091. Demo logins are in `src/services/auth/mock/demoAccounts.ts`.
+**Register** in the app opens the page in `registration-web`, which the server shows. The demo logins are in `Server/demo-accounts.mjs`. When the server runs somewhere else, set `EXPO_PUBLIC_SERVER_URL` before `npx expo start`.
 
 Before you commit: `npx tsc --noEmit` and `npx expo lint`.
 
@@ -39,5 +39,5 @@ Write every text on a screen in English inside `t('...')`, and add its Roman Urd
 | `src/screens/`, `src/components/` | The screens and their parts |
 | `src/state/`, `src/data/` | App state, and the sample data with its types |
 | `src/i18n/` | English and Roman Urdu |
-| `src/services/` | Login and worker search behind interfaces, with mock servers to replace |
+| `src/services/` | Calls to the server (login, session, profile), and the worker search with its mock |
 | `registration-web/` | The customer registration website |

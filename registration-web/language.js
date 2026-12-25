@@ -28,6 +28,17 @@ const ROMAN_URDU = {
   'You’re registered': 'Aap register ho gaye',
   'Go back to the app and log in with your email and password.':
     'App mein wapas jayein aur apni email aur password se login karein.',
+  'Sending…': 'Bheja ja raha hai…',
+  'Could not send the form. Check your internet and try again.':
+    'Form nahi bheja ja saka. Internet check karein aur dobara koshish karein.',
+  'Too many attempts. Please wait a few minutes and try again.':
+    'Bohat zyada koshishein. Chand minute baad dobara koshish karein.',
+  'This is already registered': 'Yeh pehle se register hai',
+  'This is too long': 'Yeh bohat lamba hai',
+  'Choose a JPG, PNG or WebP photo': 'JPG, PNG ya WebP photo chunein',
+  'This photo is too large': 'Yeh photo bohat bari hai',
+  'Use at least 8 characters': 'Kam se kam 8 huroof likhein',
+  'Enter a valid value': 'Sahi maloomat likhein',
 };
 const ENGLISH = Object.fromEntries(Object.entries(ROMAN_URDU).map(([en, ur]) => [ur, en]));
 

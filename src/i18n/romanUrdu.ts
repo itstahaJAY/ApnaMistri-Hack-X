@@ -19,6 +19,8 @@ export const romanUrdu: Record<string, string> = {
     'Aap ka session khatam ho gaya hai. Dobara login karein.',
   'Wrong email or password. Please try again.':
     'Email ya password ghalat hai. Dobara koshish karein.',
+  'Too many attempts. Please wait a few minutes and try again.':
+    'Bohat zyada koshishein. Chand minute baad dobara koshish karein.',
   'Could not connect. Check your internet and try again.':
     'Connect nahi ho saka. Internet check karke dobara koshish karein.',
   'Opens the registration website in your browser':
@@ -35,6 +37,9 @@ export const romanUrdu: Record<string, string> = {
   Continue: 'Jari rakhein',
   'Continue searching': 'Talash jari rakhein',
   'Save changes': 'Changes save karein',
+  'Changes not saved': 'Changes save nahi huin',
+  'Your changes could not be saved. Check your internet and try again.':
+    'Aap ki changes save nahi ho sakin. Internet check karke dobara koshish karein.',
   Edit: 'Badlein',
   Change: 'Badlein',
   Remove: 'Hatayein',

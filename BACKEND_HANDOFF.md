@@ -1,18 +1,18 @@
 # Customer app: what the backend needs to provide
 
-> **Demo server:** scheduled bookings with Usman Ahmed already run through `Server/` (see
-> `Server/README.md`). The app side is in `src/live/`: `useLiveBookings.ts` sends each step and turns the
-> events of the other side into notifications. Everything below still holds for the rest: the
+> **Done so far:** accounts (registration, login, sessions, profile, and Admin approving workers) and
+> scheduled bookings with the demo worker Usman Ahmed run through `Server/`, see `Server/README.md`.
+> The app side is in `src/services/` and `src/live/`. Everything below still holds for the rest: the
 > `later` timers only play the sample workers, sample requests and urgent bookings.
 
-The app is frontend only. Every place that fakes something is marked `BACKEND(tag)` in the code.
-Everything lives in memory (`src/state/CustomerProvider.tsx`) and is gone when the app restarts.
+Every place that fakes something is marked `BACKEND(tag)` in the code.
+What is not on the server lives in memory (`src/state/CustomerProvider.tsx`) and is gone when the app restarts.
 
 | Tag | Where | Needed |
 | --- | --- | --- |
-| `sample-data` | `data/workers.ts`, `data/profile.ts` | Real workers, and the name, phone number and address from the customer's registration |
-| `auth` | `services/auth/` | A mock server checks made-up accounts (`mock/demoAccounts.ts`) and accepts made-up tokens. Implement `AuthApi` (login, renew, logout), export it from `index.ts` and delete the `mock` folder |
-| `registration-portal` | `registration-web/`, `utils/openRegistration.ts` | Register opens the page in `registration-web` from the development computer (`npm run registration`, port 8091). It checks the details, but Register sends nothing. Send the form in `submitRegistration` (`registration-web/script.js`), host the page over HTTPS and set `EXPO_PUBLIC_REGISTRATION_URL` to its address |
+| `sample-data` | `data/workers.ts` | Real workers. The profile is real |
+| `auth` | `services/auth/` | **Done.** `serverAuthApi.ts` logs in, renews and logs out on the server (`Server/accounts.mjs`) |
+| `registration-portal` | `registration-web/`, `utils/openRegistration.ts` | **Done.** The server shows the page and saves the form (`Server/registration.mjs`). Show it over HTTPS before real people use it |
 | `maps` | `components/MapArtwork.tsx`, `components/LocationPicker.tsx` | A real map, address search, and the address of a moved pin |
 | `matching` | `app/(customer)/book/index.tsx` | Urgent search: offers arrive one by one, and stop while the search is paused or a negotiation is open |
 | `nearby-workers` | `services/workers/` | Find workers by category, nearest first. Implement `WorkersApi.findNearby`, export it from `index.ts` and delete the `mock` folder. Now five sample workers with fixed distances answer |
@@ -31,7 +31,7 @@ Everything lives in memory (`src/state/CustomerProvider.tsx`) and is gone when t
 | `support-accept` | `state/useSupportFlow.ts` | Admin accepting a query, which opens its chat; now it happens by itself after 15 seconds |
 | `support-chat` | `state/useSupportFlow.ts` | Messages both ways between the customer and Admin |
 | `unsaved-changes` | `screens/ProfileScreen.tsx` | Not the backend's: leaving the Profile tab while editing drops the changes without a warning |
-| `storage` | `state/CustomerProvider.tsx` | Saving and loading the profile, bookings, support queries, messages and notifications |
+| `storage` | `state/CustomerProvider.tsx` | Saving and loading support queries, notifications and the bookings with sample workers |
 | `push-alerts` | `state/CustomerProvider.tsx` | Push notifications for when the app is closed, above all for the countdown |
 | `photos` | `components/ChatComposer.tsx` | Uploading chat photos |
 | `calls` | `state/useCall.ts` | Voice calls both ways. The ringing screen for a call from the worker is ready; when one comes in, open `/call/<booking ID>?incoming=1`. Nothing opens it until then |
@@ -101,9 +101,8 @@ schedule rates" on the cards is fixed text from the design.
 Anyone who is not logged in sees the welcome screen: the logo and **Continue**, then **Login** and
 **Register**. Register opens a website, like in the Worker app. The form has `fullName`, `phone`,
 `address`, `email`, `password` and an optional `profilePhoto` (image). The app shows the customer's
-initials until the server returns a photo. The server has to check everything again, limit the size
-of the photo, and refuse an email or phone number that is already used. The page still needs a
-sending state and messages for a failed or refused registration. A customer needs no approval and logs in with the email. The page ends with a
+initials until the server returns a photo. The server checks everything again, limits the size
+of the photo, and refuses an email or phone number that is already used. A customer needs no approval and logs in with the email. The page ends with a
 link to `amcustomer://welcome?from=registration`; for Expo Go the app adds its own address as
 `returnTo`.
 
@@ -132,8 +131,8 @@ The app is in English and Roman Urdu (`src/i18n/`). The choice is saved on the p
 
 ## Open points
 
-- Whether Admin can block a customer. The Worker app has account statuses, this app has none.
-- What happens when a worker never answers a scheduled request. No time limit is decided.
+- Admin will be able to block a customer. Not built yet: the Worker app has account statuses, this app has none.
+- A scheduled request that a worker never answers will end after 24 hours. Not built yet.
 - An urgent booking has a time window here. The Worker app shows urgent jobs as "Immediate", without
   a time. The API should settle on one.
 - "Estimated price" on scheduled requests is the worker's sample offer until the server sends one.

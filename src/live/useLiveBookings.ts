@@ -10,7 +10,8 @@ import { nextId } from '../state/messages';
 import type { NewNotification, Notify } from '../state/useBookingFlow';
 import { formatSlot, type TimeSlot } from '../utils/bookingTimes';
 import { formatClock, formatDuration, formatPkr } from '../utils/format';
-import { photoUrl, sendBooking, type LiveBooking, type LiveEvent, type LiveMessage } from './server';
+import { photoUrl } from '../services/api';
+import { sendBooking, type LiveBooking, type LiveEvent, type LiveMessage } from './server';
 import { useLiveSync } from './useLiveSync';
 
 /**
@@ -173,7 +174,7 @@ function describe({ type, data }: LiveEvent, booking: Booking): NewNotification 
 }
 
 /** The scheduled bookings with the worker who uses the Worker app. The server keeps them. */
-export function useLiveBookings(notify: Notify, customerName: string) {
+export function useLiveBookings(notify: Notify) {
   const onEvent = useCallback(
     (event: LiveEvent, live: LiveBooking) => {
       const booking = toBooking(live);
@@ -194,7 +195,6 @@ export function useLiveBookings(notify: Notify, customerName: string) {
         const saved = await save(() =>
           sendBooking({
             id,
-            customerName,
             workerId: worker.id,
             category,
             location,
@@ -265,7 +265,7 @@ export function useLiveBookings(notify: Notify, customerName: string) {
       },
       rateWorker: (id: string, rating: number) => step(id, { type: 'rate', rating }),
     }),
-    [customerName, read, save, step],
+    [read, save, step],
   );
 
   return {

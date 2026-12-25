@@ -88,7 +88,7 @@ export function useLiveSync(role: Role, onEvent: (event: LiveEvent, booking: Liv
     const poll = async () => {
       let wait = POLL_MS;
       try {
-        const snapshot = await loadState(role, seen.current);
+        const snapshot = await loadState(seen.current);
         if (snapshot && !stopped) apply(snapshot);
       } catch {
         wait = RETRY_MS;
@@ -100,7 +100,7 @@ export function useLiveSync(role: Role, onEvent: (event: LiveEvent, booking: Liv
       stopped = true;
       clearTimeout(timer);
     };
-  }, [apply, role]);
+  }, [apply]);
 
   /** Saves changes one after the other. Resolves to false when the server cannot be reached. */
   const save = useCallback(
@@ -122,9 +122,9 @@ export function useLiveSync(role: Role, onEvent: (event: LiveEvent, booking: Liv
   );
   const step = useCallback(
     (id: string, change: LiveStep) => {
-      void save(() => sendStep(role, id, change));
+      void save(() => sendStep(id, change));
     },
-    [role, save],
+    [save],
   );
   /** The latest version of a booking, or undefined when the server does not have it. */
   const read = useCallback((id: string) => latest.current.find((item) => item.id === id), []);
