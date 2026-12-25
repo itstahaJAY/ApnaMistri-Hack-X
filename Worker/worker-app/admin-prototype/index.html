@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f4">
+    <title>Apna Mistri Admin</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="Apna Mistri Admin home" data-view="overview">
+          <span class="brand-mark" aria-hidden="true">AM</span>
+          <span class="brand-copy"><strong>apna mistri</strong><small>ADMIN CONSOLE</small></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-button is-active" type="button" data-view="overview" aria-current="page"><span class="nav-icon" data-icon="grid"></span><span>Overview</span></button>
+          <button class="nav-button" type="button" data-view="bookings"><span class="nav-icon" data-icon="calendar"></span><span>Bookings</span><span class="nav-count" id="booking-nav-count">0</span></button>
+          <button class="nav-button" type="button" data-view="workers"><span class="nav-icon" data-icon="users"></span><span>Workers</span><span class="nav-count" id="worker-nav-count">0</span></button>
+          <button class="nav-button" type="button" data-view="complaints"><span class="nav-icon" data-icon="flag"></span><span>Complaints</span><span class="nav-count" id="complaint-nav-count">0</span></button>
+          <button class="nav-button" type="button" data-view="reports"><span class="nav-icon" data-icon="chart"></span><span>Reports</span></button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="coverage-card">
+            <span class="coverage-dot" aria-hidden="true"></span>
+            <div><strong>Lahore coverage</strong><small>Selected areas</small></div>
+          </div>
+          <div class="admin-mini">
+            <span class="avatar avatar-dark" aria-hidden="true">AD</span>
+            <span><strong>Administrator</strong><small>Platform team</small></span>
+            <span class="more-mark" aria-hidden="true">•••</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <button class="mobile-menu" type="button" id="mobile-menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="breadcrumb"><span>Apna Mistri</span><span class="breadcrumb-divider">/</span><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-right">
+            <span class="prototype-label"><span class="prototype-dot"></span>Demo workspace</span>
+            <button class="topbar-avatar" type="button" aria-label="Administrator account">AD</button>
+          </div>
+        </header>
+
+        <main id="main-content" class="main-content" tabindex="-1"></main>
+        <footer class="page-footer"><span>Apna Mistri Admin</span><span>Operations console <span class="footer-separator">·</span> Lahore</span></footer>
+      </div>
+    </div>
+    <div id="modal-root"></div>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  </body>
+</html>
