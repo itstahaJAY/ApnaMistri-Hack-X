@@ -14,25 +14,64 @@ export const WEEKDAYS = [
 ] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 
-/**
- * BACKEND(calendar): the seven days that can be booked. Sample calendar that matches the sample
- * bookings; replace it with one built from the real date.
- */
-export const BOOKING_WEEK: readonly { name: string; weekday: Weekday; date: string }[] = [
-  { name: 'Today', weekday: 'Saturday', date: 'Dec 13' },
-  { name: 'Sunday', weekday: 'Sunday', date: 'Dec 14' },
-  { name: 'Monday', weekday: 'Monday', date: 'Dec 15' },
-  { name: 'Tuesday', weekday: 'Tuesday', date: 'Dec 16' },
-  { name: 'Wednesday', weekday: 'Wednesday', date: 'Dec 17' },
-  { name: 'Thursday', weekday: 'Thursday', date: 'Dec 18' },
-  { name: 'Friday', weekday: 'Friday', date: 'Dec 19' },
-];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY_MS = 86_400_000;
 
-/** "Today, Dec 13" */
-export const fullDate = (day: string) => {
-  const found = BOOKING_WEEK.find(({ name }) => name === day);
-  return found ? `${day}, ${found.date}` : day;
+const dayAfterToday = (days: number) => {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
 };
+// `getDay` starts the week on Sunday.
+const weekdayOf = (date: Date) => WEEKDAYS[(date.getDay() + 6) % 7];
+const shortDate = (date: Date) => `${MONTHS[date.getMonth()]} ${date.getDate()}`;
+
+/** The seven days that can be booked: today, as "Today", and the six days after it. */
+export const bookingWeek = (): { name: string; weekday: Weekday; date: string }[] =>
+  Array.from({ length: 7 }, (_, index) => {
+    const date = dayAfterToday(index);
+    const weekday = weekdayOf(date);
+    return { name: index === 0 ? 'Today' : weekday, weekday, date: shortDate(date) };
+  });
+
+/** "Today, Dec 13". A day that already has its date stays as it is. */
+export const fullDate = (day: string) => {
+  const found = bookingWeek().find(({ name }) => name === day);
+  if (found) return `${day}, ${found.date}`;
+  return WEEKDAYS.includes(day as Weekday) ? nextWeekday(day as Weekday) : day;
+};
+
+/** The first such day after today: "Monday, Dec 15" */
+export function nextWeekday(weekday: Weekday) {
+  const ahead = [1, 2, 3, 4, 5, 6, 7].map(dayAfterToday);
+  return `${weekday}, ${shortDate(ahead.find((date) => weekdayOf(date) === weekday) ?? ahead[6])}`;
+}
+
+/** The last such day before today. */
+export function lastWeekday(weekday: Weekday) {
+  const past = [-1, -2, -3, -4, -5, -6, -7].map(dayAfterToday);
+  return `${weekday}, ${shortDate(past.find((date) => weekdayOf(date) === weekday) ?? past[6])}`;
+}
+
+/** "Saturday, Dec 13" -> "Today", "Monday, Dec 15" -> "Monday". Other weeks keep their date. */
+export const dayFromDate = (date: string) =>
+  bookingWeek().find((day) => date === `${day.weekday}, ${day.date}`)?.name ?? date;
+
+/** The slot with its real date, which means the same on every phone: "Saturday, Dec 13". */
+export function slotWithDate(slot: TimeSlot): TimeSlot {
+  const found = bookingWeek().find(({ name }) => name === slot.day);
+  return found ? { ...slot, day: `${found.weekday}, ${found.date}` } : slot;
+}
+
+/** Days from today to a date like "Monday, Dec 15"; negative when it has passed. */
+export function daysUntil(date: string) {
+  const [month, day] = (date.split(', ')[1] ?? '').split(' ');
+  const today = dayAfterToday(0);
+  const at = new Date(today.getFullYear(), MONTHS.indexOf(month), Number(day));
+  const days = Math.round((at.getTime() - today.getTime()) / DAY_MS);
+  // The date has no year, so take the nearest one.
+  if (days > 183) return days - 365;
+  return days < -183 ? days + 365 : days;
+}
 
 /** Whole hours a working day can start or end at: 6:00 AM to 10:00 PM. */
 export const HOURS = Array.from({ length: 17 }, (_, index) => {

@@ -18,7 +18,13 @@ export const isJobStage = (value: unknown): value is JobStage =>
   JOB_STAGES.includes(value as JobStage);
 
 /** A photo in a chat. The size is needed to show it in its own shape. */
-export type ChatImage = { uri: string; width: number; height: number };
+export type ChatImage = {
+  uri: string;
+  width: number;
+  height: number;
+  /** The photo itself, while it still has to be sent. */
+  base64?: string;
+};
 
 export type ChatMessage = {
   id: string;

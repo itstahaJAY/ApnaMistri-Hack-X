@@ -130,6 +130,20 @@ export const romanUrdu: Record<string, string> = {
   'End call': 'Call khatam karein',
   'Call {customerName}': '{customerName} ko call karein',
 
+  // Bookings on the server
+  'Not connected': 'Connection nahi hai',
+  'The server could not be reached. Check the Wi-Fi and try again.':
+    'Server se rabta nahi ho saka. Wi-Fi check karein aur dobara koshish karein.',
+  '{minutes}m ago': '{minutes} min pehle',
+  '{hours}h ago': '{hours} ghante pehle',
+  'I’m here.': 'Main pohanch gaya hoon.',
+  'The work is done. Please have a look.': 'Kaam ho gaya hai. Aap dekh lein.',
+  'The customer did not agree on a price.': 'Customer qeemat par raazi nahi hua.',
+  'Customer is not ready yet': 'Customer abhi tayyar nahi hai',
+  'Wait a little, then ask to start again.':
+    'Thora intezar karein, phir kaam shuru karne ka dobara poochein.',
+  '{customerName} gave you {rating} of 5 stars': '{customerName} ne aap ko 5 mein se {rating} stars diye',
+
   // Photos and chat
   'Send a photo': 'Photo bhejein',
   'Send message': 'Message bhejein',

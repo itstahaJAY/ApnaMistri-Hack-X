@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import { bySchedule } from '../data/bookings';
 import { bookingTypeOf, type BookingType } from '../data/bookingType';
 import { sampleConversation, type ChatMessage, type JobStage } from '../data/job';
-import { requestPath, sampleRequests, type RequestStatus } from '../data/requests';
+import { requestPath, type RequestStatus } from '../data/requests';
 import { toMinutes } from '../data/schedule';
 import { ADMIN_SUPPORT_NAME, describeQuery } from '../data/support';
 import { useWorker } from './WorkerProvider';
@@ -57,12 +57,12 @@ const clock = ({ last }: Chat) => (last ? toMinutes(last.time) : -1);
 
 /** Every conversation, the latest first: with customers, and with Admin Support. */
 export function useChats() {
-  const { bookings, notifications, requestSessions, sessionFor, supportQueries } = useWorker();
+  const { bookings, notifications, requests, requestSessions, sessionFor, supportQueries } = useWorker();
   const isUnread = (id: string) =>
     notifications.some((item) => item.unread && item.targetId === id);
 
   const chats: Chat[] = [];
-  for (const request of sampleRequests) {
+  for (const request of requests) {
     const session = requestSessions[request.id];
     const status = REQUEST_STATUS[session.status];
     if (!status) continue;

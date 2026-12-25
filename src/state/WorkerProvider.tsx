@@ -2,6 +2,7 @@ import { createContext, use, useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { t } from '../i18n';
+import { useLiveRequests } from '../live/useLiveRequests';
 import {
   bookingFromRequest,
   bookingSlot,
@@ -13,7 +14,7 @@ import type { Earnings } from '../data/earnings';
 import type { JobSession } from '../data/job';
 import { isSupportKind, sampleNotifications, type AppNotification } from '../data/notifications';
 import { sampleProfile, type WorkerProfile } from '../data/profile';
-import { sampleRequests, type RequestSession } from '../data/requests';
+import { sampleRequests, type BookingRequest, type RequestSession } from '../data/requests';
 import {
   formatSlot,
   sampleAvailability,
@@ -45,7 +46,11 @@ type WorkerState = RequestActions &
     alert: AppNotification | null;
     dismissAlert: () => void;
 
+    /** Every request, the ones from the Customer app first. `requestSessions` has one for each. */
+    requests: BookingRequest[];
     requestSessions: Record<string, RequestSession>;
+    /** The request or booking comes from the Customer app, not from the sample data. */
+    isLive: (id: string) => boolean;
     /** Requests the worker has not answered. */
     newRequestCount: number;
 
@@ -104,15 +109,60 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
   );
 
   const { earnings, recordPayment, setMonthlyGoal } = useEarnings();
-  const { requestSessions, requestActions } = useRequestFlow(notify);
-  const { jobs, jobActions } = useJobFlow(notify, recordPayment);
+  const demoRequests = useRequestFlow(notify);
+  const demoJobs = useJobFlow(notify, recordPayment);
+  const live = useLiveRequests(notify, recordPayment);
+  const requests = useMemo(() => [...live.requests, ...sampleRequests], [live.requests]);
+  const requestSessions = useMemo(
+    () => ({ ...demoRequests.requestSessions, ...live.sessions }),
+    [demoRequests.requestSessions, live.sessions],
+  );
+  const jobs = useMemo(() => ({ ...demoJobs.jobs, ...live.jobs }), [demoJobs.jobs, live.jobs]);
   const { queries, supportActions } = useSupportFlow(notify);
+
+  const { isLive, actions: liveActions } = live;
+  const { requestActions: demoRequest } = demoRequests;
+  const { jobActions: demoJob } = demoJobs;
+  /** A step in a request from the Customer app goes to the server, any other to the demo. */
+  const requestActions = useMemo((): RequestActions & JobActions => {
+    const either =
+      <Rest extends unknown[]>(
+        real: (id: string, ...rest: Rest) => void,
+        demo: (id: string, ...rest: Rest) => void,
+      ) =>
+      (id: string, ...rest: Rest) =>
+        (isLive(id) ? real : demo)(id, ...rest);
+    return {
+      declineRequest: either(liveActions.declineRequest, demoRequest.declineRequest),
+      showInterest: either(liveActions.showInterest, demoRequest.showInterest),
+      sendOffer: either(liveActions.sendOffer, demoRequest.sendOffer),
+      acceptOffer: either(liveActions.acceptOffer, demoRequest.acceptOffer),
+      endNegotiation: either(liveActions.endNegotiation, demoRequest.endNegotiation),
+      proposeTime: either(liveActions.proposeTime, demoRequest.proposeTime),
+      acceptNewTime: either(liveActions.acceptNewTime, demoRequest.acceptNewTime),
+      askForAnotherTime: either(liveActions.askForAnotherTime, demoRequest.askForAnotherTime),
+      sendRequestMessage: either(liveActions.sendMessage, demoRequest.sendRequestMessage),
+      // The stage of a live job is on the server, so it cannot be opened at another one.
+      openStage: (id, stage) => {
+        if (!isLive(id)) demoJob.openStage(id, stage);
+      },
+      depart: either(liveActions.depart, demoJob.depart),
+      arrive: either(liveActions.arrive, demoJob.arrive),
+      sendJobMessage: either(liveActions.sendMessage, demoJob.sendJobMessage),
+      requestStart: (booking) =>
+        isLive(booking.id) ? liveActions.requestStart(booking.id) : demoJob.requestStart(booking),
+      requestCompletion: (booking) =>
+        isLive(booking.id)
+          ? liveActions.requestCompletion(booking.id)
+          : demoJob.requestCompletion(booking),
+    };
+  }, [demoJob, demoRequest, isLive, liveActions]);
 
   const schedule = useMemo(() => {
     const sessionFor = (id: string) => jobs[id] ?? DEFAULT_SESSION;
     const bookings = [
       ...sampleBookings,
-      ...sampleRequests.flatMap((request) => {
+      ...requests.flatMap((request) => {
         const { status, slot, agreedPricePkr } = requestSessions[request.id];
         return status === 'confirmed' && agreedPricePkr !== null
           ? [bookingFromRequest(request, slot, agreedPricePkr)]
@@ -133,7 +183,7 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
         }
       }
       // A time waiting for one customer's answer is not offered to another.
-      for (const { id, customerName } of sampleRequests) {
+      for (const { id, customerName } of requests) {
         const { proposal } = requestSessions[id];
         if (id !== requestId && proposal && slotsOverlap(proposal, slot)) {
           return t('You already proposed that time to {customerName}: {slot}.', {
@@ -146,7 +196,7 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
     };
 
     return { bookings, sessionFor, findConflict };
-  }, [jobs, requestSessions]);
+  }, [jobs, requests, requestSessions]);
 
   const value = useMemo<WorkerState>(
     () => ({
@@ -162,7 +212,9 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
       alert: notifications.find((item) => item.id === alertId && item.unread) ?? null,
       dismissAlert,
 
+      requests,
       requestSessions,
+      isLive,
       newRequestCount: Object.values(requestSessions).filter(({ status }) => status === 'new')
         .length,
       ...requestActions,
@@ -173,7 +225,6 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
       saveAvailability: setAvailability,
 
       ...schedule,
-      ...jobActions,
 
       earnings,
       setMonthlyGoal,
@@ -186,12 +237,13 @@ export function WorkerProvider({ children }: { children: ReactNode }) {
       alertId,
       dismissAlert,
       markTargetRead,
+      requests,
       requestSessions,
+      isLive,
       requestActions,
       profile,
       availability,
       schedule,
-      jobActions,
       earnings,
       setMonthlyGoal,
       queries,

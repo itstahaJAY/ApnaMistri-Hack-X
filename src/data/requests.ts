@@ -79,7 +79,8 @@ export type RequestSession = {
 
 export const requestedTime = (slot: TimeSlot | null) => (slot ? formatSlot(slot) : t('Immediate'));
 
-const aliKhan = {
+/** The demo customer. */
+export const aliKhan = {
   customerName: 'Ali Khan',
   avatar: require('../../assets/bookings/ali-khan.jpg'),
   chatAvatar: require('../../assets/worker/ali-khan.jpg'),

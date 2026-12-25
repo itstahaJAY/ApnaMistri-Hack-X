@@ -16,7 +16,8 @@ import { ChevronRightIcon, LockSolidIcon } from '../components/workerIcons';
 import { BOOKING_TYPES, bookingTypeOf } from '../data/bookingType';
 import { bySchedule, type Booking } from '../data/bookings';
 import {
-  BOOKING_WEEK,
+  bookingWeek,
+  fullDate,
   HOURS,
   toMinutes,
   type Availability,
@@ -85,10 +86,10 @@ export function ScheduleScreen({
             </AppText>
           </View>
 
-          {BOOKING_WEEK.map(({ name, weekday, date }) => {
+          {bookingWeek().map(({ name, weekday, date }) => {
             const { working, from, to } = draft[weekday];
             const blocked = bookings
-              .filter((booking) => booking.date.split(',')[0] === name)
+              .filter((booking) => booking.date === fullDate(name))
               .sort(bySchedule);
             return (
               <Card key={weekday} style={styles.day}>

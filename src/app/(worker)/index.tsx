@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { t, tDay, useLanguage } from '../../i18n';
 import type { Booking } from '../../data/bookings';
 import { bookingTypeOf } from '../../data/bookingType';
-import { sampleRequests, type BookingRequest } from '../../data/requests';
+import type { BookingRequest } from '../../data/requests';
 import WorkerHomeScreen, {
   sampleWorkerHome,
   type GlyphName,
@@ -54,9 +54,9 @@ const toBookingCard = ({
 export default function HomeRoute() {
   useLanguage();
   const focused = useIsFocused();
-  const { profile, earnings, requestSessions, newRequestCount, unreadCount } = useWorker();
+  const { profile, earnings, requests, requestSessions, newRequestCount, unreadCount } = useWorker();
   const { upcoming } = useBookingPeriods();
-  const request = sampleRequests.find(({ id }) => requestSessions[id].status === 'new');
+  const request = requests.find(({ id }) => requestSessions[id].status === 'new');
   // BACKEND(current-job): a job that has started is no longer in `upcoming`.
   const booking = upcoming.at(0);
   const openProfile = () => router.navigate('/edit-profile');

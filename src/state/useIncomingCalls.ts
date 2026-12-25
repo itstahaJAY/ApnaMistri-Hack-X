@@ -12,10 +12,13 @@ const DEMO_CALL_AFTER_MS = 8000;
 
 /** Opens the call screen when a customer calls, whatever screen the worker is on. */
 export function useIncomingCalls() {
-  const { bookings, sessionFor } = useWorker();
+  const { bookings, isLive, sessionFor } = useWorker();
   const pathname = usePathname();
   const called = useRef(new Set<string>());
-  const callerId = bookings.find(({ id }) => sessionFor(id).stage === 'departed')?.id;
+  // A real customer does not call by themselves.
+  const callerId = bookings.find(
+    ({ id }) => !isLive(id) && sessionFor(id).stage === 'departed',
+  )?.id;
 
   const ring = useEffectEvent((id: string) => {
     // Once per job, and not while the worker is already in a call.

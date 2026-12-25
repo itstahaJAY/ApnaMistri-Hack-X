@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 
 import { useLanguage } from '../../i18n';
-import { requestPath, sampleRequests, type RequestStatus } from '../../data/requests';
+import { requestPath, type RequestStatus } from '../../data/requests';
 import { RequestsScreen } from '../../screens/RequestsScreen';
 import { useWorker } from '../../state/WorkerProvider';
 import { goBack, openTab } from '../../utils/navigation';
@@ -11,10 +11,10 @@ const OPEN: readonly RequestStatus[] = ['new', 'negotiating', 'priceAgreed'];
 
 export default function RequestsRoute() {
   useLanguage();
-  const { requestSessions } = useWorker();
+  const { requests, requestSessions } = useWorker();
   return (
     <RequestsScreen
-      items={sampleRequests
+      items={requests
         .map((request) => ({ request, session: requestSessions[request.id] }))
         .filter(({ session }) => OPEN.includes(session.status))}
       onBack={goBack}

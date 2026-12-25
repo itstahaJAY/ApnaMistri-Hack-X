@@ -1,5 +1,10 @@
 # Apna Mistri: Backend Handoff (Worker app)
 
+> **Demo server:** scheduled bookings with Usman Ahmed already run through `Server/` (see
+> `Server/README.md`). The app side is in `src/live/`: `useLiveRequests.ts` sends each step and turns the
+> events of the other side into notifications. Everything below still holds for the rest: the
+> `later` timers only play the sample workers, sample requests and urgent bookings.
+
 The Worker app is frontend only. Everything that needs a server, or the customer's phone, is simulated so the screens can be used and reviewed. This file lists what the backend has to replace or add.
 
 Every spot is marked in the code. Search `src/` for `BACKEND(` to see them all, or for one tag name, e.g. `price-reply`.

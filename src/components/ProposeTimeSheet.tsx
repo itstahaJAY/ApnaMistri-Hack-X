@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../i18n';
 import {
-  BOOKING_WEEK,
+  bookingWeek,
   formatSlot,
   HOURS,
   toMinutes,
@@ -52,7 +52,7 @@ export function ProposeTimeSheet({
     setChoice((current) => ({ ...current, ...changes }));
 
   // The choice is kept inside the days and hours the worker has set.
-  const days = BOOKING_WEEK.filter(({ weekday }) => availability[weekday].working);
+  const days = bookingWeek().filter(({ weekday }) => availability[weekday].working);
   const chosenDay = days.find(({ name }) => name === choice.day) ?? days[0];
   const hours = chosenDay
     ? hoursBetween(availability[chosenDay.weekday].from, availability[chosenDay.weekday].to)

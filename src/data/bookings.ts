@@ -1,9 +1,16 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import {} from '../i18n';
 import { bookingTypeOf } from './bookingType';
 import { findRequest, type BookingRequest } from './requests';
-import { BOOKING_WEEK, fullDate, toMinutes, type TimeSlot } from './schedule';
+import {
+  dayFromDate,
+  daysUntil,
+  fullDate,
+  lastWeekday,
+  nextWeekday,
+  toMinutes,
+  type TimeSlot,
+} from './schedule';
 
 export type BookingPeriod = 'present' | 'upcoming' | 'past';
 
@@ -39,7 +46,7 @@ export const sampleBookings: Booking[] = [
     customerSince: 2024,
     service: 'Plumbing',
     job: 'Leaking kitchen tap and pipe repair',
-    date: 'Monday, Dec 15',
+    date: nextWeekday('Monday'),
     time: '2:00 PM – 6:00 PM',
     location: 'DHA Phase 5, Lahore',
     agreedPricePkr: 2500,
@@ -51,7 +58,7 @@ export const sampleBookings: Booking[] = [
     avatar: require('../../assets/bookings/zainab-bibi.jpg'),
     service: 'Plumbing',
     job: 'Water pump replacement',
-    date: 'Tuesday, Dec 16',
+    date: nextWeekday('Tuesday'),
     time: '10:00 AM – 1:00 PM',
     location: 'DHA Phase 6, Lahore',
     agreedPricePkr: 3200,
@@ -63,7 +70,7 @@ export const sampleBookings: Booking[] = [
     avatar: require('../../assets/bookings/kamran-malik.jpg'),
     service: 'Plumbing',
     job: 'Bathroom fittings',
-    date: 'Thursday, Dec 18',
+    date: nextWeekday('Thursday'),
     time: '3:00 PM – 5:00 PM',
     location: 'Model Town, Lahore',
     agreedPricePkr: 1800,
@@ -78,7 +85,7 @@ export const sampleBookings: Booking[] = [
     customerSince: 2024,
     service: 'Plumbing',
     job: 'Tap installation',
-    date: 'Monday, Dec 8',
+    date: lastWeekday('Monday'),
     time: '2:00 PM – 6:00 PM',
     location: 'DHA Phase 5, Lahore',
     agreedPricePkr: 2500,
@@ -90,15 +97,18 @@ export const sampleBookings: Booking[] = [
 export function bookingSlot({ date, time, urgent }: Booking): TimeSlot | null {
   if (urgent) return null;
   const [from, to] = time.split(' – ');
-  return { day: date.split(',')[0], from, to };
+  // "Today, Dec 13" and "Monday, Dec 15" are "Today" and "Monday"; another week keeps its date.
+  const day = date.split(',')[0];
+  return { day: fullDate(day) === date ? day : dayFromDate(date), from, to };
 }
 
 /** Soonest first, so the first upcoming booking is the "Next Job". */
 export function bySchedule(a: Booking, b: Booking) {
   const order = (booking: Booking) => {
     const slot = bookingSlot(booking);
-    if (!slot) return -1;
-    return BOOKING_WEEK.findIndex(({ name }) => name === slot.day) * 1440 + toMinutes(slot.from);
+    // Urgent jobs come first.
+    if (!slot) return -1_000_000;
+    return daysUntil(booking.date) * 1440 + toMinutes(slot.from);
   };
   return order(a) - order(b);
 }
