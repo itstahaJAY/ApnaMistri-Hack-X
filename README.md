@@ -1,7 +1,10 @@
 # Apna Mistri server
 
-The backend of the Customer app and the Worker app: accounts, registration, the Admin dashboard, and
-one live path for scheduled bookings. Needs Node.js 22 or newer.
+The backend of the Customer app and the Worker app: accounts, registration, bookings, chat, ratings,
+earnings, support and the Admin dashboard. Needs Node.js 22 or newer.
+
+The folders `Server`, `Customer/customer-app` and `Worker/worker-app` have to stay next to each other:
+the server shows the registration pages of the two apps.
 
 ## Run everything on one computer
 
@@ -37,7 +40,7 @@ To start with nothing at all, stop the server and delete the folder `Server/data
 ## Accounts
 
 A new database on this computer gets made-up accounts, see `demo-accounts.mjs`: one customer, an
-admin, and workers who are approved, pending, rejected and suspended. Everyone who can read this
+admin, five approved workers, and workers who are pending, rejected and suspended. Everyone who can read this
 folder knows their password, so use only made-up names and CNICs here.
 
 - **Register:** the button in each app opens `/register/customer/` or `/register/worker/`.
@@ -45,15 +48,23 @@ folder knows their password, so use only made-up names and CNICs here.
   suspended worker is logged out within seconds.
 - **Rejected:** the worker sends the form again, with the same password.
 
-## The live booking path
+## What works
 
-In the Customer app, make a **Scheduled** booking and choose **Usman Ahmed**: that is the worker
-account `approved`. Then: request → Interested → price offers → time → chat and photos → on the way →
-arrived → start → done → confirmed → rating.
+- **Scheduled booking:** customers see every approved worker of a category who has a free hour in the
+  chosen time: request → Interested → price offers → time → job → rating.
+- **Urgent booking:** the customer sees the workers who are online and sends the request to one of
+  them. It is confirmed as soon as the price is agreed.
+- **The job:** chat with photos → on the way → arrived → start → done → confirmed → rating.
+- **Requests that nobody answers** end after 30 minutes (urgent) or 24 hours (scheduled).
+- **Worker app:** online status, working hours, monthly goal, earnings, job count and rating are saved.
+- **Support:** customers and workers send a query, and an admin answers it on the Support page.
 
-Not built yet, and played by the apps themselves: bookings with any other worker, urgent bookings, the
-sample requests and earnings in the Worker app, the map, calls, support and push notifications. A
-worker who registers can log in and edit their profile, but customers cannot find them yet.
+The starting price is a simple rule from the trade and the years of experience, see `prices.mjs`. It is
+not a machine learning model, although the apps call it an ML price.
+
+Not built yet: AI (voice and photos, danger alerts, a learned price), real maps, distances and live
+location, calls, push notifications while the app is closed, sending an urgent request to several
+workers at once, and closing a support query.
 
 ## Settings
 
@@ -62,7 +73,7 @@ Environment variables. None is needed on this computer.
 | Name | What it does |
 | --- | --- |
 | `DATABASE_URL` | Uses this PostgreSQL server instead of the database in `data/db`. No demo accounts are added |
-| `DATA_DIR` | Where the photos, the bookings and the local database are. `data` when not set |
+| `DATA_DIR` | Where the photos and the local database are. `data` when not set |
 | `PORT` | 4000 when not set |
 | `BEHIND_PROXY=1` | For a host like Azure App Service: reads the address of the sender from the proxy |
 
@@ -79,10 +90,12 @@ the server first.
 
 ## Files
 
-- `server.mjs`: the routes, and saving the bookings to `data/bookings.json`.
+- `server.mjs`: the routes, and saving the bookings and support queries to the database.
 - `accounts.mjs`, `registration.mjs`: login, sessions, profile, decisions of an admin, and the checks
   on the forms.
 - `bookings.mjs`: the rules of a booking. The server checks every step.
+- `support.mjs`: support queries and their chat.
+- `prices.mjs`: the starting price of a worker.
 - `db.mjs`, `migrations/`: the database. A new file in `migrations` runs once, at the next start.
 - `files.mjs`: photos. CNIC photos go only to an admin.
 - `admin/`: the dashboard.
@@ -91,4 +104,5 @@ the server first.
 ## Before real people use it
 
 - Run it over HTTPS. On this computer passwords and CNIC photos travel over the Wi-Fi unprotected.
-- Bookings are still in a file. They move to the database with the next stage.
+- Run only one copy of the server: it keeps the bookings in memory and saves them all as one row in the
+  table `app_state`.
